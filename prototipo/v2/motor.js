@@ -7,7 +7,6 @@ const Engine=(()=>{
     if(isLastFeb(A)&&isLastFeb(B))d2=30;if(isLastFeb(A))d1=30;
     if(d2===31&&d1>=30)d2=30;if(d1===31)d1=30;
     return(B.y-A.y)*360+(B.m-A.m)*30+(d2-d1)}
-  const daysActual=(a,b)=>(Date.parse(b)-Date.parse(a))/86400000;
   function timeline(pactado,pagos){const map=new Map();
     for(const p of pactado){const r=map.get(p.fecha)||{fecha:p.fecha,D:0,F:0};r.D+=p.valor;map.set(p.fecha,r)}
     for(const p of pagos){const r=map.get(p.fecha)||{fecha:p.fecha,D:0,F:0};r.F+=p.valor;map.set(p.fecha,r)}
@@ -24,16 +23,10 @@ const Engine=(()=>{
         I=nI;J=nJ}
       totalH+=H});
     return{ajuste:totalH}}
-  function vpn(pactado,pagos,tasa){
-    const all=[...pactado,...pagos].map(p=>p.fecha).sort();const t0=all[0],tN=all[all.length-1];
-    const m=f=>daysActual(t0,f)/(365/12);
-    const pv=fl=>fl.reduce((s,p)=>s+p.valor/Math.pow(1+tasa,m(p.fecha)),0);
-    return{ajuste:(pv(pactado)-pv(pagos))*Math.pow(1+tasa,m(tN))}}
   function evaluar({pactado,recaudo,propuesta,cfg,valorVenta}){
-    const pagos=[...recaudo,...propuesta];let ajuste;
-    if(cfg.metodo==='liquidacion')ajuste=liquidacion(pactado,pagos,cfg.tasaCia,cfg.tasaCliente).ajuste;
-    else ajuste=vpn(pactado,pagos,cfg.tasaVpn).ajuste;
-    ajuste=Math.round(ajuste);
+    const pagos=[...recaudo,...propuesta];
+    const ajusteRaw=liquidacion(pactado,pagos,cfg.tasaCia,cfg.tasaCliente).ajuste;
+    let ajuste=Math.round(ajusteRaw);
     const tope=Math.round(valorVenta*cfg.topePct);
     const topado=ajuste<0&&-ajuste>tope;
     const aplicado=topado?-tope:ajuste;

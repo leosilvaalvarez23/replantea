@@ -109,7 +109,7 @@ def yo(request):
 # ---------------------------------------------------------------------------
 
 CAMPOS_PROYECTO = (
-    "id", "id_imx", "nombre", "metodo", "tasa_cia", "tasa_cliente", "tasa_vpn",
+    "id", "id_imx", "nombre", "tasa_cia", "tasa_cliente",
     "tope_pct", "umbral_pct", "cuota_min", "concepto", "concepto_abono", "activo",
 )
 
@@ -125,10 +125,8 @@ def get_proyectos(request, todos: bool = False):
 
 
 class ProyectoUpdateSchema(Schema):
-    metodo: Optional[str] = None
     tasa_cia: Optional[float] = None
     tasa_cliente: Optional[float] = None
-    tasa_vpn: Optional[float] = None
     tope_pct: Optional[float] = None
     umbral_pct: Optional[float] = None
     cuota_min: Optional[int] = None
@@ -162,9 +160,7 @@ def update_proyecto(request, proyecto_id: int, data: ProyectoUpdateSchema):
         raise HttpError(404, "Proyecto no encontrado")
     campos = data.dict(exclude_unset=True)
 
-    if "metodo" in campos and campos["metodo"] not in ("liquidacion", "vpn"):
-        raise HttpError(422, "Método inválido: use 'liquidacion' o 'vpn'.")
-    for k in ("tasa_cia", "tasa_cliente", "tasa_vpn"):
+    for k in ("tasa_cia", "tasa_cliente"):
         if k in campos and not (0 <= campos[k] <= 0.1):
             raise HttpError(422, f"{k}: debe estar entre 0 y 10 % mensual.")
     for k in ("tope_pct", "umbral_pct"):
@@ -327,10 +323,8 @@ def evaluar_propuesta(request, req: EvaluarRequest):
         raise HttpError(404, "Proyecto no encontrado")
 
     cfg = ConfigProyecto(
-        metodo=proyecto.metodo,
         tasa_cia=proyecto.tasa_cia,
         tasa_cliente=proyecto.tasa_cliente,
-        tasa_vpn=proyecto.tasa_vpn,
         tope_pct=proyecto.tope_pct,
         umbral_pct=proyecto.umbral_pct,
         cuota_min=proyecto.cuota_min,

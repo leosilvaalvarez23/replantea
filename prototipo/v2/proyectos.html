@@ -136,10 +136,10 @@ function variante(prop,tipo){
 /* ═══════════ CONVERSIÓN CONFIG ⇄ FORMULARIO ═══════════ */
 const pctTxt=v=>(Math.round(v*100000)/1000).toLocaleString('es-CO',{maximumFractionDigits:3});
 const pctNum=s=>{const t=String(s).trim().replace(/\s/g,'').replace('%','').replace(',','.');return t===''||isNaN(Number(t))?NaN:Number(t)/100};
-const toDraft=p=>({metodo:p.metodo,tasa_cia:pctTxt(p.tasa_cia),tasa_cliente:pctTxt(p.tasa_cliente),tasa_vpn:pctTxt(p.tasa_vpn),tope_pct:pctTxt(p.tope_pct),umbral_pct:pctTxt(p.umbral_pct),cuota_min:num(p.cuota_min),concepto:p.concepto,concepto_abono:p.concepto_abono,activo:p.activo});
+const toDraft=p=>({tasa_cia:pctTxt(p.tasa_cia),tasa_cliente:pctTxt(p.tasa_cliente),tope_pct:pctTxt(p.tope_pct),umbral_pct:pctTxt(p.umbral_pct),cuota_min:num(p.cuota_min),concepto:p.concepto,concepto_abono:p.concepto_abono,activo:p.activo});
 function leer(d){
-  const e={},v={metodo:d.metodo,activo:d.activo,concepto:d.concepto.trim(),concepto_abono:d.concepto_abono.trim()};
-  for(const k of['tasa_cia','tasa_cliente','tasa_vpn','tope_pct','umbral_pct']){
+  const e={},v={activo:d.activo,concepto:d.concepto.trim(),concepto_abono:d.concepto_abono.trim()};
+  for(const k of['tasa_cia','tasa_cliente','tope_pct','umbral_pct']){
     const x=pctNum(d[k]);v[k]=x;
     if(isNaN(x))e[k]='Escribe un porcentaje, por ejemplo 1,5';
     else if(x<0)e[k]='No puede ser negativo';
@@ -151,8 +151,8 @@ function leer(d){
   if(!v.concepto_abono)e.concepto_abono='El concepto no puede quedar vacío';
   return{v,e,ok:Object.keys(e).length===0};
 }
-const aCfg=v=>({metodo:v.metodo,tasaCia:v.tasa_cia,tasaCliente:v.tasa_cliente,tasaVpn:v.tasa_vpn,topePct:v.tope_pct,umbralPct:v.umbral_pct,cuotaMin:v.cuota_min,conceptoAbono:v.concepto_abono});
-const claves=['metodo','tasa_cia','tasa_cliente','tasa_vpn','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono','activo'];
+const aCfg=v=>({tasaCia:v.tasa_cia,tasaCliente:v.tasa_cliente,topePct:v.tope_pct,umbralPct:v.umbral_pct,cuotaMin:v.cuota_min,conceptoAbono:v.concepto_abono});
+const claves=['tasa_cia','tasa_cliente','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono','activo'];
 const sucio=(d,p)=>{const o=toDraft(p);return claves.some(k=>String(d[k])!==String(o[k]))};
 
 /* ═══════════ ESTADO ═══════════ */
@@ -160,14 +160,14 @@ const UI={id:null,draft:null,drafts:{},neg:null,esc:'adelanto',negs:EJEMPLOS,neg
 const proy=id=>PROYECTOS.find(p=>p.id===id);
 
 /* ═══════════ LISTA ═══════════ */
-function tasasTxt(p){return p.metodo==='vpn'?`${pctTxt(p.tasa_vpn)} % mensual compuesta`:`Adelantos ${pctTxt(p.tasa_cia)} % · Atrasos ${pctTxt(p.tasa_cliente)} %`}
+function tasasTxt(p){return`Adelantos ${pctTxt(p.tasa_cia)} % · Atrasos ${pctTxt(p.tasa_cliente)} %`}
 function vistaLista(){
   $('#app').innerHTML=`
   <div class="cab"><div><h1>Proyectos y tasas</h1><p>Aquí defines cómo se calcula el descuento o el cargo de cada proyecto. IngeMAX no entrega estas tasas, por eso se administran en Replantea.</p></div><button class="btn sec" id="btn-sinc" type="button">Sincronizar con IngeMAX</button></div>
   <table class="tabla"><thead><tr><th scope="col">Proyecto</th><th scope="col">Método</th><th scope="col">Tasas</th><th scope="col" class="der">Tope de descuento</th><th scope="col" class="der">Aprueba gerencia desde</th><th scope="col">Estado</th></tr></thead>
   <tbody>${PROYECTOS.map(p=>`<tr data-id="${p.id}" tabindex="0">
     <td><a class="t-link" href="#/p/${p.id}">${esc(p.nombre)}</a><span class="sub">IngeMAX #${p.id_imx}</span></td>
-    <td>${p.metodo==='vpn'?'VPN':'Liquidación de saldo'}</td><td>${tasasTxt(p)}${p.metodo==='vpn'?'':'<span class="sub">mensual</span>'}</td>
+    <td>Liquidación de saldo</td><td>${tasasTxt(p)}<span class="sub">mensual</span></td>
     <td class="der">${pctTxt(p.tope_pct)} %</td><td class="der">${pctTxt(p.umbral_pct)} %</td>
     <td><span class="estado"><span class="punto ${p.activo?'':'off'}"></span>${p.activo?'Activo':'Inactivo'}</span>${UI.drafts[p.id]&&sucio(UI.drafts[p.id],p)?'<span class="sub">Cambios sin guardar</span>':''}</td></tr>`).join('')}</tbody></table>`;
 }
@@ -179,16 +179,13 @@ function campoPct(k,label,ayuda,d,errs){return`<div class="campo ${errs[k]?'err'
 function vistaEditar(id){
   const p=proy(id);if(!p){$('#app').innerHTML='<div class="card"><p>No encontramos ese proyecto.</p><a href="#/">Volver a proyectos</a></div>';return}
   UI.id=id;UI.draft=(UI.drafts[id]??=toDraft(p));
-  const d=UI.draft,{e}=leer(d),liq=d.metodo==='liquidacion';
+  const d=UI.draft,{e}=leer(d);
   $('#app').innerHTML=`
   <p class="migas"><a href="#/">← Proyectos</a></p>
   <div class="cab"><div><h1>${esc(p.nombre)}</h1><p>IngeMAX #${p.id_imx}</p></div></div>
   <div class="cols"><form class="pila" id="form" novalidate onsubmit="return false">
-    <section class="card"><fieldset><legend>Método de cálculo</legend>
-      <div class="seg" role="group" aria-label="Método de cálculo">
-        <button type="button" data-metodo="liquidacion" aria-pressed="${liq}"><b>Liquidación de saldo</b><small>Interés simple sobre el saldo</small></button>
-        <button type="button" data-metodo="vpn" aria-pressed="${!liq}"><b>Valor presente neto</b><small>Una tasa mensual compuesta</small></button></div>
-      <div id="bloque-tasas" class="grid2">${liq?campoPct('tasa_cia','Tasa por adelantar pagos','Mensual, interés simple. Genera el descuento.',d,e)+campoPct('tasa_cliente','Tasa por aplazar pagos','Mensual, interés simple. Genera el cargo.',d,e):campoPct('tasa_vpn','Tasa mensual','Compuesta. La diferencia se expresa a la fecha del último pago.',d,e)}</div>
+    <section class="card"><fieldset><legend>Tasas de liquidación de saldo</legend>
+      <div class="grid2">${campoPct('tasa_cia','Tasa por adelantar pagos','Mensual, interés simple. Genera el descuento.',d,e)+campoPct('tasa_cliente','Tasa por aplazar pagos','Mensual, interés simple. Genera el cargo.',d,e)}</div>
     </fieldset></section>
     <section class="card"><fieldset><legend>Límites</legend><div class="grid2">
       ${campoPct('tope_pct','Tope de descuento','Porcentaje máximo del valor de venta.',d,e)}
@@ -233,7 +230,7 @@ function actualizar(){
   const est=$('#estado');est.textContent=!cambio?'Sin cambios':(ok?'Tienes cambios sin guardar':'Hay campos por corregir');est.className='est'+(cambio?' sucio':'');
   $('#btn-guardar').disabled=!(cambio&&ok);$('#btn-desc').disabled=!cambio;
   // errores por campo (sin tocar los inputs)
-  for(const k of['tasa_cia','tasa_cliente','tasa_vpn','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono']){
+  for(const k of['tasa_cia','tasa_cliente','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono']){
     const m=document.getElementById('m-'+k),inp=document.getElementById('c-'+k);if(!m||!inp)continue;
     m.textContent=e[k]||'';m.closest('.campo').classList.toggle('err',!!e[k]);
     if(e[k]){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','m-'+k)}else{inp.removeAttribute('aria-invalid');inp.removeAttribute('aria-describedby')}}
@@ -251,11 +248,10 @@ document.addEventListener('change',e=>{
   // al salir del campo, normaliza el formato
   const k=e.target.dataset&&e.target.dataset.k;
   if(k==='cuota_min'){const n=parseNum(e.target.value);if(e.target.value.trim()!==''){UI.draft.cuota_min=num(n);e.target.value=UI.draft.cuota_min}}
-  if(['tasa_cia','tasa_cliente','tasa_vpn','tope_pct','umbral_pct'].includes(k)){const x=pctNum(e.target.value);if(!isNaN(x)){UI.draft[k]=pctTxt(x);e.target.value=UI.draft[k]}}
+  if(['tasa_cia','tasa_cliente','tope_pct','umbral_pct'].includes(k)){const x=pctNum(e.target.value);if(!isNaN(x)){UI.draft[k]=pctTxt(x);e.target.value=UI.draft[k]}}
 });
 document.addEventListener('click',e=>{
   const row=e.target.closest('tbody tr[data-id]');if(row&&!e.target.closest('a')){location.hash='#/p/'+row.dataset.id;return}
-  const m=e.target.closest('[data-metodo]');if(m){UI.draft.metodo=m.dataset.metodo;vistaEditar(UI.id);return}
   if(e.target.id==='btn-desc'){delete UI.drafts[UI.id];vistaEditar(UI.id);toast('Cambios descartados.')}
   if(e.target.id==='btn-guardar')guardar();
   if(e.target.id==='btn-sinc')sincronizar();

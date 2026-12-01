@@ -37,19 +37,10 @@ class ResultadoLiquidacion:
 
 
 @dataclass
-class ResultadoVpn:
-    ajuste: float
-    pv_pactado: float
-    pv_pagos: float
-    fecha_liquidacion: str
-
-
-@dataclass
 class ConfigProyecto:
-    metodo: str = "liquidacion"       # 'liquidacion' | 'vpn'
+    metodo: str = "liquidacion"
     tasa_cia: float = 0.006           # tasa mensual adelantos (saldo < 0)
     tasa_cliente: float = 0.024       # tasa mensual atrasos  (saldo >= 0)
-    tasa_vpn: float = 0.01            # tasa mensual VPN
     tope_pct: float = 0.03            # tope descuento como fracción del valor de venta
     umbral_pct: float = 0.015         # umbral aprobación gerencia
     cuota_min: float = 1_000_000
@@ -93,13 +84,6 @@ def days360(a: str, b: str) -> int:
     if d1 == 31:
         d1 = 30
     return (by_ - ay) * 360 + (bm - am) * 30 + (d2 - d1)
-
-
-def _days_actual(a: str, b: str) -> float:
-    from datetime import date
-    da = date.fromisoformat(a)
-    db = date.fromisoformat(b)
-    return (db - da).days
 
 
 # ---------------------------------------------------------------------------
@@ -180,48 +164,6 @@ def liquidacion(
 
 
 # ---------------------------------------------------------------------------
-# Método: VPN
-# ---------------------------------------------------------------------------
-
-def vpn(
-    pactado: Sequence,
-    pagos: Sequence,
-    tasa: float,
-) -> ResultadoVpn:
-    """Descuenta ambos flujos a t0 con tasa mensual compuesta (días reales / 30.4167)
-    y expresa la diferencia a la fecha del último pago.
-    """
-    def _fecha(p):
-        return p["fecha"] if isinstance(p, dict) else p.fecha
-
-    def _valor(p):
-        return p["valor"] if isinstance(p, dict) else p.valor
-
-    all_fechas = sorted(set(_fecha(p) for p in list(pactado) + list(pagos)))
-    t0 = all_fechas[0]
-    t_n = all_fechas[-1]
-
-    def _months(f: str) -> float:
-        return _days_actual(t0, f) / (365 / 12)
-
-    def _pv(flujo) -> float:
-        return sum(_valor(p) / (1 + tasa) ** _months(_fecha(p)) for p in flujo)
-
-    pv_pact = _pv(pactado)
-    pv_pag = _pv(pagos)
-    diff = pv_pact - pv_pag  # >0: comprador entrega menos VP → sobrecargo
-    mn = _months(t_n)
-    ajuste = diff * (1 + tasa) ** mn
-
-    return ResultadoVpn(
-        ajuste=ajuste,
-        pv_pactado=pv_pact,
-        pv_pagos=pv_pag,
-        fecha_liquidacion=t_n,
-    )
-
-
-# ---------------------------------------------------------------------------
 # Evaluar — con tope y umbral de aprobación
 # ---------------------------------------------------------------------------
 
@@ -233,10 +175,7 @@ def evaluar(
     valor_venta: float,
 ) -> ResultadoEvaluar:
     pagos = list(recaudo) + list(propuesta)
-    if cfg.metodo == "liquidacion":
-        ajuste_raw = liquidacion(pactado, pagos, cfg.tasa_cia, cfg.tasa_cliente).ajuste
-    else:
-        ajuste_raw = vpn(pactado, pagos, cfg.tasa_vpn).ajuste
+    ajuste_raw = liquidacion(pactado, pagos, cfg.tasa_cia, cfg.tasa_cliente).ajuste
     ajuste_calc = round(ajuste_raw)
     tope = round(valor_venta * cfg.tope_pct)
     topado = ajuste_calc < 0 and -ajuste_calc > tope

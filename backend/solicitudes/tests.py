@@ -109,7 +109,7 @@ class SesionYRolesTest(BaseTest):
         self.assertEqual(ok.status_code, 200)
         self.proyecto.refresh_from_db()
         self.assertEqual(self.proyecto.tasa_cia, 0.012)
-        for malo in ({"tasa_cia": 0.5}, {"tasa_cia": -0.01}, {"metodo": "otro"}, {"concepto": "  "},
+        for malo in ({"tasa_cia": 0.5}, {"tasa_cia": -0.01}, {"concepto": "  "},
                      {"umbral_pct": 0.1, "tope_pct": 0.03}):
             r = self.client.patch(url, malo, content_type="application/json")
             self.assertEqual(r.status_code, 422, malo)
@@ -219,7 +219,7 @@ class CompradorTest(BaseTest):
         r = self.client.get(f"/api/comprador/{token}")
         self.assertEqual(r.status_code, 200)
         cuerpo = r.content.decode()
-        for prohibido in ("tasa_cia", "tasa_cliente", "tasa_vpn", "tope_pct", "umbral_pct", "comprador@ejemplo.co"):
+        for prohibido in ("tasa_cia", "tasa_cliente", "tope_pct", "umbral_pct", "comprador@ejemplo.co"):
             self.assertNotIn(prohibido, cuerpo)
         self.assertEqual(r.json()["comprador"]["correo"], "c•••@ejemplo.co")
 

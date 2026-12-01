@@ -1,7 +1,8 @@
 """Reglas de negocio de las solicitudes (sin HTTP).
 
-Flujo nuevo:
-  borrador → enviar → pendiente_aprobacion (si requiere) o pendiente_firma
+Flujo:
+  borrador → enviar → pendiente_aprobacion (asesores/gerentes, siempre)
+                    → pendiente_firma (administradores, sin aprobación)
   pendiente_aprobacion → aprobar → aprobada → enviar_a_comprador → pendiente_firma
   pendiente_aprobacion → devolver → rechazada → reabrir → borrador
   pendiente_firma → firmar → firmada → cargada → verificada
@@ -49,8 +50,8 @@ def hoy() -> str:
 
 def cfg_de(proyecto) -> ConfigProyecto:
     return ConfigProyecto(
-        metodo=proyecto.metodo, tasa_cia=proyecto.tasa_cia, tasa_cliente=proyecto.tasa_cliente,
-        tasa_vpn=proyecto.tasa_vpn, tope_pct=proyecto.tope_pct, umbral_pct=proyecto.umbral_pct,
+        tasa_cia=proyecto.tasa_cia, tasa_cliente=proyecto.tasa_cliente,
+        tope_pct=proyecto.tope_pct, umbral_pct=proyecto.umbral_pct,
         cuota_min=proyecto.cuota_min, concepto=proyecto.concepto, concepto_abono=proyecto.concepto_abono,
     )
 
@@ -131,7 +132,10 @@ def normalizar_propuesta(items, a: AnalisisNegocio, proyecto) -> list:
 def evaluar(s: Solicitud, propuesta: list):
     corte = corte_de(s)
     a = analizar(s.negocio, corte)
-    return a, calcular(propuesta, a, s.negocio, cfg_de(s.proyecto), corte)
+    r = calcular(propuesta, a, s.negocio, cfg_de(s.proyecto), corte)
+    if s.asesor.rol != "administrador":
+        r.ev.requiere_aprobacion = True
+    return a, r
 
 
 def propuesta_inicial(s: Solicitud) -> list:
@@ -222,7 +226,7 @@ def actualizar_plan(s: Solicitud, propuesta_items: list) -> Solicitud:
 
 
 def enviar(s: Solicitud) -> Solicitud:
-    """Envía la propuesta: a gerencia si requiere aprobación, al comprador si no."""
+    """Envía la propuesta: siempre a gerencia si es de un asesor/gerente; directo al comprador si es de un administrador."""
     if s.estado != "borrador":
         raise ErrorNegocio(409, "Solo se puede enviar un borrador.")
     if not s.comprador_correo:

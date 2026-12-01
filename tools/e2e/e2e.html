@@ -49,8 +49,8 @@ imx_client.fetch_negocio=lambda pid,vid: next((n for n in NEGS if n['id_venta']=
 
 from proyectos.models import ProyectoConfig
 from usuarios.models import Usuario
-ProyectoConfig.objects.create(nombre='Vida Park',id_imx=7,metodo='liquidacion',tasa_cia=0.006,tasa_cliente=0.01,tope_pct=0.03,umbral_pct=0.0015,cuota_min=1000000,concepto='Descuento financiero plan de pagos',concepto_abono='Recursos Propios')
-ProyectoConfig.objects.create(nombre='Mirador del Valle',id_imx=15,metodo='vpn',tasa_vpn=0.008,tope_pct=0.025,umbral_pct=0.01,cuota_min=1500000,activo=False)
+ProyectoConfig.objects.create(nombre='Vida Park',id_imx=7,tasa_cia=0.006,tasa_cliente=0.01,tope_pct=0.03,umbral_pct=0.0015,cuota_min=1000000,concepto='Descuento financiero plan de pagos',concepto_abono='Recursos Propios')
+ProyectoConfig.objects.create(nombre='Mirador del Valle',id_imx=15,tasa_cia=0.006,tasa_cliente=0.01,tope_pct=0.025,umbral_pct=0.01,cuota_min=1500000,activo=False)
 Usuario.objects.create_user('asesor1',password='clave-asesor-1',rol='asesor',first_name='Ana',last_name='Asesora')
 Usuario.objects.create_user('gerente1',password='clave-gerente-1',rol='gerente',first_name='Gabriel',last_name='Gerente')
 

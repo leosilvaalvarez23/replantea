@@ -332,7 +332,7 @@ function _evalResHTML(res) {
   if (res.errors && res.errors.length) return `<div class="aviso err"><p>${res.errors.map(esc).join('<br>')}</p></div>`;
   const aj = res.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
   let html = tipo === 'ahorro'
-    ? `<div class="aviso ok"><p>El comprador ahorra <b>${fmt(-aj)}</b>.${res.requiere_aprobacion ? ' Supera el umbral → gerencia debe aprobarlo.' : ''}</p></div>`
+    ? `<div class="aviso ok"><p>El comprador ahorra <b>${fmt(-aj)}</b>.${res.requiere_aprobacion ? ' Gerencia debe aprobarlo antes de enviarlo al comprador.' : ''}</p></div>`
     : tipo === 'sobre' ? `<div class="aviso mora"><p>El comprador paga <b>${fmt(aj)} de más</b>.</p></div>`
     : `<div class="aviso ok"><p>Sin cambio en el valor total.</p></div>`;
   if (res.excedente > 0) html += `<div class="aviso cred" style="margin-top:8px"><p>Excedente sobre capital: el crédito bajaría a <b>${fmt(res.nuevo_credito)}</b>. Informar al banco.</p></div>`;

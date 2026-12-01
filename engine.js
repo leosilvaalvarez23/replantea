@@ -13,8 +13,6 @@ const Engine = (() => {
     if (d1 === 31) d1 = 30;
     return (B.y - A.y) * 360 + (B.m - A.m) * 30 + (d2 - d1);
   }
-  const daysActual = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
-
   // Línea de tiempo: D = plan pactado (compañía), F = pagos comprador (recaudo + propuesta)
   function timeline(pactado, pagos) {
     const map = new Map();
@@ -57,24 +55,10 @@ const Engine = (() => {
     return { ajuste: totalH, filas: out };
   }
 
-  // VPN: descuenta ambos flujos a la fecha inicial con tasa mensual compuesta (días reales / 30.4167)
-  // y expresa la diferencia a la fecha del último pago (fecha de liquidación del ajuste).
-  function vpn(pactado, pagos, tasa) {
-    const all = [...pactado, ...pagos].map(p => p.fecha).sort();
-    const t0 = all[0], tN = all[all.length - 1];
-    const m = f => daysActual(t0, f) / (365 / 12);
-    const pv = fl => fl.reduce((s, p) => s + p.valor / Math.pow(1 + tasa, m(p.fecha)), 0);
-    const diff = pv(pactado) - pv(pagos); // >0: el comprador entrega menos valor presente → sobrecargo
-    return { ajuste: diff * Math.pow(1 + tasa, m(tN)), pvPactado: pv(pactado), pvPagos: pv(pagos), fechaLiquidacion: tN };
-  }
-
   // Evalúa una propuesta con la configuración del proyecto y aplica tope/umbral
   function evaluar({ pactado, recaudo, propuesta, cfg, valorVenta }) {
     const pagos = [...recaudo, ...propuesta];
-    let ajuste;
-    if (cfg.metodo === 'liquidacion') ajuste = liquidacion(pactado, pagos, cfg.tasaCia, cfg.tasaCliente).ajuste;
-    else ajuste = vpn(pactado, pagos, cfg.tasaVpn).ajuste;
-    ajuste = Math.round(ajuste);
+    let ajuste = Math.round(liquidacion(pactado, pagos, cfg.tasaCia, cfg.tasaCliente).ajuste);
     const tope = Math.round(valorVenta * cfg.topePct);
     const topado = ajuste < 0 && -ajuste > tope;
     const aplicado = topado ? -tope : ajuste;
@@ -82,6 +66,6 @@ const Engine = (() => {
     return { ajusteCalculado: ajuste, ajuste: aplicado, topado, tope, requiereAprobacion };
   }
 
-  return { days360, liquidacion, vpn, evaluar, timeline };
+  return { days360, liquidacion, evaluar, timeline };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;

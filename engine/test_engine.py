@@ -6,7 +6,6 @@ from engine.engine import (
     days360,
     evaluar,
     liquidacion,
-    vpn,
 )
 
 
@@ -160,23 +159,6 @@ def test_evaluar_cargo_sin_tope():
     assert res.ajuste == 14_400_000
     assert res.topado is False
     assert res.requiere_aprobacion is False
-
-
-# ---------------------------------------------------------------------------
-# vpn: pago anticipado genera descuento
-# ---------------------------------------------------------------------------
-
-def test_vpn_early_payment():
-    """Pagar 10 M hoy en vez de 5 M + 5 M a 6 meses → descuento ≈ -306 732.68.
-    Valor calculado con engine.js.
-    """
-    pactado = [
-        {"fecha": "2024-01-15", "valor": 5_000_000},
-        {"fecha": "2024-07-15", "valor": 5_000_000},
-    ]
-    propuesta = [{"fecha": "2024-01-15", "valor": 10_000_000}]
-    result = vpn(pactado, propuesta, tasa=0.01)
-    assert abs(result.ajuste - (-306_732.6752)) < 0.1
 
 
 # ---------------------------------------------------------------------------
