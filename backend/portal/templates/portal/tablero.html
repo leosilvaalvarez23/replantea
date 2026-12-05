@@ -2,211 +2,322 @@
 {% load portal_filters %}
 {% block title %}Mis inmuebles{% endblock %}
 
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { background: #F4F7FA !important; font-family: 'Inter', sans-serif; }
+  .font-manrope { font-family: 'Manrope', sans-serif; }
+  .sidebar-link { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:8px; font-size:15px; color:rgba(255,255,255,0.75); transition:background .15s,color .15s; }
+  .sidebar-link:hover { background:rgba(255,255,255,0.08); color:#fff; }
+  .sidebar-link.active { background:rgba(255,255,255,0.15); color:#fff; }
+  .sidebar-link svg { flex-shrink:0; opacity:.85; }
+  .sidebar-link.active svg { opacity:1; }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="flex min-h-screen">
 
-{# ── Header ── #}
-<header class="bg-white shadow-sm sticky top-0 z-10">
-  <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-    {% if empresa.logo %}
-      <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-9 object-contain">
-    {% else %}
-      <span class="font-bold text-brand text-lg">{{ empresa.nombre }}</span>
-    {% endif %}
-    <div class="flex items-center gap-4">
-      <a href="{% url 'portal:actualizar' %}?next=portal:tablero"
-         class="text-sm text-gray-500 hover:text-gray-800 transition flex items-center gap-1"
-         title="Consultar datos actualizados de IngeMAX">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+  {# ── Barra lateral ── #}
+  <aside id="sidebar"
+         class="fixed top-0 left-0 w-[228px] h-screen flex flex-col z-30 overflow-y-auto"
+         style="background:var(--brand);">
+
+    {# Logo #}
+    <div class="px-5 py-4 bg-white">
+      {% if empresa.logo %}
+        <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-10 w-auto max-w-[160px] object-contain">
+      {% else %}
+        <span class="font-manrope font-bold text-base leading-tight" style="color:var(--brand);">{{ empresa.nombre }}</span>
+      {% endif %}
+    </div>
+
+    {# Navegación #}
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <a href="{% url 'portal:tablero' %}" class="sidebar-link active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
         </svg>
-        Actualizar
+        Mis inmuebles
       </a>
-      <form method="post" action="{% url 'cuentas:salir' %}">
-        {% csrf_token %}
-        <button class="text-sm text-gray-500 hover:text-gray-800 transition">Salir</button>
-      </form>
+    </nav>
+
+    {# Icono decorativo pie #}
+    <div class="px-5 pb-6 opacity-10">
+      <svg viewBox="0 0 80 80" class="w-16 h-16" fill="currentColor" style="color:#fff">
+        <path d="M10 70 L10 40 L40 15 L70 40 L70 70 Z M25 70 L25 50 L35 50 L35 70 Z M45 70 L45 50 L55 50 L55 70 Z"/>
+      </svg>
     </div>
-  </div>
-</header>
+  </aside>
 
-{# ── Contenido ── #}
-<main class="max-w-4xl mx-auto px-4 py-8">
-  <h1 class="text-2xl font-semibold text-gray-800 mb-6">
-    Hola{% if nombre %}, {{ nombre }}{% endif %}
-  </h1>
+  {# ── Contenido principal ── #}
+  <div class="ml-[228px] flex-1 min-h-screen flex flex-col">
 
-  {% if estados %}
+    {# ── Encabezado con foto corporativa ── #}
+    <div class="relative overflow-hidden bg-white" style="min-height:200px;">
+      {% if empresa.imagen_login %}
+        <img src="{{ empresa.imagen_login.url }}" alt=""
+             class="absolute right-0 top-0 h-full object-cover object-center"
+             style="width:60%;">
+        <div class="absolute inset-0" style="background:linear-gradient(to right, #fff 42%, rgba(255,255,255,.85) 55%, transparent 72%);"></div>
+      {% else %}
+        <div class="absolute inset-0" style="background:linear-gradient(135deg,#073B4C 0%,#0B4658 100%);"></div>
+      {% endif %}
 
-  {# ── KPIs resumen ── #}
-  <p class="text-xs text-gray-900 uppercase tracking-widest font-medium mb-3">Resumen de tus negocios</p>
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-
-    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-      <div class="shrink-0 w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-xs text-gray-400 mb-0.5">Valor inmueble(s)</div>
-        <div class="text-lg font-semibold text-gray-900 truncate">{{ kpi_valor|cop }}</div>
-      </div>
-    </div>
-
-    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-      <div class="shrink-0 w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-xs text-gray-400 mb-0.5">Cuota inicial pagada</div>
-        <div class="text-lg font-semibold text-gray-900 truncate">{{ kpi_pagado|cop }}</div>
-      </div>
-    </div>
-
-    {% if kpi_mora %}
-    <div class="bg-white rounded-xl border border-red-100 shadow-sm p-5 flex items-center gap-4">
-      <div class="shrink-0 w-12 h-12 rounded-full bg-red-500 flex items-center justify-center">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-xs text-gray-400 mb-0.5">Mora pendiente</div>
-        <div class="text-lg font-semibold text-red-600 truncate">{{ kpi_mora|cop }}</div>
-      </div>
-    </div>
-    {% else %}
-    <div class="bg-white rounded-xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-      <div class="shrink-0 w-12 h-12 rounded-full bg-emerald-500 flex items-center justify-center">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-        </svg>
-      </div>
-      <div class="min-w-0">
-        <div class="text-xs text-gray-400 mb-0.5">Estado de cuenta</div>
-        <div class="text-lg font-semibold text-emerald-600">Al día</div>
-      </div>
-    </div>
-    {% endif %}
-
-  </div>
-
-  {# ── Tarjetas de negocios ── #}
-  <div class="space-y-4">
-    {% for ec in estados %}
-      <a href="{% url 'portal:detalle' ec.id_negocio %}"
-         class="block bg-white rounded-xl shadow-sm border border-gray-100 p-6
-                hover:shadow-md hover:border-gray-200 transition">
-
-        {# Encabezado: logo + nombre + badge #}
-        <div class="flex items-start justify-between gap-4">
-          <div class="flex items-start gap-3 min-w-0">
-            {% with logo=logos_proyecto|get_item:ec.proyecto_id %}
-              {% if logo %}
-                <img src="{{ logo }}" alt="{{ ec.proyecto }}"
-                     class="h-20 w-20 object-contain shrink-0 rounded-xl bg-gray-50 p-1.5 border border-gray-100">
-              {% endif %}
-            {% endwith %}
-            <div class="min-w-0">
-              <div class="text-xs text-gray-400 uppercase tracking-wide mb-0.5">{{ ec.proyecto }}</div>
-              <div class="text-lg font-semibold text-gray-900 truncate">{{ ec.inmueble }}</div>
-              {% if ec.codigo %}<div class="text-sm text-gray-400">{{ ec.codigo }}</div>{% endif %}
+      <div class="relative px-10 pt-5 pb-7">
+        {# Perfil / acciones #}
+        <div class="flex items-center justify-end mb-5">
+          <div class="flex items-center gap-3 text-sm font-medium" style="color:#152638;">
+            <a href="{% url 'portal:actualizar' %}?next=portal:tablero"
+               class="flex items-center gap-1 text-xs hover:underline" style="color:#64748B;"
+               title="Consultar datos actualizados de IngeMAX">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/>
+              </svg>
+              Actualizar
+            </a>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background:#073B4C;">
+              {{ primer_nombre|slice:":1"|upper }}
             </div>
-          </div>
-          <div class="shrink-0 mt-0.5">
-            {% if not ec.al_dia %}
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-500 text-white">
-                En mora
-              </span>
-            {% else %}
-              <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500 text-white">
-                Al día
-              </span>
-            {% endif %}
+            <span>{{ primer_nombre }}</span>
+            <form method="post" action="{% url 'cuentas:salir' %}" class="inline">
+              {% csrf_token %}
+              <button class="text-xs ml-1 hover:underline" style="color:#64748B;">Salir</button>
+            </form>
           </div>
         </div>
 
-        {# Barra de avance cuota inicial #}
-        <div class="mt-4">
-          <div class="flex justify-between text-xs text-gray-500 mb-1">
-            <span>Cuota inicial pagada</span>
-            <span>{{ ec.ci_avance }}%</span>
-          </div>
-          <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-            <div class="h-2 rounded-full bg-brand transition-all"
-                 style="width: {{ ec.ci_avance }}%;"></div>
-          </div>
-        </div>
+        {# Saludo #}
+        <p class="text-xs font-semibold uppercase tracking-widest mb-1" style="color:#64748B;">{{ empresa.nombre }}</p>
+        <h1 class="font-manrope font-bold mb-2" style="font-size:34px; color:#152638; line-height:1.1;">
+          Hola{% if primer_nombre %}, {{ primer_nombre }}{% endif %}
+        </h1>
+        <p class="text-sm" style="color:#64748B;">Consulta el estado de cuenta de tus inmuebles.</p>
+      </div>
+    </div>
 
-        {# Valores con íconos #}
-        <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
-          <span class="inline-flex items-center gap-1.5 text-gray-500">
-            <svg class="w-3.5 h-3.5 shrink-0 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+    {# ── Contenido scrollable ── #}
+    <div class="flex-1 px-10 py-6 space-y-6">
+
+      {% if estados %}
+
+      {# ── KPIs resumen ── #}
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+        {# Valor total inmuebles #}
+        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #DCE4EA;">
+          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:var(--brand);">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
               <path stroke-linecap="round" stroke-linejoin="round"
                     d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
             </svg>
-            Valor: <span class="text-gray-800 font-medium">{{ ec.valor_venta|cop }}</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 text-gray-500">
-            <svg class="w-3.5 h-3.5 shrink-0 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs mb-0.5" style="color:#64748B;">Valor de tus inmuebles</div>
+            <div class="font-manrope font-bold truncate" style="font-size:18px; color:#152638;">{{ kpi_valor|cop }}</div>
+          </div>
+        </div>
+
+        {# Cuota inicial pagada #}
+        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #DCE4EA;">
+          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#16A34A;">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
               <path stroke-linecap="round" stroke-linejoin="round"
                     d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            Pagado: <span class="text-gray-800 font-medium">{{ ec.ci_pagada|cop }}</span>
-          </span>
-          {% if not ec.al_dia %}
-            <span class="inline-flex items-center gap-1.5 text-red-600 font-medium">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                      d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-              </svg>
-              Mora: {{ ec.total_a_pagar_hoy|cop }}
-            </span>
-          {% endif %}
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs mb-0.5" style="color:#64748B;">Cuota inicial pagada</div>
+            <div class="font-manrope font-bold truncate" style="font-size:18px; color:#152638;">{{ kpi_pagado|cop }}</div>
+          </div>
         </div>
 
-        {# Próximo pago + CTA #}
-        <div class="mt-3 flex items-center justify-between gap-4">
-          {% with pago=ec.proxima_cuota %}
+        {# Mora o al día #}
+        {% if kpi_mora %}
+        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #FECACA;">
+          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#DC2626;">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs mb-0.5" style="color:#64748B;">Saldo vencido</div>
+            <div class="font-manrope font-bold truncate" style="font-size:18px; color:#B42318;">{{ kpi_mora|cop }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #DCE4EA;">
+          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#16A34A;">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs mb-0.5" style="color:#64748B;">Estado de cuenta</div>
+            <div class="font-manrope font-bold" style="font-size:18px; color:#166534;">Al día</div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+      {# ── Tarjetas de negocios (grilla 2 columnas) ── #}
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for ec in estados %}
+        <a href="{% url 'portal:detalle' ec.id_negocio %}"
+           class="block rounded-xl overflow-hidden transition hover:shadow-md"
+           style="background:#fff; border:1px solid #DCE4EA; text-decoration:none;">
+
+          {# Cabecera: logo + proyecto + badge #}
+          <div class="px-5 pt-5 pb-4 flex items-start gap-4" style="border-bottom:1px solid #EAF0F4;">
+            {# Logo del proyecto o placeholder #}
+            {% with logo=logos_proyecto|get_item:ec.proyecto_id %}
+            {% if logo %}
+              <img src="{{ logo }}" alt="{{ ec.proyecto }}"
+                   class="shrink-0 h-14 w-14 object-contain rounded-lg bg-gray-50 p-1"
+                   style="border:1px solid #DCE4EA;">
+            {% else %}
+              <div class="shrink-0 h-14 w-14 rounded-lg flex items-center justify-center"
+                   style="background:var(--brand);">
+                <svg class="w-7 h-7 text-white opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+                </svg>
+              </div>
+            {% endif %}
+            {% endwith %}
+
+            {# Nombre y proyecto #}
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-semibold uppercase tracking-wide mb-0.5" style="color:#64748B;">{{ ec.proyecto }}</p>
+              <p class="font-manrope font-bold truncate" style="font-size:17px; color:#152638; line-height:1.2;">
+                {% if ec.tipo_inmueble_label %}{{ ec.tipo_inmueble_label }} {% endif %}{{ ec.inmueble }}
+              </p>
+              {% if ec.seccion or ec.piso %}
+              <p class="text-xs mt-0.5" style="color:#94A3B8;">
+                {% if ec.seccion %}{{ ec.seccion }}{% endif %}{% if ec.seccion and ec.piso %} · {% endif %}{% if ec.piso %}Piso {{ ec.piso }}{% endif %}
+              </p>
+              {% endif %}
+            </div>
+
+            {# Badge estado #}
+            <div class="shrink-0 mt-0.5">
+              {% if ec.al_dia %}
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold" style="background:#EEF7E8; color:#267A32;">Al día</span>
+              {% else %}
+                <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold" style="background:#FDECEC; color:#B42318;">En mora</span>
+              {% endif %}
+            </div>
+          </div>
+
+          {# Barra de avance CI #}
+          <div class="px-5 py-3" style="border-bottom:1px solid #EAF0F4;">
+            <div class="flex justify-between text-xs mb-1.5" style="color:#64748B;">
+              <span>Cuota inicial pagada</span>
+              <span class="font-semibold" style="color:#152638;">{{ ec.ci_avance }}%</span>
+            </div>
+            <div class="w-full rounded-full overflow-hidden" style="height:7px; background:#EAF0F4;">
+              <div class="h-full rounded-full" style="width:{{ ec.ci_avance }}%; background:var(--brand);"></div>
+            </div>
+          </div>
+
+          {# Resumen financiero: 3 columnas #}
+          <div class="px-5 py-3 grid grid-cols-3 gap-2 text-sm" style="border-bottom:1px solid #EAF0F4;">
+            <div>
+              <p class="text-xs mb-0.5" style="color:#64748B;">Valor</p>
+              <p class="font-semibold truncate" style="color:#152638;">{{ ec.valor_venta|cop }}</p>
+            </div>
+            <div>
+              <p class="text-xs mb-0.5" style="color:#64748B;">Pagado</p>
+              <p class="font-semibold truncate" style="color:#16A34A;">{{ ec.ci_pagada|cop }}</p>
+            </div>
+            <div>
+              {% if ec.al_dia %}
+              <p class="text-xs mb-0.5" style="color:#64748B;">Saldo CI</p>
+              <p class="font-semibold truncate" style="color:#152638;">{{ ec.ci_saldo|cop }}</p>
+              {% else %}
+              <p class="text-xs mb-0.5" style="color:#64748B;">Mora</p>
+              <p class="font-semibold truncate" style="color:#B42318;">{{ ec.total_a_pagar_hoy|cop }}</p>
+              {% endif %}
+            </div>
+          </div>
+
+          {# Footer: próximo pago + botón #}
+          <div class="px-5 py-3 flex items-center justify-between gap-3">
+            {% with pago=ec.proxima_cuota %}
             {% if pago %}
-              <div class="inline-flex items-center gap-1.5 text-sm text-gray-600">
-                <svg class="w-3.5 h-3.5 shrink-0 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+              <div class="flex items-center gap-1.5 text-sm min-w-0">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:var(--brand);">
                   <path stroke-linecap="round" stroke-linejoin="round"
                         d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
                 </svg>
-                <span class="font-medium">Próximo pago:</span>
-                {{ pago.fecha|fecha_corta }} —
-                <span class="font-semibold text-brand">{{ pago.valor|cop }}</span>
+                <span style="color:#64748B;">Próximo:</span>
+                <span class="font-semibold truncate" style="color:#152638;">{{ pago.fecha|fecha_corta }}</span>
+                <span class="font-bold" style="color:var(--brand);">{{ pago.valor|cop }}</span>
               </div>
             {% else %}
-              <div></div>
+              <div class="text-xs" style="color:#94A3B8;">Sin pagos pendientes</div>
             {% endif %}
-          {% endwith %}
-          <span class="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-brand border border-brand rounded-full px-3 py-1">
-            Ver detalle
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-            </svg>
-          </span>
-        </div>
+            {% endwith %}
 
-      </a>
-    {% endfor %}
-  </div>
+            <span class="shrink-0 inline-flex items-center gap-1 text-xs font-semibold rounded-full px-3 py-1.5 transition hover:brightness-90"
+                  style="background:var(--brand); color:#fff;">
+              Ver detalle
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </span>
+          </div>
 
-  {% else %}
-  <div class="text-center py-20 text-gray-400">
-    <p class="text-lg mb-2">Sin negocios activos</p>
-    <p class="text-sm">No encontramos negocios asociados a tu documento.</p>
-  </div>
-  {% endif %}
-</main>
+        </a>
+        {% endfor %}
+      </div>
 
+      {% else %}
+
+      {# Estado vacío #}
+      <div class="rounded-xl py-20 text-center" style="background:#fff; border:1px solid #DCE4EA;">
+        <svg class="w-12 h-12 mx-auto mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+        </svg>
+        <p class="font-manrope font-semibold text-lg mb-1" style="color:#152638;">Sin negocios activos</p>
+        <p class="text-sm" style="color:#64748B;">No encontramos negocios asociados a tu documento.</p>
+      </div>
+
+      {% endif %}
+
+      <div class="pb-8"></div>
+
+    </div>{# /contenido #}
+  </div>{# /main #}
+</div>
+
+{# ── Responsive mobile: overlay sidebar ── #}
+<button id="mob-menu-btn"
+        class="lg:hidden fixed top-4 left-4 z-40 p-2 rounded-lg text-white shadow-lg"
+        style="background:#073B4C;" onclick="toggleSidebar()">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+  </svg>
+</button>
+
+<script>
+function toggleSidebar() {
+  var sb = document.getElementById('sidebar');
+  sb.classList.toggle('translate-x-[-100%]');
+}
+
+(function() {
+  if (window.innerWidth < 1024) {
+    document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+    document.getElementById('sidebar').style.transition = 'transform .25s';
+    document.querySelector('.ml-\\[228px\\]').style.marginLeft = '0';
+  }
+})();
+</script>
 {% endblock %}

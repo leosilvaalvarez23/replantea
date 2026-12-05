@@ -27,6 +27,7 @@ def portal_login_required(view_func):
 def tablero(request):
     documento = request.session["portal_documento"]
     nombre = request.session.get("portal_nombre", "")
+    primer_nombre = nombre.split()[0].title() if nombre else ""
 
     from ingemax.cliente import ClienteIngemax, IngemaxError
     from ingemax.estado_cuenta import estados_del_cliente
@@ -59,6 +60,7 @@ def tablero(request):
 
     return render(request, "portal/tablero.html", {
         "nombre": nombre,
+        "primer_nombre": primer_nombre,
         "estados": estados,
         "logos_proyecto": logos_proyecto,
         "kpi_valor": kpi_valor,
