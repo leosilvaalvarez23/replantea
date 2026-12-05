@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Ingresar{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen">
+
+  {# ── Imagen corporativa (izquierda en desktop, banda superior en móvil) ── #}
+  <div class="hidden md:block md:w-1/2 lg:w-3/5 relative bg-gray-200">
+    {% if empresa.imagen_login %}
+      <img src="{{ empresa.imagen_login.url }}" alt=""
+           class="absolute inset-0 w-full h-full object-cover">
+    {% endif %}
+    <div class="absolute inset-0 bg-black/25"></div>
+  </div>
+
+  {# ── Panel de ingreso (derecha) ── #}
+  <div class="w-full md:w-1/2 lg:w-2/5 flex flex-col items-center justify-center px-8 py-12 bg-white">
+
+    {# Logo #}
+    <div class="mb-8">
+      {% if empresa.logo %}
+        <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-16 object-contain">
+      {% else %}
+        <span class="text-2xl font-bold text-brand">{{ empresa.nombre }}</span>
+      {% endif %}
+    </div>
+
+    <h1 class="text-xl text-gray-700 text-center mb-8 leading-snug max-w-xs">
+      {{ empresa.mensaje_bienvenida }}
+    </h1>
+
+    {# Mensajes flash #}
+    {% for m in messages %}
+      <div class="w-full max-w-sm mb-3 px-4 py-3 rounded-lg text-sm
+        {% if 'error' in m.tags %}bg-red-50 text-red-700
+        {% elif 'warning' in m.tags %}bg-yellow-50 text-yellow-700
+        {% else %}bg-blue-50 text-blue-700{% endif %}">
+        {{ m }}
+      </div>
+    {% endfor %}
+
+    {# Formulario #}
+    <form method="post" class="w-full max-w-sm space-y-4">
+      {% csrf_token %}
+      <div>
+        <label for="documento" class="block text-sm font-medium text-gray-600 mb-1">
+          Número de documento
+        </label>
+        <input id="documento" name="documento" type="text"
+               value="{{ documento|default:'' }}"
+               placeholder="Ej: 1234567890"
+               autocomplete="off" required autofocus
+               class="w-full px-4 py-3 border border-gray-300 rounded-lg text-lg
+                      focus:outline-none ring-brand transition">
+      </div>
+      <button type="submit"
+              class="w-full btn-brand text-white py-3 rounded-lg font-medium text-base transition">
+        Recibir código
+      </button>
+    </form>
+
+    {# Aviso de privacidad #}
+    <p class="mt-10 text-xs text-gray-400 text-center max-w-xs">
+      Al ingresar aceptas el
+      <a href="#" class="underline hover:text-gray-600">aviso de privacidad</a>
+      (Ley 1581/2012).
+    </p>
+  </div>
+</div>
+{% endblock %}

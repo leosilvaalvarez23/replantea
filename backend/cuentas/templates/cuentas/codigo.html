@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Código de ingreso{% endblock %}
+
+{% block content %}
+<div class="flex min-h-screen">
+
+  {# ── Imagen corporativa ── #}
+  <div class="hidden md:block md:w-1/2 lg:w-3/5 relative bg-gray-200">
+    {% if empresa.imagen_login %}
+      <img src="{{ empresa.imagen_login.url }}" alt=""
+           class="absolute inset-0 w-full h-full object-cover">
+    {% endif %}
+    <div class="absolute inset-0 bg-black/25"></div>
+  </div>
+
+  {# ── Panel de código ── #}
+  <div class="w-full md:w-1/2 lg:w-2/5 flex flex-col items-center justify-center px-8 py-12 bg-white">
+
+    {# Logo #}
+    <div class="mb-8">
+      {% if empresa.logo %}
+        <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-16 object-contain">
+      {% else %}
+        <span class="text-2xl font-bold text-brand">{{ empresa.nombre }}</span>
+      {% endif %}
+    </div>
+
+    <h1 class="text-xl font-semibold text-gray-800 mb-2">Ingresa el código</h1>
+
+    {% if correo_mascara %}
+      <p class="text-sm text-gray-500 text-center mb-6 max-w-xs">
+        Enviamos un código de 6 dígitos a <strong>{{ correo_mascara }}</strong>
+      </p>
+    {% else %}
+      <p class="text-sm text-gray-500 text-center mb-6 max-w-xs">
+        Si tu documento está registrado, revisa tu correo.
+      </p>
+    {% endif %}
+
+    {# Mensajes flash #}
+    {% for m in messages %}
+      <div class="w-full max-w-sm mb-3 px-4 py-3 rounded-lg text-sm
+        {% if 'error' in m.tags %}bg-red-50 text-red-700
+        {% elif 'warning' in m.tags %}bg-yellow-50 text-yellow-700
+        {% else %}bg-blue-50 text-blue-700{% endif %}">
+        {{ m }}
+      </div>
+    {% endfor %}
+
+    {# Formulario #}
+    <form method="post" class="w-full max-w-sm space-y-4">
+      {% csrf_token %}
+      <input name="codigo" type="text"
+             placeholder="000000"
+             maxlength="6"
+             autocomplete="one-time-code"
+             inputmode="numeric"
+             pattern="[0-9]{6}"
+             required autofocus
+             class="w-full px-4 py-4 border border-gray-300 rounded-lg
+                    text-4xl text-center tracking-[0.4em] font-mono
+                    focus:outline-none ring-brand transition">
+      <button type="submit"
+              class="w-full btn-brand text-white py-3 rounded-lg font-medium text-base transition">
+        Ingresar
+      </button>
+    </form>
+
+    {# Reenviar código con HTMX #}
+    <p class="mt-5 text-sm text-gray-500">
+      ¿No te llegó?
+      <button hx-post="{% url 'cuentas:reenviar' %}"
+              hx-swap="outerHTML"
+              hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+              class="underline text-brand ml-1 hover:opacity-80 transition">
+        Reenviar código
+      </button>
+    </p>
+
+    <a href="{% url 'cuentas:ingreso' %}"
+       class="mt-4 text-xs text-gray-400 hover:text-gray-600 transition">
+      ← Volver
+    </a>
+  </div>
+</div>
+{% endblock %}
