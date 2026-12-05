@@ -104,6 +104,11 @@ class EstadoCuenta:
         return ""
 
     @property
+    def ci_pct(self) -> int:
+        """% que representa la cuota inicial sobre el valor total del inmueble."""
+        return int(self.ci_pactada * 100 / self.valor_venta) if self.valor_venta else 0
+
+    @property
     def credito_pct(self) -> int:
         return int(self.valor_credito * 100 / self.valor_venta) if self.valor_venta else 0
 

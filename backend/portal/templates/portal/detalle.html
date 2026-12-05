@@ -288,15 +288,15 @@
             <table class="w-full text-sm">
               <tbody>
                 <tr style="border-bottom:1px solid #DCE4EA;">
-                  <td class="py-2.5" style="color:#64748B;">Valor del inmueble</td>
-                  <td class="py-2.5 text-right font-medium" style="color:#152638;">{{ ec.valor_venta|cop }}</td>
+                  <td class="py-3 font-semibold" style="color:#152638;">Valor del inmueble</td>
+                  <td class="py-3 text-right font-bold font-manrope" style="color:#152638; font-size:18px;">{{ ec.valor_venta|cop }}</td>
                 </tr>
                 <tr style="border-bottom:1px solid #DCE4EA;">
-                  <td class="py-2.5" style="color:#64748B;">Cuota inicial ({{ ec.ci_avance }}%)</td>
+                  <td class="py-2.5" style="color:#64748B;">Cuota inicial ({{ ec.ci_pct }}%)</td>
                   <td class="py-2.5 text-right font-medium" style="color:#152638;">{{ ec.ci_pactada|cop }}</td>
                 </tr>
                 <tr style="border-bottom:1px solid #DCE4EA;">
-                  <td class="py-2.5" style="color:#64748B;">Pagado de la cuota inicial</td>
+                  <td class="py-2.5" style="color:#64748B;">Pagado ({{ ec.ci_avance }}% de CI)</td>
                   <td class="py-2.5 text-right font-medium" style="color:#152638;">{{ ec.ci_pagada|cop }}</td>
                 </tr>
                 <tr style="background:#EAF0F4; border-bottom:1px solid #DCE4EA;">
