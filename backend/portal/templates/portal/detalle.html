@@ -135,23 +135,20 @@
           {% if ec.tipo_inmueble_label %}{{ ec.tipo_inmueble_label }} {% endif %}{{ ec.inmueble }}
         </h1>
 
-        {# Características #}
-        <div class="flex items-center gap-4 text-sm" style="color:#64748B;">
+        {# Características: Torre | Piso #}
+        <div class="flex items-center gap-1 text-sm" style="color:#64748B;">
           {% if ec.seccion %}
-          <span class="flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z"/>
-            </svg>
-            {{ ec.seccion }}
-          </span>
+          <svg class="w-4 h-4 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z"/>
+          </svg>
+          <span>{{ ec.seccion }}</span>
           {% endif %}
-          {% if ec.codigo_inmueble %}
-          <span class="flex items-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 01-1.125-1.125v-3.75zM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 01-1.125-1.125v-8.25zM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 01-1.125-1.125v-2.25z"/>
-            </svg>
-            Unidad {{ ec.codigo_inmueble }}
-          </span>
+          {% if ec.piso %}
+          <span class="mx-2 opacity-30">|</span>
+          <svg class="w-4 h-4 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/>
+          </svg>
+          <span>Piso {{ ec.piso }}</span>
           {% endif %}
         </div>
       </div>
@@ -163,7 +160,7 @@
       {# ── Alerta de mora ── #}
       {% if not ec.al_dia %}
       <div class="rounded-xl flex items-stretch gap-0 overflow-hidden"
-           style="background:#FFF7F7; border:1px solid #F2DADA; border-left:5px solid #DC2626;">
+           style="background:linear-gradient(to right, #FECACA 0%, #FDECEC 15%, #FFF7F7 45%); border:1px solid #F2DADA; border-left:5px solid #DC2626;">
         {# Icono #}
         <div class="flex items-center justify-center px-5">
           <svg class="w-8 h-8 flex-shrink-0" fill="none" stroke="#DC2626" viewBox="0 0 24 24" stroke-width="1.75">
@@ -171,8 +168,10 @@
                   d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
           </svg>
         </div>
+        {# Divisor corto tras ícono #}
+        <div class="self-center" style="width:1px; height:50px; background:#FECACA;"></div>
         {# Mensaje #}
-        <div class="flex-1 py-4 pr-4">
+        <div class="flex-1 py-4 px-4">
           <p class="font-manrope font-bold" style="font-size:20px; color:#B42318;">
             Tienes {{ ec.cuotas_vencidas }} cuota{{ ec.cuotas_vencidas|pluralize }} vencida{{ ec.cuotas_vencidas|pluralize }}
           </p>
@@ -182,8 +181,10 @@
           </p>
           {% endif %}
         </div>
+        {# Divisor corto antes de cifras #}
+        <div class="self-center" style="width:1px; height:50px; background:#FECACA;"></div>
         {# Capital + intereses #}
-        <div class="flex items-center gap-8 px-6 border-l" style="border-color:#F2DADA;">
+        <div class="flex items-center gap-8 px-6">
           <div>
             <p class="text-xs mb-1" style="color:#64748B;">Capital vencido</p>
             <p class="font-manrope font-bold" style="font-size:22px; color:#152638;">{{ ec.vencido|cop }}</p>

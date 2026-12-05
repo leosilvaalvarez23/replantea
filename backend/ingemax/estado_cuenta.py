@@ -77,6 +77,7 @@ class EstadoCuenta:
     proyecto_id: int | None
     inmueble: str
     tipo_inmueble: str
+    codigo_inmueble: str
     seccion: str
     inmuebles_adicionales: list
     estado_negocio: str
@@ -93,6 +94,14 @@ class EstadoCuenta:
     @property
     def tipo_inmueble_label(self) -> str:
         return _TIPO_INMUEBLE.get(self.tipo_inmueble, "")
+
+    @property
+    def piso(self) -> str:
+        """Extrae el piso del código del inmueble: '602' → '6', '1202' → '12'."""
+        code = self.codigo_inmueble.strip()
+        if len(code) >= 3 and code.isdigit():
+            return str(int(code[:-2]))
+        return ""
 
     @property
     def credito_pct(self) -> int:
@@ -168,6 +177,7 @@ def construir(negocio: dict, cartera: dict | None, hoy: date | None = None) -> E
         proyecto_id=negocio.get("proyecto_id"),
         inmueble=negocio.get("inmueble", ""),
         tipo_inmueble=negocio.get("tipo_inmueble", ""),
+        codigo_inmueble=negocio.get("codigo_inmueble", ""),
         seccion=negocio.get("seccion", ""),
         inmuebles_adicionales=negocio.get("inmuebles_adicionales") or [],
         estado_negocio=negocio.get("estado_negocio", ""),
