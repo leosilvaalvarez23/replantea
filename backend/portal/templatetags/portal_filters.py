@@ -37,10 +37,22 @@ def estado_clase(estado):
     """Clase CSS Tailwind según el estado de una cuota."""
     return {
         "pagada": "text-gray-400",
-        "parcial": "text-blue-600 font-medium",
+        "parcial": "text-amber-700 font-medium",
         "vencida": "text-red-600 font-medium",
         "pendiente": "text-gray-700",
     }.get(estado, "text-gray-700")
+
+
+@register.filter
+def fila_bg(cuota, estado):
+    """Fondo de fila según estado y si se pagó con mora."""
+    if estado == "pagada":
+        return "bg-emerald-50" if not cuota.int_mora else "bg-amber-50"
+    if estado in ("parcial", ):
+        return "bg-amber-50"
+    if estado == "vencida":
+        return "bg-red-50"
+    return ""
 
 
 @register.filter

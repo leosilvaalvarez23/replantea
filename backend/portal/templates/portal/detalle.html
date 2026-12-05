@@ -149,7 +149,7 @@
         </thead>
         <tbody class="divide-y divide-gray-50">
           {% for cuota, estado in ec.cuotas_con_estado %}
-            <tr class="hover:bg-gray-50 {{ estado|estado_clase }}">
+            <tr class="{{ cuota|fila_bg:estado }} hover:brightness-95 transition-colors">
               <td class="px-4 py-3 whitespace-nowrap">{{ cuota.nombre }}</td>
               <td class="px-4 py-3 whitespace-nowrap">{{ cuota.fecha|date:"d/m/Y" }}</td>
               <td class="px-4 py-3 text-right whitespace-nowrap">{{ cuota.valor|cop }}</td>
@@ -162,7 +162,7 @@
               <td class="px-4 py-3 text-right whitespace-nowrap text-red-600">
                 {% if cuota.int_mora and cuota.saldo %}{{ cuota.int_mora|cop }}{% else %}—{% endif %}
               </td>
-              <td class="px-4 py-3 whitespace-nowrap">{{ estado|estado_label }}</td>
+              <td class="px-4 py-3 whitespace-nowrap {{ estado|estado_clase }}">{{ estado|estado_label }}</td>
             </tr>
           {% endfor %}
         </tbody>
