@@ -100,7 +100,7 @@
             {% with logo=logos_proyecto|get_item:ec.proyecto_id %}
               {% if logo %}
                 <img src="{{ logo }}" alt="{{ ec.proyecto }}"
-                     class="h-12 w-12 object-contain shrink-0 rounded-lg bg-gray-50 p-1 border border-gray-100">
+                     class="h-16 w-16 object-contain shrink-0 rounded-xl bg-gray-50 p-1.5 border border-gray-100">
               {% endif %}
             {% endwith %}
             <div class="min-w-0">
@@ -178,7 +178,7 @@
               <div></div>
             {% endif %}
           {% endwith %}
-          <span class="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+          <span class="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-brand border border-brand rounded-full px-3 py-1">
             Ver detalle
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
