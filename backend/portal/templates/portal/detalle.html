@@ -211,6 +211,64 @@
           </div>
         </div>
       </div>
+
+      {% else %}
+
+      {# ── Al día ── #}
+      <div class="rounded-xl flex items-stretch gap-0 overflow-hidden"
+           style="background:linear-gradient(to right, #BBF7D0 0%, #D1FAE5 15%, #F0FDF4 45%); border:1px solid #A7F3D0; border-left:5px solid #16A34A;">
+        {# Icono #}
+        <div class="flex items-center justify-center px-5">
+          <svg class="w-8 h-8 flex-shrink-0" fill="none" stroke="#16A34A" viewBox="0 0 24 24" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        {# Divisor corto #}
+        <div class="self-center" style="width:1px; height:50px; background:#A7F3D0;"></div>
+        {# Mensaje #}
+        <div class="flex-1 py-4 px-4">
+          <p class="font-manrope font-bold" style="font-size:20px; color:#166534;">
+            ¡Felicidades{% if primer_nombre %}, {{ primer_nombre }}{% endif %}!
+          </p>
+          <p class="text-sm mt-0.5" style="color:#64748B;">
+            Estás al día con los pagos de tu cuota inicial.
+          </p>
+        </div>
+        {# Divisor corto #}
+        <div class="self-center" style="width:1px; height:50px; background:#A7F3D0;"></div>
+        {# Donut de progreso CI #}
+        <div class="flex items-center gap-4 px-6">
+          <div style="position:relative; width:60px; height:60px; flex-shrink:0; border-radius:50%; background:conic-gradient(#16A34A {{ ec.ci_avance }}%, #DCFCE7 {{ ec.ci_avance }}%);">
+            <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:44px; height:44px; border-radius:50%; background:white; display:flex; align-items:center; justify-content:center;">
+              <span style="font-size:12px; font-weight:700; color:#16A34A; line-height:1;">{{ ec.ci_avance }}%</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs mb-0.5" style="color:#64748B;">Cuota inicial</p>
+            <p class="font-manrope font-bold" style="font-size:17px; color:#152638;">{{ ec.ci_pagada|cop }}</p>
+            <p class="text-xs" style="color:#94A3B8;">de {{ ec.ci_pactada|cop }}</p>
+          </div>
+        </div>
+        {# Próximo pago o CI completa #}
+        {% if ec.proxima_cuota %}
+        <div class="flex items-center px-6 rounded-r-xl" style="background:#DCFCE7; min-width:180px;">
+          <div>
+            <p class="text-xs font-semibold mb-1" style="color:#16A34A;">Próximo pago</p>
+            <p class="font-manrope font-bold" style="font-size:22px; color:#166534;">{{ ec.proxima_cuota.valor|cop }}</p>
+            <p class="text-xs mt-0.5" style="color:#64748B;">{{ ec.proxima_cuota.fecha|fecha_corta }}</p>
+          </div>
+        </div>
+        {% else %}
+        <div class="flex items-center px-6 rounded-r-xl" style="background:#DCFCE7; min-width:180px;">
+          <div>
+            <p class="text-xs font-semibold mb-1" style="color:#16A34A;">Cuota inicial</p>
+            <p class="font-manrope font-bold" style="font-size:26px; color:#166534;">Pagada ✓</p>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
       {% endif %}
 
       {# ── Dos columnas ── #}
