@@ -63,6 +63,12 @@ class Abono:
     concepto: str
 
 
+_TIPO_INMUEBLE = {
+    "A": "Apartamento", "C": "Casa", "L": "Local",
+    "O": "Oficina", "B": "Bodega", "P": "Parqueadero",
+}
+
+
 @dataclass
 class EstadoCuenta:
     id_negocio: int
@@ -70,6 +76,7 @@ class EstadoCuenta:
     proyecto: str
     proyecto_id: int | None
     inmueble: str
+    tipo_inmueble: str
     seccion: str
     inmuebles_adicionales: list
     estado_negocio: str
@@ -82,6 +89,10 @@ class EstadoCuenta:
     cuotas: list[Cuota] = field(default_factory=list)
     abonos: list[Abono] = field(default_factory=list)
     hoy: date = field(default_factory=date.today)
+
+    @property
+    def tipo_inmueble_label(self) -> str:
+        return _TIPO_INMUEBLE.get(self.tipo_inmueble, "")
 
     # ---- totales cuota inicial ----
     @property
@@ -152,6 +163,7 @@ def construir(negocio: dict, cartera: dict | None, hoy: date | None = None) -> E
         proyecto=(negocio.get("proyecto_negocio") or "").strip(),
         proyecto_id=negocio.get("proyecto_id"),
         inmueble=negocio.get("inmueble", ""),
+        tipo_inmueble=negocio.get("tipo_inmueble", ""),
         seccion=negocio.get("seccion", ""),
         inmuebles_adicionales=negocio.get("inmuebles_adicionales") or [],
         estado_negocio=negocio.get("estado_negocio", ""),

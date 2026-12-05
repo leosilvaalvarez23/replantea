@@ -87,4 +87,17 @@ def detalle(request, id_negocio: int):
     if not ec:
         raise Http404
 
-    return render(request, "portal/detalle.html", {"ec": ec, "primer_nombre": primer_nombre})
+    logo_proyecto = None
+    if ec.proyecto_id:
+        try:
+            b64 = imx.imagen_proyecto(ec.proyecto_id)
+            if b64:
+                logo_proyecto = b64 if b64.startswith("data:") else f"data:image/png;base64,{b64}"
+        except IngemaxError:
+            pass
+
+    return render(request, "portal/detalle.html", {
+        "ec": ec,
+        "primer_nombre": primer_nombre,
+        "logo_proyecto": logo_proyecto,
+    })
