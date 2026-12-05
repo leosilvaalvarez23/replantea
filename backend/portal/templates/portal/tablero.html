@@ -228,49 +228,41 @@
 
           {# Resumen financiero: 3 columnas #}
           <div class="px-5 py-4 grid grid-cols-3 gap-3">
-            <div class="flex items-start gap-2">
-              <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center mt-0.5" style="background:#EAF0F4;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:var(--brand);">
+            <div>
+              <div class="flex items-center gap-1 mb-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:var(--brand);">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
                 </svg>
+                <p class="text-xs" style="color:#64748B;">Valor</p>
               </div>
-              <div class="min-w-0">
-                <p class="text-xs mb-0.5" style="color:#64748B;">Valor</p>
-                <p class="font-manrope font-bold truncate" style="font-size:15px; color:#152638;">{{ ec.valor_venta|cop }}</p>
-              </div>
+              <p class="font-manrope font-bold truncate" style="font-size:14px; color:#152638;">{{ ec.valor_venta|cop }}</p>
             </div>
-            <div class="flex items-start gap-2">
-              <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center mt-0.5" style="background:#EEF7E8;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#16A34A;">
+            <div>
+              <div class="flex items-center gap-1 mb-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#16A34A;">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
+                <p class="text-xs" style="color:#64748B;">Pagado</p>
               </div>
-              <div class="min-w-0">
-                <p class="text-xs mb-0.5" style="color:#64748B;">Pagado</p>
-                <p class="font-manrope font-bold truncate" style="font-size:15px; color:#16A34A;">{{ ec.ci_pagada|cop }}</p>
-              </div>
+              <p class="font-manrope font-bold truncate" style="font-size:14px; color:#16A34A;">{{ ec.ci_pagada|cop }}</p>
             </div>
-            <div class="flex items-start gap-2">
+            <div>
               {% if ec.al_dia %}
-              <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center mt-0.5" style="background:#EAF0F4;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#64748B;">
+              <div class="flex items-center gap-1 mb-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#64748B;">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
+                <p class="text-xs" style="color:#64748B;">Saldo CI</p>
               </div>
-              <div class="min-w-0">
-                <p class="text-xs mb-0.5" style="color:#64748B;">Saldo CI</p>
-                <p class="font-manrope font-bold truncate" style="font-size:15px; color:#152638;">{{ ec.ci_saldo|cop }}</p>
-              </div>
+              <p class="font-manrope font-bold truncate" style="font-size:14px; color:#152638;">{{ ec.ci_saldo|cop }}</p>
               {% else %}
-              <div class="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center mt-0.5" style="background:#FDECEC;">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#DC2626;">
+              <div class="flex items-center gap-1 mb-1">
+                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#DC2626;">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
                 </svg>
+                <p class="text-xs" style="color:#64748B;">Mora</p>
               </div>
-              <div class="min-w-0">
-                <p class="text-xs mb-0.5" style="color:#64748B;">Mora</p>
-                <p class="font-manrope font-bold truncate" style="font-size:15px; color:#DC2626;">{{ ec.total_a_pagar_hoy|cop }}</p>
-              </div>
+              <p class="font-manrope font-bold truncate" style="font-size:14px; color:#DC2626;">{{ ec.total_a_pagar_hoy|cop }}</p>
               {% endif %}
             </div>
           </div>
