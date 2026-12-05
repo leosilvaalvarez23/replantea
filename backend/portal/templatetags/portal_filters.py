@@ -63,3 +63,16 @@ def estado_label(estado):
         "vencida": "Vencida",
         "pendiente": "Pendiente",
     }.get(estado, estado)
+
+
+@register.filter
+def fecha_larga(value):
+    """31 de agosto de 2027 — formato largo en español."""
+    if not value:
+        return "Por definir"
+    meses = ["enero","febrero","marzo","abril","mayo","junio",
+             "julio","agosto","septiembre","octubre","noviembre","diciembre"]
+    try:
+        return f"{value.day} de {meses[value.month - 1]} de {value.year}"
+    except (AttributeError, IndexError):
+        return str(value)

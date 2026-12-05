@@ -2,213 +2,499 @@
 {% load portal_filters %}
 {% block title %}{{ ec.inmueble }}{% endblock %}
 
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { background: #F4F7FA !important; font-family: 'Inter', sans-serif; }
+  .font-manrope { font-family: 'Manrope', sans-serif; }
+  .sidebar-link { display:flex; align-items:center; gap:10px; padding:12px 16px; border-radius:8px; font-size:15px; color:rgba(255,255,255,0.75); transition:background .15s,color .15s; }
+  .sidebar-link:hover { background:rgba(255,255,255,0.08); color:#fff; }
+  .sidebar-link.active { background:#315D70; color:#fff; }
+  .sidebar-link svg { flex-shrink:0; opacity:.85; }
+  .sidebar-link.active svg { opacity:1; }
+  .filter-btn { padding:6px 16px; border-radius:20px; font-size:13px; font-weight:500; border:1px solid #DCE4EA; background:#fff; color:#123D50; cursor:pointer; transition:all .15s; }
+  .filter-btn.active { background:#073B4C; color:#fff; border-color:#073B4C; }
+  .badge { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:600; }
+  .badge-vencida { background:#FDECEC; color:#B42318; }
+  .badge-pagada  { background:#EEF7E8; color:#267A32; }
+  .badge-parcial { background:#FFF7E6; color:#B45309; }
+  .badge-pendiente { background:#F1F5F9; color:#475569; }
+  .badge-proxima { background:#EEF7E8; color:#267A32; }
+  .row-proxima { background:#F3F8ED !important; }
+  .table-header { background:#EAF0F4; }
+</style>
+{% endblock %}
+
 {% block content %}
+<div class="flex min-h-screen">
 
-{# ── Header ── #}
-<header class="bg-white shadow-sm sticky top-0 z-10">
-  <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-    <a href="{% url 'portal:tablero' %}" class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition">
-      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-      </svg>
-      Mis inmuebles
-    </a>
-    {% if empresa.logo %}
-      <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-8 object-contain">
-    {% endif %}
-  </div>
-</header>
+  {# ── Barra lateral ── #}
+  <aside id="sidebar"
+         class="fixed top-0 left-0 w-[228px] h-screen flex flex-col z-30 overflow-y-auto"
+         style="background:#073B4C;">
 
-<main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
-
-  {# ── Encabezado del negocio ── #}
-  <div class="flex items-start justify-between gap-4">
-    <div>
-      <div class="text-xs text-gray-400 uppercase tracking-wide mb-0.5">{{ ec.proyecto }}</div>
-      <h1 class="text-2xl font-bold text-gray-900">
-        {% if ec.tipo_inmueble_label %}{{ ec.tipo_inmueble_label }} {% endif %}{{ ec.inmueble }}
-      </h1>
-    </div>
-    {% if logo_proyecto %}
-      <img src="{{ logo_proyecto }}" alt="{{ ec.proyecto }}"
-           class="h-20 w-20 object-contain shrink-0 rounded-xl bg-gray-50 p-1.5 border border-gray-100">
-    {% endif %}
-  </div>
-
-  {# ── Alerta mora ── #}
-  {% if not ec.al_dia %}
-    <div class="bg-red-50 border border-red-200 rounded-xl p-5">
-      <div class="flex items-start gap-2 mb-4">
-        <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-          <path stroke-linecap="round" stroke-linejoin="round"
-                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-        </svg>
-        <p class="font-semibold text-red-800">
-          {% if primer_nombre %}{{ primer_nombre }}, tienes{% else %}Tienes{% endif %}
-          {{ ec.cuotas_vencidas }} cuota{{ ec.cuotas_vencidas|pluralize }} vencida{{ ec.cuotas_vencidas|pluralize }}
-          {% if ec.primera_fecha_vencida %}desde el {{ ec.primera_fecha_vencida|date:"j \d\e N \d\e Y" }}{% endif %}
-        </p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
-          <div class="text-xs text-red-600 mb-0.5">Capital vencido</div>
-          <div class="text-lg font-bold text-red-700">{{ ec.vencido|cop }}</div>
-        </div>
-        <div>
-          <div class="text-xs text-red-600 mb-0.5">Intereses de mora</div>
-          <div class="text-lg font-bold text-red-700">{{ ec.intereses_mora|cop }}</div>
-        </div>
-        <div class="bg-red-100 rounded-lg px-3 py-2">
-          <div class="text-xs text-red-700 font-medium mb-0.5">Para ponerte al día</div>
-          <div class="text-xl font-bold text-red-800">{{ ec.total_a_pagar_hoy|cop }}</div>
-        </div>
-      </div>
-    </div>
-  {% endif %}
-
-  {# ── Indicadores ── #}
-  <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-    {% include "portal/_indicador.html" with titulo="Valor inmueble" valor=ec.valor_venta|cop %}
-    {% include "portal/_indicador.html" with titulo="Cuota inicial" valor=ec.ci_pactada|cop subtitulo=ec.ci_avance|stringformat:"s"|add:"% pagado" %}
-    {% include "portal/_indicador.html" with titulo="Saldo cuota inicial" valor=ec.ci_saldo|cop %}
-    {% include "portal/_indicador.html" with titulo="Crédito hipotecario" valor=ec.valor_credito|cop %}
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-      <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Escrituración programada</div>
-      <div class="text-lg font-bold text-gray-900 leading-tight">
-        {% if ec.fecha_escritura %}{{ ec.fecha_escritura|date:"d/m/Y" }}{% else %}Por definir{% endif %}
-      </div>
-    </div>
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
-      <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Entrega programada</div>
-      <div class="text-lg font-bold text-gray-900 leading-tight">
-        {% if ec.fecha_entrega %}{{ ec.fecha_entrega|date:"d/m/Y" }}{% else %}Por definir{% endif %}
-      </div>
-    </div>
-  </div>
-
-  {# ── Próximo pago ── #}
-  {% with pago=ec.proxima_cuota %}
-    {% if pago %}
-      {% if ec.al_dia %}
-        {# Sin mora: tarjeta simple #}
-        <div class="bg-brand text-white rounded-xl p-5 flex items-center justify-between">
-          <div>
-            <div class="text-xs opacity-70 uppercase tracking-wide mb-0.5">Próxima cuota</div>
-            <div class="text-lg font-semibold">{{ pago.nombre }}</div>
-            <div class="text-sm opacity-80 mt-0.5">{{ pago.fecha|date:"j \d\e N \d\e Y" }}</div>
-          </div>
-          <div class="text-2xl font-bold">{{ pago.valor|cop }}</div>
-        </div>
+    {# Logo #}
+    <div class="px-5 py-5 border-b border-white/10">
+      {% if empresa.logo %}
+        <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-12 w-auto object-contain">
       {% else %}
-        {# Con mora: desglose cuota + mora + total #}
-        <div class="bg-brand text-white rounded-xl p-5">
-          <div class="flex items-start justify-between gap-4 mb-4">
-            <div>
-              <div class="text-xs opacity-70 uppercase tracking-wide mb-0.5">Próxima cuota</div>
-              <div class="text-lg font-semibold">{{ pago.nombre }}</div>
-              <div class="text-sm opacity-80 mt-0.5">{{ pago.fecha|date:"j \d\e N \d\e Y" }}</div>
+        <span class="font-manrope font-bold text-white text-base leading-tight">{{ empresa.nombre }}</span>
+      {% endif %}
+    </div>
+
+    {# Navegación #}
+    <nav class="flex-1 px-3 py-4 space-y-1">
+      <a href="{% url 'portal:tablero' %}" class="sidebar-link active">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+        </svg>
+        Mis inmuebles
+      </a>
+      <a href="#" class="sidebar-link">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+        </svg>
+        Pagos
+      </a>
+      <a href="#" class="sidebar-link">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+        </svg>
+        Documentos
+      </a>
+      <a href="#" class="sidebar-link">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>
+        </svg>
+        Solicitudes
+      </a>
+      <a href="#" class="sidebar-link">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+        </svg>
+        Ayuda
+      </a>
+    </nav>
+
+    {# Icono decorativo pie #}
+    <div class="px-5 pb-6 opacity-10">
+      <svg viewBox="0 0 80 80" class="w-16 h-16" fill="currentColor" style="color:#fff">
+        <path d="M10 70 L10 40 L40 15 L70 40 L70 70 Z M25 70 L25 50 L35 50 L35 70 Z M45 70 L45 50 L55 50 L55 70 Z"/>
+      </svg>
+    </div>
+  </aside>
+
+  {# ── Contenido principal ── #}
+  <div class="ml-[228px] flex-1 min-h-screen flex flex-col">
+
+    {# ── Encabezado del inmueble ── #}
+    <div class="relative overflow-hidden bg-white" style="min-height:200px;">
+      {% if empresa.imagen_login %}
+        <img src="{{ empresa.imagen_login.url }}" alt=""
+             class="absolute right-0 top-0 h-full object-cover object-center"
+             style="width:60%;">
+        <div class="absolute inset-0" style="background:linear-gradient(to right, #fff 42%, rgba(255,255,255,.85) 55%, transparent 72%);"></div>
+      {% else %}
+        <div class="absolute inset-0" style="background:linear-gradient(135deg,#073B4C 0%,#0B4658 100%);"></div>
+      {% endif %}
+
+      <div class="relative px-10 pt-5 pb-7">
+        {# Breadcrumb + perfil #}
+        <div class="flex items-center justify-between mb-5">
+          <nav class="flex items-center gap-2 text-sm" style="color:#64748B;">
+            <a href="{% url 'portal:tablero' %}" class="hover:underline flex items-center gap-1">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+              </svg>
+              Mis inmuebles
+            </a>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            <span style="color:#152638;">{% if ec.tipo_inmueble_label %}{{ ec.tipo_inmueble_label }} {% endif %}{{ ec.inmueble }}</span>
+          </nav>
+
+          {# Perfil #}
+          <div class="flex items-center gap-2 text-sm font-medium" style="color:#152638;">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background:#073B4C;">
+              {{ primer_nombre|slice:":1"|upper }}
             </div>
-            <div class="text-2xl font-bold shrink-0">{{ pago.valor|cop }}</div>
-          </div>
-          <div class="border-t border-white/20 pt-4 space-y-2 text-sm">
-            <div class="flex justify-between opacity-75">
-              <span>Valor de la cuota</span>
-              <span>{{ pago.valor|cop }}</span>
-            </div>
-            <div class="flex justify-between opacity-75">
-              <span>+ Mora vencida pendiente</span>
-              <span>{{ ec.total_a_pagar_hoy|cop }}</span>
-            </div>
-            <div class="flex justify-between font-bold text-base pt-2 border-t border-white/20">
-              <span>Total para quedar al día</span>
-              <span>{{ ec.total_a_pagar_con_proxima|cop }}</span>
-            </div>
+            <span>{{ primer_nombre }}</span>
+            <form method="post" action="{% url 'cuentas:salir' %}" class="inline">
+              {% csrf_token %}
+              <button class="text-xs ml-1 hover:underline" style="color:#64748B;">Salir</button>
+            </form>
           </div>
         </div>
+
+        {# Nombre del proyecto #}
+        <p class="text-xs font-semibold uppercase tracking-widest mb-1" style="color:#64748B;">{{ ec.proyecto }}</p>
+
+        {# Nombre del inmueble #}
+        <h1 class="font-manrope font-bold mb-2" style="font-size:34px; color:#152638; line-height:1.1;">
+          {% if ec.tipo_inmueble_label %}{{ ec.tipo_inmueble_label }} {% endif %}{{ ec.inmueble }}
+        </h1>
+
+        {# Características #}
+        <div class="flex items-center gap-4 text-sm" style="color:#64748B;">
+          {% if ec.seccion %}
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z"/>
+            </svg>
+            {{ ec.seccion }}
+          </span>
+          {% endif %}
+          {% if ec.codigo_inmueble %}
+          <span class="flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6a1.125 1.125 0 01-1.125-1.125v-3.75zM14.25 8.625c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v8.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 01-1.125-1.125v-8.25zM3.75 16.125c0-.621.504-1.125 1.125-1.125h5.25c.621 0 1.125.504 1.125 1.125v2.25c0 .621-.504 1.125-1.125 1.125h-5.25a1.125 1.125 0 01-1.125-1.125v-2.25z"/>
+            </svg>
+            Unidad {{ ec.codigo_inmueble }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {# ── Contenido scrollable ── #}
+    <div class="flex-1 px-10 py-6 space-y-5">
+
+      {# ── Alerta de mora ── #}
+      {% if not ec.al_dia %}
+      <div class="rounded-xl flex items-stretch gap-0 overflow-hidden"
+           style="background:#FFF7F7; border:1px solid #F2DADA; border-left:5px solid #DC2626;">
+        {# Icono #}
+        <div class="flex items-center justify-center px-5">
+          <svg class="w-8 h-8 flex-shrink-0" fill="none" stroke="#DC2626" viewBox="0 0 24 24" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+          </svg>
+        </div>
+        {# Mensaje #}
+        <div class="flex-1 py-4 pr-4">
+          <p class="font-manrope font-bold" style="font-size:20px; color:#B42318;">
+            Tienes {{ ec.cuotas_vencidas }} cuota{{ ec.cuotas_vencidas|pluralize }} vencida{{ ec.cuotas_vencidas|pluralize }}
+          </p>
+          {% if ec.primera_fecha_vencida %}
+          <p class="text-sm mt-0.5" style="color:#64748B;">
+            La primera venció el {{ ec.primera_fecha_vencida|fecha_larga }}.
+          </p>
+          {% endif %}
+        </div>
+        {# Capital + intereses #}
+        <div class="flex items-center gap-8 px-6 border-l" style="border-color:#F2DADA;">
+          <div>
+            <p class="text-xs mb-1" style="color:#64748B;">Capital vencido</p>
+            <p class="font-manrope font-bold" style="font-size:22px; color:#152638;">{{ ec.vencido|cop }}</p>
+          </div>
+          <div>
+            <p class="text-xs mb-1" style="color:#64748B;">Intereses de mora</p>
+            <p class="font-manrope font-bold" style="font-size:22px; color:#152638;">{{ ec.intereses_mora|cop }}</p>
+          </div>
+        </div>
+        {# Total #}
+        <div class="flex items-center px-6 rounded-r-xl" style="background:#FDECEC; min-width:180px;">
+          <div>
+            <p class="text-xs font-semibold mb-1" style="color:#B42318;">Total vencido</p>
+            <p class="font-manrope font-bold" style="font-size:26px; color:#B42318;">{{ ec.total_a_pagar_hoy|cop }}</p>
+          </div>
+        </div>
+      </div>
       {% endif %}
-    {% endif %}
-  {% endwith %}
 
-  {# ── Plan de cuotas ── #}
-  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-    <div class="px-5 py-4 border-b border-gray-100">
-      <h2 class="font-semibold text-gray-800">Plan de cuotas</h2>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
-          <tr>
-            <th class="px-4 py-3 text-left">Cuota</th>
-            <th class="px-4 py-3 text-left">Vencimiento</th>
-            <th class="px-4 py-3 text-right">Valor</th>
-            <th class="px-4 py-3 text-right">Pagado</th>
-            <th class="px-4 py-3 text-right">Saldo</th>
-            <th class="px-4 py-3 text-right">Int. Mora</th>
-            <th class="px-4 py-3 text-left">Estado</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-50">
-          {% for cuota, estado in ec.cuotas_con_estado %}
-            <tr class="{{ cuota|fila_bg:estado }} hover:brightness-95 transition-colors">
-              <td class="px-4 py-3 whitespace-nowrap">{{ cuota.nombre }}</td>
-              <td class="px-4 py-3 whitespace-nowrap">{{ cuota.fecha|date:"d/m/Y" }}</td>
-              <td class="px-4 py-3 text-right whitespace-nowrap">{{ cuota.valor|cop }}</td>
-              <td class="px-4 py-3 text-right whitespace-nowrap">
-                {% if cuota.pagado %}{{ cuota.pagado|cop }}{% else %}—{% endif %}
-              </td>
-              <td class="px-4 py-3 text-right whitespace-nowrap">
-                {% if cuota.saldo %}{{ cuota.saldo|cop }}{% else %}—{% endif %}
-              </td>
-              <td class="px-4 py-3 text-right whitespace-nowrap text-red-600">
-                {% if cuota.int_mora and cuota.saldo %}{{ cuota.int_mora|cop }}{% else %}—{% endif %}
-              </td>
-              <td class="px-4 py-3 whitespace-nowrap {{ estado|estado_clase }}">{{ estado|estado_label }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-        <tfoot class="bg-gray-50 font-semibold text-sm">
-          <tr>
-            <td colspan="2" class="px-4 py-3 text-gray-600">Total cuota inicial</td>
-            <td class="px-4 py-3 text-right">{{ ec.ci_pactada|cop }}</td>
-            <td class="px-4 py-3 text-right">{{ ec.ci_pagada|cop }}</td>
-            <td class="px-4 py-3 text-right">{{ ec.ci_saldo|cop }}</td>
-            <td class="px-4 py-3 text-right text-red-600">{{ ec.intereses_mora|cop }}</td>
-            <td></td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  </div>
+      {# ── Dos columnas ── #}
+      <div class="grid gap-6" style="grid-template-columns:46fr 54fr;">
 
-  {# ── Pagos realizados ── #}
-  {% if ec.abonos %}
-    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-      <div class="px-5 py-4 border-b border-gray-100">
-        <h2 class="font-semibold text-gray-800">Pagos realizados</h2>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
-            <tr>
-              <th class="px-4 py-3 text-left">Fecha</th>
-              <th class="px-4 py-3 text-right">Valor</th>
-              <th class="px-4 py-3 text-left">Concepto</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-gray-50">
-            {% for abono in ec.abonos %}
-              <tr class="hover:bg-gray-50">
-                <td class="px-4 py-3">{{ abono.fecha|date:"d/m/Y" }}</td>
-                <td class="px-4 py-3 text-right font-medium">{{ abono.valor|cop }}</td>
-                <td class="px-4 py-3 text-gray-500">{{ abono.concepto }}</td>
+        {# ── Columna izquierda ── #}
+        <div class="space-y-5">
+
+          {# Resumen del inmueble #}
+          <div class="rounded-xl p-6" style="background:#fff; border:1px solid #DCE4EA;">
+            <div class="flex items-center gap-2 mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#073B4C;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+              </svg>
+              <h2 class="font-manrope font-bold text-lg" style="color:#152638;">Resumen de tu inmueble</h2>
+            </div>
+            <table class="w-full text-sm">
+              <tbody>
+                <tr style="border-bottom:1px solid #DCE4EA;">
+                  <td class="py-2.5" style="color:#64748B;">Valor del inmueble</td>
+                  <td class="py-2.5 text-right font-medium" style="color:#152638;">{{ ec.valor_venta|cop }}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #DCE4EA;">
+                  <td class="py-2.5" style="color:#64748B;">Cuota inicial ({{ ec.ci_avance }}%)</td>
+                  <td class="py-2.5 text-right font-medium" style="color:#152638;">{{ ec.ci_pactada|cop }}</td>
+                </tr>
+                <tr style="border-bottom:1px solid #DCE4EA;">
+                  <td class="py-2.5" style="color:#64748B;">Pagado de la cuota inicial</td>
+                  <td class="py-2.5 text-right font-medium" style="color:#152638;">{{ ec.ci_pagada|cop }}</td>
+                </tr>
+                <tr style="background:#EAF0F4; border-bottom:1px solid #DCE4EA;">
+                  <td class="py-2.5 px-2 font-semibold rounded-l" style="color:#152638;">Saldo de la cuota inicial</td>
+                  <td class="py-2.5 px-2 text-right font-bold rounded-r" style="color:#152638;">{{ ec.ci_saldo|cop }}</td>
+                </tr>
+                <tr>
+                  <td class="pt-2.5" style="color:#64748B;">Crédito hipotecario ({{ ec.credito_pct }}%)</td>
+                  <td class="pt-2.5 text-right font-medium" style="color:#152638;">{{ ec.valor_credito|cop }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {# Fechas importantes #}
+          <div class="rounded-xl p-5" style="background:#fff; border:1px solid #DCE4EA;">
+            <div class="flex items-center gap-2 mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#073B4C;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+              </svg>
+              <h2 class="font-manrope font-bold text-lg" style="color:#152638;">Fechas importantes</h2>
+            </div>
+            <div class="grid grid-cols-2 gap-0">
+              <div class="pr-5">
+                <div class="flex items-center gap-2 mb-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#073B4C;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125"/>
+                  </svg>
+                  <span class="text-xs" style="color:#64748B;">Escrituración programada</span>
+                </div>
+                <p class="font-semibold text-sm" style="color:#152638;">{{ ec.fecha_escritura|fecha_larga }}</p>
+              </div>
+              <div class="pl-5" style="border-left:1px solid #DCE4EA;">
+                <div class="flex items-center gap-2 mb-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#073B4C;">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+                  </svg>
+                  <span class="text-xs" style="color:#64748B;">Entrega programada</span>
+                </div>
+                <p class="font-semibold text-sm" style="color:#152638;">{{ ec.fecha_entrega|fecha_larga }}</p>
+              </div>
+            </div>
+          </div>
+
+        </div>{# /col-izquierda #}
+
+        {# ── Columna derecha ── #}
+        <div>
+          {% with pago=ec.proxima_cuota %}
+          <div class="rounded-xl overflow-hidden" style="background:#fff; border:1px solid #DCE4EA;">
+
+            {# Cabecera oscura #}
+            <div class="relative px-6 py-5 overflow-hidden" style="background:#073B4C; min-height:136px;">
+              {# Marca de agua #}
+              <svg class="absolute right-4 bottom-2 w-20 h-20 opacity-10" fill="currentColor" viewBox="0 0 24 24" style="color:#fff;">
+                <path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <div class="flex items-start gap-2 mb-1">
+                <svg class="w-5 h-5 mt-0.5 opacity-80" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="1.75">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+                </svg>
+                <span class="font-manrope font-semibold text-white text-base">Próximo pago</span>
+              </div>
+              {% if pago %}
+              <p class="text-sm mb-2" style="color:rgba(255,255,255,.7);">
+                {{ pago.nombre }} &nbsp;·&nbsp; {{ pago.fecha|fecha_corta }}
+              </p>
+              <p class="font-manrope font-bold text-white" style="font-size:36px; line-height:1;">{{ pago.valor|cop }}</p>
+              {% else %}
+              <p class="text-white opacity-70 mt-2">Sin pagos pendientes</p>
+              {% endif %}
+            </div>
+
+            {# Resumen de cartera #}
+            <div class="px-6 pt-1 pb-2">
+              {% if pago %}
+              <div class="flex justify-between items-center py-3 text-sm" style="border-bottom:1px solid #DCE4EA;">
+                <span style="color:#64748B;">Próxima cuota</span>
+                <span class="font-medium" style="color:#152638;">{{ pago.valor|cop }}</span>
+              </div>
+              {% endif %}
+              {% if not ec.al_dia %}
+              <div class="flex justify-between items-center py-3 text-sm" style="border-bottom:1px solid #DCE4EA;">
+                <span style="color:#64748B;">Cuotas vencidas</span>
+                <span class="font-medium" style="color:#B42318;">{{ ec.total_a_pagar_hoy|cop }}</span>
+              </div>
+              {% endif %}
+              <div class="flex justify-between items-center py-3 text-sm font-bold rounded-lg px-2 -mx-2 mt-1" style="background:#EAF0F4;">
+                <span style="color:#152638;">Total para quedar al día</span>
+                <span style="color:#073B4C; font-size:16px;">{{ ec.total_a_pagar_con_proxima|cop }}</span>
+              </div>
+            </div>
+
+            {# Botones #}
+            <div class="px-6 pb-5 pt-2 grid grid-cols-2 gap-3">
+              <button class="flex items-center justify-center gap-2 py-3 rounded-lg font-semibold text-sm text-white transition hover:brightness-90"
+                      style="background:#398D2F;">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/>
+                </svg>
+                Pagar ahora
+              </button>
+              <button class="flex items-center justify-center gap-2 py-3 rounded-lg font-semibold text-sm transition hover:bg-gray-50"
+                      style="background:#fff; border:1px solid #0B6675; color:#0B6675;">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+                </svg>
+                Consultar medios de pago
+              </button>
+            </div>
+
+          </div>
+          {% endwith %}
+        </div>{# /col-derecha #}
+
+      </div>{# /grid #}
+
+      {# ── Plan de cuotas ── #}
+      <div class="rounded-xl overflow-hidden" style="background:#fff; border:1px solid #DCE4EA;">
+        {# Encabezado con filtros #}
+        <div class="px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75" style="color:#073B4C;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+            </svg>
+            <h2 class="font-manrope font-bold text-lg" style="color:#152638;">Plan de cuotas</h2>
+          </div>
+          <div class="flex gap-2">
+            <button class="filter-btn active" data-filter="todas" onclick="filtrarCuotas(this,'todas')">Todas</button>
+            <button class="filter-btn" data-filter="pendientes" onclick="filtrarCuotas(this,'pendientes')">Pendientes</button>
+            <button class="filter-btn" data-filter="pagadas" onclick="filtrarCuotas(this,'pagadas')">Pagadas</button>
+            <button class="filter-btn" data-filter="vencidas" onclick="filtrarCuotas(this,'vencidas')">Vencidas</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="table-header">
+              <tr>
+                <th class="px-4 py-2.5 text-center text-xs font-semibold w-[7%]"  style="color:#123D50;">Cuota</th>
+                <th class="px-4 py-2.5 text-left   text-xs font-semibold w-[20%]" style="color:#123D50;">Vencimiento</th>
+                <th class="px-4 py-2.5 text-right  text-xs font-semibold w-[14%]" style="color:#123D50;">Valor</th>
+                <th class="px-4 py-2.5 text-right  text-xs font-semibold w-[14%]" style="color:#123D50;">Pagado</th>
+                <th class="px-4 py-2.5 text-right  text-xs font-semibold w-[14%]" style="color:#123D50;">Saldo</th>
+                <th class="px-4 py-2.5 text-right  text-xs font-semibold w-[17%]" style="color:#123D50;">Interés de mora</th>
+                <th class="px-4 py-2.5 text-center text-xs font-semibold w-[14%]" style="color:#123D50;">Estado</th>
               </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {% for cuota, estado in ec.cuotas_con_estado %}
+                {% with es_proxima=cuota == ec.proxima_cuota %}
+                <tr class="{% if es_proxima %}row-proxima{% endif %} cuota-row"
+                    data-estado="{% if es_proxima %}proxima{% else %}{{ estado }}{% endif %}"
+                    style="border-bottom:1px solid #DCE4EA;">
+                  <td class="px-4 py-2.5 text-center text-sm font-semibold" style="color:#152638;">{{ cuota.nombre|cut:"Cuota " }}</td>
+                  <td class="px-4 py-2.5 text-sm" style="color:#152638;">{{ cuota.fecha|fecha_corta }}</td>
+                  <td class="px-4 py-2.5 text-right text-sm" style="color:#152638;">{{ cuota.valor|cop }}</td>
+                  <td class="px-4 py-2.5 text-right text-sm" style="color:#152638;">{{ cuota.pagado|cop }}</td>
+                  <td class="px-4 py-2.5 text-right text-sm" style="color:#152638;">
+                    {% if cuota.saldo %}{{ cuota.saldo|cop }}{% else %}—{% endif %}
+                  </td>
+                  <td class="px-4 py-2.5 text-right text-sm" style="color:#B42318;">
+                    {% if cuota.int_mora and cuota.saldo %}{{ cuota.int_mora|cop }}{% else %}–{% endif %}
+                  </td>
+                  <td class="px-4 py-2.5 text-center">
+                    {% if es_proxima %}
+                      <span class="badge badge-proxima">Próxima</span>
+                    {% elif estado == "vencida" %}
+                      <span class="badge badge-vencida">Vencida</span>
+                    {% elif estado == "pagada" %}
+                      <span class="badge badge-pagada">Pagada</span>
+                    {% elif estado == "parcial" %}
+                      <span class="badge badge-parcial">Parcial</span>
+                    {% else %}
+                      <span class="badge badge-pendiente">Pendiente</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endwith %}
+              {% endfor %}
+            </tbody>
+            <tfoot style="background:#EAF0F4; border-top:2px solid #DCE4EA;">
+              <tr>
+                <td colspan="2" class="px-4 py-3 text-sm font-semibold" style="color:#152638;">Total cuota inicial</td>
+                <td class="px-4 py-3 text-right text-sm font-semibold" style="color:#152638;">{{ ec.ci_pactada|cop }}</td>
+                <td class="px-4 py-3 text-right text-sm font-semibold" style="color:#152638;">{{ ec.ci_pagada|cop }}</td>
+                <td class="px-4 py-3 text-right text-sm font-semibold" style="color:#152638;">{{ ec.ci_saldo|cop }}</td>
+                <td class="px-4 py-3 text-right text-sm font-semibold" style="color:#B42318;">{{ ec.intereses_mora|cop }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
-    </div>
-  {% endif %}
 
+      {# ── Pagos realizados ── #}
+      {% if ec.abonos %}
+      <div class="rounded-xl overflow-hidden" style="background:#fff; border:1px solid #DCE4EA;">
+        <div class="px-6 py-4" style="border-bottom:1px solid #DCE4EA;">
+          <h2 class="font-manrope font-bold text-lg" style="color:#152638;">Pagos realizados</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="table-header">
+              <tr>
+                <th class="px-4 py-2.5 text-left text-xs font-semibold" style="color:#123D50;">Fecha</th>
+                <th class="px-4 py-2.5 text-right text-xs font-semibold" style="color:#123D50;">Valor</th>
+                <th class="px-4 py-2.5 text-left text-xs font-semibold" style="color:#123D50;">Concepto</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for abono in ec.abonos %}
+              <tr style="border-bottom:1px solid #DCE4EA;">
+                <td class="px-4 py-2.5" style="color:#152638;">{{ abono.fecha|fecha_corta }}</td>
+                <td class="px-4 py-2.5 text-right font-medium" style="color:#152638;">{{ abono.valor|cop }}</td>
+                <td class="px-4 py-2.5" style="color:#64748B;">{{ abono.concepto }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
 
-</main>
+      <div class="pb-8"></div>
+
+    </div>{# /contenido #}
+  </div>{# /main #}
+</div>
+
+{# ── Responsive mobile: overlay sidebar ── #}
+<button id="mob-menu-btn"
+        class="lg:hidden fixed top-4 left-4 z-40 p-2 rounded-lg text-white shadow-lg"
+        style="background:#073B4C;" onclick="toggleSidebar()">
+  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+  </svg>
+</button>
+
+<script>
+function filtrarCuotas(btn, filtro) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cuota-row').forEach(function(row) {
+    var estado = row.dataset.estado;
+    var mostrar = false;
+    if (filtro === 'todas') mostrar = true;
+    else if (filtro === 'pendientes') mostrar = (estado === 'pendiente' || estado === 'proxima' || estado === 'parcial');
+    else if (filtro === 'pagadas')    mostrar = (estado === 'pagada');
+    else if (filtro === 'vencidas')   mostrar = (estado === 'vencida');
+    row.style.display = mostrar ? '' : 'none';
+  });
+}
+
+function toggleSidebar() {
+  var sb = document.getElementById('sidebar');
+  sb.classList.toggle('translate-x-[-100%]');
+}
+
+// En móvil esconder sidebar por defecto
+(function() {
+  if (window.innerWidth < 1024) {
+    document.getElementById('sidebar').style.transform = 'translateX(-100%)';
+    document.getElementById('sidebar').style.transition = 'transform .25s';
+    document.querySelector('.ml-\\[228px\\]').style.marginLeft = '0';
+  }
+})();
+</script>
 {% endblock %}

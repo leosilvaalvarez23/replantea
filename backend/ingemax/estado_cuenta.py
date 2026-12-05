@@ -94,6 +94,10 @@ class EstadoCuenta:
     def tipo_inmueble_label(self) -> str:
         return _TIPO_INMUEBLE.get(self.tipo_inmueble, "")
 
+    @property
+    def credito_pct(self) -> int:
+        return int(self.valor_credito * 100 / self.valor_venta) if self.valor_venta else 0
+
     # ---- totales cuota inicial ----
     @property
     def ci_pactada(self):

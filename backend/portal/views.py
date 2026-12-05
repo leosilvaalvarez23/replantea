@@ -98,6 +98,7 @@ def detalle(request, id_negocio: int):
 
     return render(request, "portal/detalle.html", {
         "ec": ec,
+        "nombre": nombre,
         "primer_nombre": primer_nombre,
         "logo_proyecto": logo_proyecto,
     })
