@@ -68,6 +68,24 @@ def tablero(request):
 
 
 @portal_login_required
+def actualizar(request):
+    """Borra el caché de IngeMAX para el documento en sesión y redirige al tablero."""
+    documento = request.session["portal_documento"]
+    from ingemax.cliente import ClienteIngemax, IngemaxError
+    try:
+        ClienteIngemax(request.empresa).invalidar(documento)
+    except IngemaxError:
+        pass
+    next_url = request.GET.get("next") or "portal:tablero"
+    from django.urls import reverse, NoReverseMatch
+    try:
+        url = reverse(next_url)
+    except NoReverseMatch:
+        url = reverse("portal:tablero")
+    return redirect(url)
+
+
+@portal_login_required
 def detalle(request, id_negocio: int):
     documento = request.session["portal_documento"]
     nombre = request.session.get("portal_nombre", "")
