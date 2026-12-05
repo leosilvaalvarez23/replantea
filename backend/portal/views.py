@@ -50,10 +50,20 @@ def tablero(request):
             except IngemaxError:
                 pass
 
+    # KPI totales para la fila de resumen
+    from decimal import Decimal
+    D0 = Decimal("0")
+    kpi_valor  = sum((ec.valor_venta        for ec in estados), D0)
+    kpi_pagado = sum((ec.ci_pagada          for ec in estados), D0)
+    kpi_mora   = sum((ec.total_a_pagar_hoy  for ec in estados), D0)
+
     return render(request, "portal/tablero.html", {
         "nombre": nombre,
         "estados": estados,
         "logos_proyecto": logos_proyecto,
+        "kpi_valor": kpi_valor,
+        "kpi_pagado": kpi_pagado,
+        "kpi_mora": kpi_mora,
     })
 
 
