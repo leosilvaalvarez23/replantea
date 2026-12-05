@@ -312,9 +312,9 @@
         </div>{# /col-izquierda #}
 
         {# ── Columna derecha ── #}
-        <div>
+        <div class="h-full">
           {% with pago=ec.proxima_cuota %}
-          <div class="rounded-xl overflow-hidden" style="background:#fff; border:1px solid #DCE4EA;">
+          <div class="rounded-xl overflow-hidden h-full flex flex-col" style="background:#fff; border:1px solid #DCE4EA;">
 
             {# Cabecera oscura #}
             <div class="relative px-6 py-5 overflow-hidden" style="background:#073B4C; min-height:136px;">
@@ -339,7 +339,7 @@
             </div>
 
             {# Resumen de cartera #}
-            <div class="px-6 pt-1 pb-2">
+            <div class="px-6 pt-1 pb-2 flex-1">
               {% if pago %}
               <div class="flex justify-between items-center py-3 text-sm" style="border-bottom:1px solid #DCE4EA;">
                 <span style="color:#64748B;">Próxima cuota</span>
