@@ -37,7 +37,24 @@ def tablero(request):
         log.error("Error IngeMAX tablero [%s/%s]: %s", request.empresa.subdominio, documento, e)
         return render(request, "portal/error.html", {"mensaje": "No fue posible cargar tu información. Intenta más tarde."})
 
-    return render(request, "portal/tablero.html", {"nombre": nombre, "estados": estados})
+    # Logos de proyectos (base64, cacheados 24 h en imagen_proyecto)
+    logos_proyecto = {}
+    for ec in estados:
+        pid = ec.proyecto_id
+        if pid and pid not in logos_proyecto:
+            try:
+                b64 = imx.imagen_proyecto(pid)
+                if b64:
+                    src = b64 if b64.startswith("data:") else f"data:image/png;base64,{b64}"
+                    logos_proyecto[pid] = src
+            except IngemaxError:
+                pass
+
+    return render(request, "portal/tablero.html", {
+        "nombre": nombre,
+        "estados": estados,
+        "logos_proyecto": logos_proyecto,
+    })
 
 
 @portal_login_required

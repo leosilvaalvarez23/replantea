@@ -4,6 +4,12 @@ register = template.Library()
 
 
 @register.filter
+def get_item(dictionary, key):
+    """Accede a un dict por clave variable: {{ dict|get_item:variable }}"""
+    return dictionary.get(key)
+
+
+@register.filter
 def cop(value):
     """Formato peso colombiano: $ 1.234.567"""
     try:
