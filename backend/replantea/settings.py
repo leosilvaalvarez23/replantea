@@ -6,7 +6,21 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-dev-only-change-before-deploy")
 DEBUG = os.environ.get("DEBUG", "1") == "1"
+
+# --- Multiempresa por subdominio ---
+# El middleware EmpresaMiddleware extrae el subdominio y resuelve la Empresa.
+# En desarrollo, vyp.localhost:8000 funciona (los navegadores resuelven *.localhost).
+PORTAL_DOMINIO = os.environ.get("PORTAL_DOMINIO", "localhost")
+EMPRESA_POR_DEFECTO = os.environ.get("EMPRESA_POR_DEFECTO", "")
+
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
+CSRF_TRUSTED_ORIGINS = [
+    o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o
+]
+
+# Llave Fernet para cifrar los tokens IMX en BD (base64 de 32 bytes aleatorios).
+# Generar con: python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())"
+CLAVE_CIFRADO = os.environ.get("CLAVE_CIFRADO", "")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -15,10 +29,17 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
     "ninja",
+    # Replantea
     "usuarios",
     "proyectos",
     "solicitudes",
+    # Portal de clientes
+    "empresas",
+    "ingemax",
+    "cuentas",
+    "portal",
 ]
 
 MIDDLEWARE = [
@@ -30,6 +51,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "empresas.middleware.EmpresaMiddleware",
 ]
 
 ROOT_URLCONF = "replantea.urls"
@@ -37,7 +59,7 @@ ROOT_URLCONF = "replantea.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -45,6 +67,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "empresas.context_processors.empresa",
             ],
         },
     },
@@ -74,6 +97,16 @@ else:
         }
     }
 
+# --- Caché en BD (para IngeMAX y rate-limit de OTP) ---
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache_portal",
+    }
+}
+# Minutos que se guardan en caché las respuestas de IngeMAX por cliente
+IMX_CACHE_MINUTOS = int(os.environ.get("IMX_CACHE_MINUTOS", "5"))
+
 AUTH_USER_MODEL = "usuarios.Usuario"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -94,25 +127,41 @@ _PROTO = Path("/app/prototipo")
 STATICFILES_DIRS = [_PROTO] if _PROTO.exists() else []
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Sesiones y seguridad (el frontend se sirve desde el mismo dominio) ---
-SESSION_COOKIE_AGE = 8 * 60 * 60            # una jornada
+# --- Sesiones ---
+# 30 días (el portal de clientes requiere sesiones largas).
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
+SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 # Caddy termina HTTPS y reenvía por HTTP interno
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-CSRF_TRUSTED_ORIGINS = [f"https://{h}" for h in ALLOWED_HOSTS if h and h != "*"]
 
-# --- Código de firma (OTP) por correo ---
-# En producción se envía por SMTP (Brevo). En pruebas se escribe en el log del
-# servidor y, si OTP_MOSTRAR=1, la API lo devuelve para mostrarlo en pantalla.
+# --- Código de acceso del portal (OTP) ---
+CODIGO_MINUTOS_VIGENCIA = int(os.environ.get("CODIGO_MINUTOS_VIGENCIA", "10"))
+CODIGO_MAX_INTENTOS = int(os.environ.get("CODIGO_MAX_INTENTOS", "5"))
+CODIGO_MAX_ENVIOS_HORA = int(os.environ.get("CODIGO_MAX_ENVIOS_HORA", "5"))
+
+# En desarrollo OTP_MOSTRAR=1 incluye el código en un mensaje flash para pruebas.
+# En producción debe ser 0 y el correo SMTP debe estar configurado.
 OTP_MOSTRAR = os.environ.get("OTP_MOSTRAR", "0") == "1"
+
+# --- Correo ---
 EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Replantea <no-responder@replantea.local>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Portal <no-responder@portal.local>")
+
+LOGGING = {
+    "version": 1,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"portal": {"handlers": ["console"], "level": "INFO"}},
+}

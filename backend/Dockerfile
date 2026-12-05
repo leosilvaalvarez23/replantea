@@ -5,6 +5,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY engine/ ./engine/
 COPY backend/ ./backend/
 COPY prototipo/ ./prototipo/
+COPY seed/ ./seed/
 ENV PYTHONPATH=/app
 ENV DJANGO_SETTINGS_MODULE=replantea.settings
 WORKDIR /app/backend

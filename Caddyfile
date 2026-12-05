@@ -1,3 +1,10 @@
+# Replantea — asesor, gerente, comprador (dominio principal)
 replantea.2-31-84-237.sslip.io {
+    reverse_proxy api:8000
+}
+
+# Portal de clientes — un bloque por subdominio de empresa
+# (sslip.io no permite wildcard por DNS-01; agregar aquí cada empresa nueva)
+vyp.2-31-84-237.sslip.io {
     reverse_proxy api:8000
 }
