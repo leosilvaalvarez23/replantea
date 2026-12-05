@@ -379,9 +379,8 @@
             </thead>
             <tbody>
               {% for cuota, estado in ec.cuotas_con_estado %}
-                {% with es_proxima=cuota == ec.proxima_cuota %}
-                <tr class="{% if es_proxima %}row-proxima{% endif %} cuota-row"
-                    data-estado="{% if es_proxima %}proxima{% else %}{{ estado }}{% endif %}"
+                <tr class="{% if cuota == ec.proxima_cuota %}row-proxima{% endif %} cuota-row"
+                    data-estado="{% if cuota == ec.proxima_cuota %}proxima{% else %}{{ estado }}{% endif %}"
                     style="border-bottom:1px solid #DCE4EA;">
                   <td class="px-4 py-2.5 text-center text-sm font-semibold" style="color:#152638;">{{ cuota.nombre|cut:"Cuota " }}</td>
                   <td class="px-4 py-2.5 text-sm" style="color:#152638;">{{ cuota.fecha|fecha_corta }}</td>
@@ -394,7 +393,7 @@
                     {% if cuota.int_mora and cuota.saldo %}{{ cuota.int_mora|cop }}{% else %}–{% endif %}
                   </td>
                   <td class="px-4 py-2.5 text-center">
-                    {% if es_proxima %}
+                    {% if cuota == ec.proxima_cuota %}
                       <span class="badge badge-proxima">Próxima</span>
                     {% elif estado == "vencida" %}
                       <span class="badge badge-vencida">Vencida</span>
@@ -407,7 +406,6 @@
                     {% endif %}
                   </td>
                 </tr>
-                {% endwith %}
               {% endfor %}
             </tbody>
             <tfoot style="background:#EAF0F4; border-top:2px solid #DCE4EA;">
