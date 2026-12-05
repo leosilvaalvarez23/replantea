@@ -125,6 +125,16 @@ class EstadoCuenta:
     def total_a_pagar_hoy(self) -> Decimal:
         return self.vencido + self.intereses_mora
 
+    @property
+    def primera_fecha_vencida(self):
+        vencidas = [c for c in self.cuotas if c.estado(self.hoy) == "vencida"]
+        return vencidas[0].fecha if vencidas else None
+
+    @property
+    def total_a_pagar_con_proxima(self) -> Decimal:
+        pago = self.proxima_cuota
+        return self.total_a_pagar_hoy + (pago.valor if pago else D0)
+
     # ---- total negocio ----
     @property
     def saldo_total(self):

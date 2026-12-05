@@ -70,6 +70,8 @@ def tablero(request):
 @portal_login_required
 def detalle(request, id_negocio: int):
     documento = request.session["portal_documento"]
+    nombre = request.session.get("portal_nombre", "")
+    primer_nombre = nombre.split()[0].title() if nombre else ""
 
     from ingemax.cliente import ClienteIngemax, IngemaxError
     from ingemax.estado_cuenta import estados_del_cliente
@@ -85,4 +87,4 @@ def detalle(request, id_negocio: int):
     if not ec:
         raise Http404
 
-    return render(request, "portal/detalle.html", {"ec": ec})
+    return render(request, "portal/detalle.html", {"ec": ec, "primer_nombre": primer_nombre})

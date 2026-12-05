@@ -31,11 +31,30 @@
   {# ── Alerta mora ── #}
   {% if not ec.al_dia %}
     <div class="bg-red-50 border border-red-200 rounded-xl p-5">
-      <div class="font-semibold text-red-700 mb-2">Tienes cuotas vencidas</div>
-      <div class="flex flex-wrap gap-x-8 gap-y-1 text-sm text-red-700">
-        <span>Capital vencido: <strong>{{ ec.vencido|cop }}</strong></span>
-        <span>Intereses de mora: <strong>{{ ec.intereses_mora|cop }}</strong></span>
-        <span class="text-base font-bold">Total para ponerse al día: {{ ec.total_a_pagar_hoy|cop }}</span>
+      <div class="flex items-start gap-2 mb-4">
+        <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+        </svg>
+        <p class="font-semibold text-red-800">
+          {% if primer_nombre %}{{ primer_nombre }}, tienes{% else %}Tienes{% endif %}
+          {{ ec.cuotas_vencidas }} cuota{{ ec.cuotas_vencidas|pluralize }} vencida{{ ec.cuotas_vencidas|pluralize }}
+          {% if ec.primera_fecha_vencida %}desde el {{ ec.primera_fecha_vencida|date:"j \d\e N \d\e Y" }}{% endif %}
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <div class="text-xs text-red-600 mb-0.5">Capital vencido</div>
+          <div class="text-lg font-bold text-red-700">{{ ec.vencido|cop }}</div>
+        </div>
+        <div>
+          <div class="text-xs text-red-600 mb-0.5">Intereses de mora</div>
+          <div class="text-lg font-bold text-red-700">{{ ec.intereses_mora|cop }}</div>
+        </div>
+        <div class="bg-red-100 rounded-lg px-3 py-2">
+          <div class="text-xs text-red-700 font-medium mb-0.5">Para ponerte al día</div>
+          <div class="text-xl font-bold text-red-800">{{ ec.total_a_pagar_hoy|cop }}</div>
+        </div>
       </div>
     </div>
   {% endif %}
@@ -51,14 +70,43 @@
   {# ── Próximo pago ── #}
   {% with pago=ec.proxima_cuota %}
     {% if pago %}
-      <div class="bg-brand text-white rounded-xl p-5 flex items-center justify-between">
-        <div>
-          <div class="text-xs opacity-75 uppercase tracking-wide mb-0.5">Próximo pago</div>
-          <div class="text-lg font-semibold">{{ pago.nombre }}</div>
-          <div class="text-sm opacity-80 mt-0.5">{{ pago.fecha|date:"j \d\e N \d\e Y" }}</div>
+      {% if ec.al_dia %}
+        {# Sin mora: tarjeta simple #}
+        <div class="bg-brand text-white rounded-xl p-5 flex items-center justify-between">
+          <div>
+            <div class="text-xs opacity-70 uppercase tracking-wide mb-0.5">Próxima cuota</div>
+            <div class="text-lg font-semibold">{{ pago.nombre }}</div>
+            <div class="text-sm opacity-80 mt-0.5">{{ pago.fecha|date:"j \d\e N \d\e Y" }}</div>
+          </div>
+          <div class="text-2xl font-bold">{{ pago.valor|cop }}</div>
         </div>
-        <div class="text-2xl font-bold">{{ pago.valor|cop }}</div>
-      </div>
+      {% else %}
+        {# Con mora: desglose cuota + mora + total #}
+        <div class="bg-brand text-white rounded-xl p-5">
+          <div class="flex items-start justify-between gap-4 mb-4">
+            <div>
+              <div class="text-xs opacity-70 uppercase tracking-wide mb-0.5">Próxima cuota</div>
+              <div class="text-lg font-semibold">{{ pago.nombre }}</div>
+              <div class="text-sm opacity-80 mt-0.5">{{ pago.fecha|date:"j \d\e N \d\e Y" }}</div>
+            </div>
+            <div class="text-2xl font-bold shrink-0">{{ pago.valor|cop }}</div>
+          </div>
+          <div class="border-t border-white/20 pt-4 space-y-2 text-sm">
+            <div class="flex justify-between opacity-75">
+              <span>Valor de la cuota</span>
+              <span>{{ pago.valor|cop }}</span>
+            </div>
+            <div class="flex justify-between opacity-75">
+              <span>+ Mora vencida pendiente</span>
+              <span>{{ ec.total_a_pagar_hoy|cop }}</span>
+            </div>
+            <div class="flex justify-between font-bold text-base pt-2 border-t border-white/20">
+              <span>Total para quedar al día</span>
+              <span>{{ ec.total_a_pagar_con_proxima|cop }}</span>
+            </div>
+          </div>
+        </div>
+      {% endif %}
     {% endif %}
   {% endwith %}
 
