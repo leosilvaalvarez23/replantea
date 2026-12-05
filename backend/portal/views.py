@@ -1,0 +1,61 @@
+import logging
+from functools import wraps
+
+from django.http import Http404
+from django.shortcuts import redirect, render
+
+log = logging.getLogger("portal")
+
+
+def portal_login_required(view_func):
+    """Decorador: exige empresa resuelta + sesión válida del comprador."""
+    @wraps(view_func)
+    def wrapper(request, *args, **kwargs):
+        if not getattr(request, "empresa", None):
+            raise Http404
+        if not request.session.get("portal_empresa_id"):
+            return redirect("cuentas:ingreso")
+        # La sesión debe pertenecer a esta empresa (evita cross-empresa)
+        if request.session["portal_empresa_id"] != request.empresa.pk:
+            request.session.flush()
+            return redirect("cuentas:ingreso")
+        return view_func(request, *args, **kwargs)
+    return wrapper
+
+
+@portal_login_required
+def tablero(request):
+    documento = request.session["portal_documento"]
+    nombre = request.session.get("portal_nombre", "")
+
+    from ingemax.cliente import ClienteIngemax, IngemaxError
+    from ingemax.estado_cuenta import estados_del_cliente
+    try:
+        imx = ClienteIngemax(request.empresa)
+        estados = estados_del_cliente(imx, documento)
+    except IngemaxError as e:
+        log.error("Error IngeMAX tablero [%s/%s]: %s", request.empresa.subdominio, documento, e)
+        return render(request, "portal/error.html", {"mensaje": "No fue posible cargar tu información. Intenta más tarde."})
+
+    return render(request, "portal/tablero.html", {"nombre": nombre, "estados": estados})
+
+
+@portal_login_required
+def detalle(request, id_negocio: int):
+    documento = request.session["portal_documento"]
+
+    from ingemax.cliente import ClienteIngemax, IngemaxError
+    from ingemax.estado_cuenta import estados_del_cliente
+    try:
+        imx = ClienteIngemax(request.empresa)
+        estados = estados_del_cliente(imx, documento)
+    except IngemaxError as e:
+        log.error("Error IngeMAX detalle [%s/%s]: %s", request.empresa.subdominio, documento, e)
+        return render(request, "portal/error.html", {"mensaje": "No fue posible cargar tu información. Intenta más tarde."})
+
+    # Verificar que el negocio pertenece al documento en sesión
+    ec = next((e for e in estados if e.id_negocio == id_negocio), None)
+    if not ec:
+        raise Http404
+
+    return render(request, "portal/detalle.html", {"ec": ec})

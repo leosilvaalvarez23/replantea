@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load portal_filters %}
+{% block title %}{{ ec.inmueble }}{% endblock %}
+
+{% block content %}
+
+{# ── Header ── #}
+<header class="bg-white shadow-sm sticky top-0 z-10">
+  <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+    <a href="{% url 'portal:tablero' %}" class="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-800 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+      </svg>
+      Mis inmuebles
+    </a>
+    {% if empresa.logo %}
+      <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-8 object-contain">
+    {% endif %}
+  </div>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-8 space-y-6">
+
+  {# ── Encabezado del negocio ── #}
+  <div>
+    <div class="text-xs text-gray-400 uppercase tracking-wide mb-0.5">{{ ec.proyecto }}</div>
+    <h1 class="text-2xl font-bold text-gray-900">{{ ec.inmueble }}</h1>
+    {% if ec.codigo %}<div class="text-sm text-gray-500 mt-0.5">{{ ec.codigo }}</div>{% endif %}
+  </div>
+
+  {# ── Alerta mora ── #}
+  {% if not ec.al_dia %}
+    <div class="bg-red-50 border border-red-200 rounded-xl p-5">
+      <div class="font-semibold text-red-700 mb-2">Tienes cuotas vencidas</div>
+      <div class="flex flex-wrap gap-x-8 gap-y-1 text-sm text-red-700">
+        <span>Capital vencido: <strong>{{ ec.vencido|cop }}</strong></span>
+        <span>Intereses de mora: <strong>{{ ec.intereses_mora|cop }}</strong></span>
+        <span class="text-base font-bold">Total para ponerse al día: {{ ec.total_a_pagar_hoy|cop }}</span>
+      </div>
+    </div>
+  {% endif %}
+
+  {# ── Indicadores ── #}
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    {% include "portal/_indicador.html" with titulo="Valor inmueble" valor=ec.valor_venta|cop %}
+    {% include "portal/_indicador.html" with titulo="Cuota inicial" valor=ec.ci_pactada|cop subtitulo=ec.ci_avance|stringformat:"s"|add:"%  pagado" %}
+    {% include "portal/_indicador.html" with titulo="Saldo cuota inicial" valor=ec.ci_saldo|cop %}
+    {% include "portal/_indicador.html" with titulo="Crédito hipotecario" valor=ec.valor_credito|cop %}
+  </div>
+
+  {# ── Próximo pago ── #}
+  {% with pago=ec.proxima_cuota %}
+    {% if pago %}
+      <div class="bg-brand text-white rounded-xl p-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs opacity-75 uppercase tracking-wide mb-0.5">Próximo pago</div>
+          <div class="text-lg font-semibold">{{ pago.nombre }}</div>
+          <div class="text-sm opacity-80 mt-0.5">{{ pago.fecha|date:"j \d\e N \d\e Y" }}</div>
+        </div>
+        <div class="text-2xl font-bold">{{ pago.valor|cop }}</div>
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {# ── Plan de cuotas ── #}
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+    <div class="px-5 py-4 border-b border-gray-100">
+      <h2 class="font-semibold text-gray-800">Plan de cuotas</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+          <tr>
+            <th class="px-4 py-3 text-left">Cuota</th>
+            <th class="px-4 py-3 text-left">Vencimiento</th>
+            <th class="px-4 py-3 text-right">Valor</th>
+            <th class="px-4 py-3 text-right">Pagado</th>
+            <th class="px-4 py-3 text-right">Saldo</th>
+            <th class="px-4 py-3 text-right">Mora</th>
+            <th class="px-4 py-3 text-left">Estado</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for cuota, estado in ec.cuotas_con_estado %}
+            <tr class="hover:bg-gray-50 {{ estado|estado_clase }}">
+              <td class="px-4 py-3 whitespace-nowrap">{{ cuota.nombre }}</td>
+              <td class="px-4 py-3 whitespace-nowrap">{{ cuota.fecha|date:"d/m/Y" }}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">{{ cuota.valor|cop }}</td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                {% if cuota.pagado %}{{ cuota.pagado|cop }}{% else %}—{% endif %}
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap">
+                {% if cuota.saldo %}{{ cuota.saldo|cop }}{% else %}—{% endif %}
+              </td>
+              <td class="px-4 py-3 text-right whitespace-nowrap text-red-600">
+                {% if cuota.int_mora and cuota.saldo %}{{ cuota.int_mora|cop }}{% else %}—{% endif %}
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">{{ estado|estado_label }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="bg-gray-50 font-semibold text-sm">
+          <tr>
+            <td colspan="2" class="px-4 py-3 text-gray-600">Total cuota inicial</td>
+            <td class="px-4 py-3 text-right">{{ ec.ci_pactada|cop }}</td>
+            <td class="px-4 py-3 text-right">{{ ec.ci_pagada|cop }}</td>
+            <td class="px-4 py-3 text-right">{{ ec.ci_saldo|cop }}</td>
+            <td class="px-4 py-3 text-right text-red-600">{{ ec.intereses_mora|cop }}</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  {# ── Pagos realizados ── #}
+  {% if ec.abonos %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-100">
+        <h2 class="font-semibold text-gray-800">Pagos realizados</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 text-gray-500 text-xs uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Fecha</th>
+              <th class="px-4 py-3 text-right">Valor</th>
+              <th class="px-4 py-3 text-left">Concepto</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-50">
+            {% for abono in ec.abonos %}
+              <tr class="hover:bg-gray-50">
+                <td class="px-4 py-3">{{ abono.fecha|date:"d/m/Y" }}</td>
+                <td class="px-4 py-3 text-right font-medium">{{ abono.valor|cop }}</td>
+                <td class="px-4 py-3 text-gray-500">{{ abono.concepto }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  {# ── Bloque crédito + fechas ── #}
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+      <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Crédito hipotecario</div>
+      <div class="text-xl font-bold text-gray-900">{{ ec.valor_credito|cop }}</div>
+      {% if ec.fecha_credito %}
+        <div class="text-xs text-gray-400 mt-1">Fecha: {{ ec.fecha_credito|date:"d/m/Y" }}</div>
+      {% endif %}
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+      <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Escrituración programada</div>
+      <div class="text-xl font-semibold text-gray-900">
+        {% if ec.fecha_escritura %}{{ ec.fecha_escritura|date:"d/m/Y" }}{% else %}Por definir{% endif %}
+      </div>
+    </div>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+      <div class="text-xs text-gray-400 uppercase tracking-wide mb-1">Entrega programada</div>
+      <div class="text-xl font-semibold text-gray-900">
+        {% if ec.fecha_entrega %}{{ ec.fecha_entrega|date:"d/m/Y" }}{% else %}Por definir{% endif %}
+      </div>
+    </div>
+  </div>
+
+</main>
+{% endblock %}

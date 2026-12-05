@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Error{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center min-h-screen px-4">
+  {% if empresa.logo %}
+    <img src="{{ empresa.logo.url }}" alt="{{ empresa.nombre }}" class="h-12 object-contain mb-8">
+  {% endif %}
+  <div class="bg-white rounded-xl shadow-sm border border-red-100 p-8 max-w-md w-full text-center">
+    <div class="text-red-500 mb-3">
+      <svg class="w-10 h-10 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01M12 3a9 9 0 110 18A9 9 0 0112 3z"/>
+      </svg>
+    </div>
+    <h1 class="text-lg font-semibold text-gray-800 mb-2">Algo salió mal</h1>
+    <p class="text-sm text-gray-500 mb-6">{{ mensaje|default:"Error inesperado. Intenta más tarde." }}</p>
+    <a href="{% url 'portal:tablero' %}"
+       class="inline-block btn-brand text-white px-6 py-2.5 rounded-lg text-sm font-medium transition">
+      Volver al tablero
+    </a>
+  </div>
+</div>
+{% endblock %}
