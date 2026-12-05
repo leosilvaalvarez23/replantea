@@ -10,6 +10,19 @@ def get_item(dictionary, key):
 
 
 @register.filter
+def fecha_corta(value):
+    """31 dic. 2026 — formato colombiano compacto."""
+    if not value:
+        return ""
+    meses = ["ene.","feb.","mar.","abr.","may.","jun.",
+             "jul.","ago.","sep.","oct.","nov.","dic."]
+    try:
+        return f"{value.day} {meses[value.month - 1]} {value.year}"
+    except (AttributeError, IndexError):
+        return str(value)
+
+
+@register.filter
 def cop(value):
     """Formato peso colombiano: $ 1.234.567"""
     try:
