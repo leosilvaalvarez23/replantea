@@ -14,14 +14,16 @@ services:
       - IMX_TOKEN=${IMX_TOKEN}
       - IMX_TOKEN_VYP=${IMX_TOKEN_VYP:-}
       - IMX_CACHE_MINUTOS=${IMX_CACHE_MINUTOS:-5}
-      - OTP_MOSTRAR=${OTP_MOSTRAR:-1}
+      - OTP_MOSTRAR=${OTP_MOSTRAR:-0}
       - DATABASE_URL=postgresql://replantea:${DB_PASSWORD}@db:5432/replantea
+      - BREVO_API_KEY=${BREVO_API_KEY:-}
+      - EMAIL_FROM=${EMAIL_FROM:-no-responder@portal.local}
+      - EMAIL_FROM_NAME=${EMAIL_FROM_NAME:-Portal de Clientes}
       - EMAIL_BACKEND=${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
       - EMAIL_HOST=${EMAIL_HOST:-}
       - EMAIL_PORT=${EMAIL_PORT:-587}
       - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
       - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
-      - DEFAULT_FROM_EMAIL=${DEFAULT_FROM_EMAIL:-Portal <no-responder@portal.local>}
     volumes:
       - media_data:/app/backend/media
     depends_on:
