@@ -512,7 +512,7 @@ function filtrarCuotas(btn, filtro) {
     var estado = row.dataset.estado;
     var mostrar = false;
     if (filtro === 'todas') mostrar = true;
-    else if (filtro === 'pendientes') mostrar = (estado === 'pendiente' || estado === 'proxima' || estado === 'parcial');
+    else if (filtro === 'pendientes') mostrar = (estado === 'pendiente' || estado === 'proxima' || estado === 'parcial' || estado === 'vencida');
     else if (filtro === 'pagadas')    mostrar = (estado === 'pagada');
     else if (filtro === 'vencidas')   mostrar = (estado === 'vencida');
     row.style.display = mostrar ? '' : 'none';
