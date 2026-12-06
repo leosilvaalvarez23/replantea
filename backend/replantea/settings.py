@@ -152,13 +152,24 @@ CODIGO_MAX_ENVIOS_HORA = int(os.environ.get("CODIGO_MAX_ENVIOS_HORA", "5"))
 OTP_MOSTRAR = os.environ.get("OTP_MOSTRAR", "0") == "1"
 
 # --- Correo ---
-EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Portal <no-responder@portal.local>")
+# Con BREVO_API_KEY activo se usa el backend de Brevo; sin él, cae al backend
+# configurado por EMAIL_BACKEND (consola en desarrollo, SMTP si se prefiere).
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+EMAIL_FROM = os.environ.get("EMAIL_FROM", "no-responder@portal.local")
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "Portal de Clientes")
+DEFAULT_FROM_EMAIL = f"{EMAIL_FROM_NAME} <{EMAIL_FROM}>"
+
+if BREVO_API_KEY:
+    EMAIL_BACKEND = "correo.backend.BrevoEmailBackend"
+else:
+    EMAIL_BACKEND = os.environ.get(
+        "EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend"
+    )
+    EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
 
 LOGGING = {
     "version": 1,
