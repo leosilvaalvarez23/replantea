@@ -19,6 +19,7 @@
   .badge { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:600; }
   .badge-vencida { background:#FDECEC; color:#B42318; }
   .badge-pagada  { background:#EEF7E8; color:#267A32; }
+  .badge-pagada-tarde { background:#FEF3C7; color:#B45309; }
   .badge-parcial { background:#FFF7E6; color:#B45309; }
   .badge-pendiente { background:#F1F5F9; color:#475569; }
   .badge-proxima { background:#EEF7E8; color:#267A32; }
@@ -436,7 +437,11 @@
                     {% elif estado == "vencida" %}
                       <span class="badge badge-vencida">Vencida</span>
                     {% elif estado == "pagada" %}
-                      <span class="badge badge-pagada">Pagada</span>
+                      {% if cuota.int_mora %}
+                        <span class="badge badge-pagada-tarde" title="Pagada con mora">Pagada tarde</span>
+                      {% else %}
+                        <span class="badge badge-pagada">Pagada</span>
+                      {% endif %}
                     {% elif estado == "parcial" %}
                       <span class="badge badge-parcial">Parcial</span>
                     {% else %}
