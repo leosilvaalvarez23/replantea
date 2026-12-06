@@ -106,12 +106,12 @@
 
       {# ── KPIs resumen — ancho completo ── #}
       <div class="px-10">
-        <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold mb-3">Resumen de tus negocios</p>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <h2 class="font-manrope font-bold mb-4" style="font-size:20px; color:#152638;">Resumen de tus negocios</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
 
           {# Valor total inmuebles #}
-          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA;">
-            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--brand);">
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA; box-shadow:0 4px 16px rgba(0,0,0,0.07);">
+            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#2563EB;">
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round"
                       d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
@@ -124,7 +124,7 @@
           </div>
 
           {# Cuota inicial pagada #}
-          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA;">
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA; box-shadow:0 4px 16px rgba(0,0,0,0.07);">
             <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#16A34A;">
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -139,8 +139,8 @@
 
           {# Mora o al día #}
           {% if kpi_mora %}
-          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #FECACA;">
-            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#DC2626;">
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #FECACA; box-shadow:0 4px 16px rgba(220,38,38,0.1);">
+            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#EF4444;">
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round"
                       d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
@@ -152,7 +152,7 @@
             </div>
           </div>
           {% else %}
-          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA;">
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA; box-shadow:0 4px 16px rgba(0,0,0,0.07);">
             <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#16A34A;">
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -171,16 +171,16 @@
 
       {# ── Tarjetas de negocios — max-w centrado ── #}
       <div class="px-10 max-w-4xl mx-auto w-full">
-        <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold mb-3">
-          Mis inmuebles
-          <span class="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-xs font-bold" style="background:var(--brand); font-size:11px;">{{ estados|length }}</span>
-        </p>
+        <div class="flex items-center gap-3 mb-4">
+          <h2 class="font-manrope font-bold" style="font-size:20px; color:#152638;">Mis inmuebles</h2>
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white font-bold" style="background:var(--brand); font-size:12px;">{{ estados|length }}</span>
+        </div>
       </div>
       <div class="px-10 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-5">
         {% for ec in estados %}
         <a href="{% url 'portal:detalle' ec.id_negocio %}"
-           class="block rounded-xl overflow-hidden transition hover:shadow-md"
-           style="background:#fff; border:1px solid #DCE4EA; text-decoration:none;">
+           class="block rounded-xl overflow-hidden transition hover:shadow-lg"
+           style="background:#fff; border:1px solid #DCE4EA; box-shadow:0 4px 16px rgba(0,0,0,0.07); text-decoration:none;">
 
           {# Cabecera: logo + proyecto + badge #}
           <div class="px-5 pt-5 pb-4 flex items-start gap-4">
