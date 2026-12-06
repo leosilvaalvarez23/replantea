@@ -95,79 +95,88 @@
         <h1 class="font-manrope font-bold mb-2" style="font-size:34px; color:#152638; line-height:1.1;">
           Hola{% if primer_nombre %}, {{ primer_nombre }}{% endif %}
         </h1>
-        <p class="text-sm" style="color:#64748B;">Consulta el estado de cuenta de tus inmuebles.</p>
+        <p class="text-sm" style="color:#64748B;">Aquí puedes consultar el estado de tus inmuebles y tus próximos pagos.</p>
       </div>
     </div>
 
     {# ── Contenido scrollable ── #}
-    <div class="flex-1 px-10 py-6 space-y-6 max-w-4xl mx-auto w-full">
+    <div class="flex-1 py-6 space-y-6">
 
       {% if estados %}
 
-      {# ── KPIs resumen ── #}
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {# ── KPIs resumen — ancho completo ── #}
+      <div class="px-10">
+        <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold mb-3">Resumen de tus negocios</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
-        {# Valor total inmuebles #}
-        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #DCE4EA;">
-          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:var(--brand);">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
-            </svg>
+          {# Valor total inmuebles #}
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA;">
+            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--brand);">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm mb-0.5" style="color:#64748B;">Valor de tus inmuebles</div>
+              <div class="font-manrope font-bold truncate" style="font-size:22px; color:#152638;">{{ kpi_valor|cop }}</div>
+            </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs mb-0.5" style="color:#64748B;">Valor de tus inmuebles</div>
-            <div class="font-manrope font-bold truncate" style="font-size:18px; color:#152638;">{{ kpi_valor|cop }}</div>
-          </div>
-        </div>
 
-        {# Cuota inicial pagada #}
-        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #DCE4EA;">
-          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#16A34A;">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
+          {# Cuota inicial pagada #}
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA;">
+            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#16A34A;">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm mb-0.5" style="color:#64748B;">Cuota inicial pagada</div>
+              <div class="font-manrope font-bold truncate" style="font-size:22px; color:#152638;">{{ kpi_pagado|cop }}</div>
+            </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs mb-0.5" style="color:#64748B;">Cuota inicial pagada</div>
-            <div class="font-manrope font-bold truncate" style="font-size:18px; color:#152638;">{{ kpi_pagado|cop }}</div>
-          </div>
-        </div>
 
-        {# Mora o al día #}
-        {% if kpi_mora %}
-        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #FECACA;">
-          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#DC2626;">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
-            </svg>
+          {# Mora o al día #}
+          {% if kpi_mora %}
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #FECACA;">
+            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#DC2626;">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm mb-0.5" style="color:#64748B;">Saldo vencido</div>
+              <div class="font-manrope font-bold truncate" style="font-size:22px; color:#B42318;">{{ kpi_mora|cop }}</div>
+            </div>
           </div>
-          <div class="min-w-0">
-            <div class="text-xs mb-0.5" style="color:#64748B;">Saldo vencido</div>
-            <div class="font-manrope font-bold truncate" style="font-size:18px; color:#B42318;">{{ kpi_mora|cop }}</div>
+          {% else %}
+          <div class="rounded-xl p-6 flex items-center gap-5" style="background:#fff; border:1px solid #DCE4EA;">
+            <div class="shrink-0 w-14 h-14 rounded-full flex items-center justify-center" style="background:#16A34A;">
+              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm mb-0.5" style="color:#64748B;">Estado de cuenta</div>
+              <div class="font-manrope font-bold" style="font-size:22px; color:#166534;">Al día</div>
+            </div>
           </div>
-        </div>
-        {% else %}
-        <div class="rounded-xl p-5 flex items-center gap-4" style="background:#fff; border:1px solid #DCE4EA;">
-          <div class="shrink-0 w-11 h-11 rounded-full flex items-center justify-center" style="background:#16A34A;">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.75">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="text-xs mb-0.5" style="color:#64748B;">Estado de cuenta</div>
-            <div class="font-manrope font-bold" style="font-size:18px; color:#166534;">Al día</div>
-          </div>
-        </div>
-        {% endif %}
+          {% endif %}
 
+        </div>
       </div>
 
-      {# ── Tarjetas de negocios (grilla 2 columnas) ── #}
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {# ── Tarjetas de negocios — max-w centrado ── #}
+      <div class="px-10 max-w-4xl mx-auto w-full">
+        <p class="text-xs text-gray-500 uppercase tracking-widest font-semibold mb-3">
+          Mis inmuebles
+          <span class="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full text-white text-xs font-bold" style="background:var(--brand); font-size:11px;">{{ estados|length }}</span>
+        </p>
+      </div>
+      <div class="px-10 max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-5">
         {% for ec in estados %}
         <a href="{% url 'portal:detalle' ec.id_negocio %}"
            class="block rounded-xl overflow-hidden transition hover:shadow-md"
