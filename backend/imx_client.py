@@ -47,3 +47,25 @@ def fetch_negocio(proyecto_id: int, id_venta: int):
         if n.get("id_venta") == id_venta or n.get("id") == id_venta:
             return n
     return None
+
+
+def fetch_cliente(documento: str) -> dict | None:
+    """Correo y nombre del cliente desde obtener-cliente-ext/."""
+    with httpx.Client(timeout=20) as client:
+        r = client.get(
+            f"{IMX_BASE}obtener-cliente-ext/",
+            params={"documento": documento},
+            headers=_headers(),
+        )
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    d = r.json()
+    if isinstance(d, list):
+        d = d[0] if d else None
+    if not d or not isinstance(d, dict):
+        return None
+    return {
+        "correo": (d.get("correo") or "").strip().lower(),
+        "nombre": (d.get("nombre") or "").strip(),
+    }

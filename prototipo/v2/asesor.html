@@ -273,7 +273,7 @@ function pintarNueva() {
   </div>`;
 }
 
-function abrirModal(idVenta) {
+async function abrirModal(idVenta) {
   const N = UI.nueva;
   const n = N.res.find(x => x.id_venta === idVenta);
   if (!n) return;
@@ -282,6 +282,18 @@ function abrirModal(idVenta) {
   pintarModal();
   document.getElementById('modal').hidden = false;
   setTimeout(() => { const c = document.getElementById('correo-modal'); if (c) c.focus(); }, 50);
+
+  // Si el negocio no trae correo, lo buscamos en IngeMAX por documento
+  if (!N.correo && n.documento) {
+    try {
+      const cliente = await API.get(`/solicitudes/cliente?documento=${encodeURIComponent(n.documento)}`);
+      if (cliente.correo) {
+        N.correo = cliente.correo;
+        pintarModal();
+        setTimeout(() => { const c = document.getElementById('correo-modal'); if (c) c.focus(); }, 50);
+      }
+    } catch (_) { /* fallo silencioso: el asesor lo escribe a mano */ }
+  }
 }
 
 function pintarModal() {

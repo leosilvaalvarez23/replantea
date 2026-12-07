@@ -168,6 +168,15 @@ def _imx(llamada):
 # Asesor y gerente
 # ---------------------------------------------------------------------------
 
+@router.get("/cliente")
+def datos_cliente(request, documento: str):
+    """Correo y nombre del cliente desde IngeMAX por documento."""
+    data = _imx(lambda: imx_client.fetch_cliente(documento.strip()))
+    if not data:
+        return {"correo": "", "nombre": ""}
+    return data
+
+
 @router.get("/negocios/buscar")
 def buscar_negocios(request, proyecto_id: int, q: str = ""):
     proyecto = ProyectoConfig.objects.filter(id=proyecto_id, activo=True).first()
