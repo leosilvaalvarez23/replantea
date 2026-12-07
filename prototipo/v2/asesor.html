@@ -83,8 +83,8 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .linea svg{width:100%;height:auto;max-height:230px;display:block;overflow:visible}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:#41545D}
 .leyenda li{display:flex;align-items:center;gap:6px}
-.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
-.sw.pag{background:var(--pagado)}.sw.act{border:2px dashed var(--tinta)}.sw.pro{background:var(--propuesta)}.sw.cre{background:var(--credito)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.sw.pag{background:var(--pagado)}.sw.venc{background:#FAD6DF;border:1.5px solid var(--sobre)}.sw.act{border:1.5px dashed #C9D1D5;background:none}.sw.pro{background:var(--propuesta)}
 .comp{font-size:14.5px}
 .comp th{font-weight:500}
 .comp .lado{border-left:1px solid var(--linea)}
@@ -539,9 +539,9 @@ function pintarDetalle(d) {
   <div class="cab"><div><h1>${esc(d.inmueble || 'Venta ' + d.id_venta)} · ${esc(d.comprador.nombre)}</h1><p>${esc(d.proyecto.nombre)} · Venta ${fmtM(d.valor_venta)} · Negocio ${d.id_venta}</p></div>
     <span class="chip"><span class="punto ${d.estado_ui}"></span>${ESTADOS[d.estado_ui] || d.estado_ui}</span></div>
   <div class="cols"><div class="pila">
-    <section class="card linea"><div class="fila-res"><span>${tipo === 'ahorro' ? 'El comprador ahorra' : tipo === 'sobre' ? 'El comprador paga de más' : 'Sin cambio en el valor'}</span>${tipo ? `<span class="cifra ${tipo}">${fmt(Math.abs(aj))}</span>` : ''}</div>
+    <section class="card linea"><div style="margin-bottom:10px"><span class="sub">Saldo cuota inicial</span><div class="fila-res" style="margin-bottom:0"><span class="cifra">${fmt(d.analisis.saldo)}</span>${tipo ? `<span class="${tipo}" style="font-size:15px;font-weight:600;padding-top:6px">${tipo === 'ahorro' ? '↓ Ahorra ' + fmt(-aj) : '↑ Paga ' + fmt(aj) + ' de más'}</span>` : ''}</div></div>
       ${lineaSVG(a, { propuesta: d.propuesta })}
-      <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li><li><span class="sw act"></span>Plan actual</li><li><span class="sw pro"></span>Propuesta</li>${a.credito > 0 ? '<li><span class="sw cre"></span>Crédito (recortado)</li>' : ''}</ul></section>
+      <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></section>
     ${tablaSeccion}
   </div><div class="pila">
     <section class="card accion">${accion}</section>

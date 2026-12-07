@@ -101,48 +101,54 @@ function calc(s,a,N,CFG){
 
 /* ═══════════ LÍNEA DE PAGOS ═══════════ */
 function lineaSVG(a,s){
-  const buckets=new Map();
-  const get=k=>{if(!buckets.has(k))buckets.set(k,{pag:0,act:0,pro:0,venc:false});return buckets.get(k)};
-  a.recaudo.forEach(r=>get(r.fecha.slice(0,7)).pag+=r.valor);
-  a.pend.forEach(p=>{const b=get(p.fecha.slice(0,7));b.act+=p.valor;if(p.vencida)b.venc=true});
-  s.propuesta.forEach(p=>get(p.fecha.slice(0,7)).pro+=p.valor);
-  get(CORTE.slice(0,7));
-  const keys=[...buckets.keys()].sort();
-  // llena meses vacíos para que el eje sea proporcional al tiempo
-  const full=[];let [y,m]=keys[0].split('-').map(Number);const [yE,mE]=keys[keys.length-1].split('-').map(Number);
+  const W=360,H=160,padX=6,base=120,top=14,alto=base-top;
+  const pags=new Map(),vencs=new Map(),origs=new Map(),pros=new Map();
+  (a.recaudo||[]).forEach(r=>{const k=r.fecha.slice(0,7);pags.set(k,(pags.get(k)||0)+r.valor)});
+  (a.pend||[]).forEach(p=>{const k=p.fecha.slice(0,7);
+    if(p.vencida)vencs.set(k,(vencs.get(k)||0)+p.valor);
+    else origs.set(k,(origs.get(k)||0)+p.valor)});
+  (s.propuesta||[]).forEach(p=>{const k=p.fecha.slice(0,7);pros.set(k,(pros.get(k)||0)+p.valor)});
+  const allKeys=[...new Set([...pags.keys(),...vencs.keys(),...pros.keys(),...origs.keys(),CORTE.slice(0,7)])].sort();
+  if(!allKeys.length)return'';
+  const full=[];let[y,m]=allKeys[0].split('-').map(Number);const[yE,mE]=allKeys[allKeys.length-1].split('-').map(Number);
   while(y<yE||(y===yE&&m<=mE)){full.push(`${y}-${String(m).padStart(2,'0')}`);m++;if(m>12){m=1;y++}}
-  const cred=a.credito>0;
-  const W=360,H=190,base=152,top=16,padX=4,alto=base-top;
-  const slots=full.length+(cred?2:0);
-  const step=(W-2*padX)/slots,bw=Math.max(3,Math.min(18,step*.68));
-  const topes=[...buckets.values()].flatMap(b=>[b.act,b.pro]);
-  const max=Math.max(...topes,1);
-  const hh=v=>Math.min(alto,v/max*alto);
+  const slots=full.length,step=(W-2*padX)/slots;
   const cx=i=>padX+step*i+step/2;
+  const allVals=[...pags.values(),...vencs.values(),...origs.values(),...pros.values()];
+  const maxV=Math.max(...allVals,1);
+  const stemH=v=>Math.max(6,v/maxV*alto);
+  const R=5;
   let g='';
-  full.forEach((k,i)=>{const b=buckets.get(k);if(!b)return;const x=cx(i)-bw/2;
-    if(b.pag>0){const h=hh(b.pag);g+=`<rect x="${x}" y="${base-h}" width="${bw}" height="${h}" rx="1.5" fill="var(--pagado)"/>`}
-    if(b.pro>0){const h=hh(b.pro);g+=`<rect x="${x}" y="${base-h}" width="${bw}" height="${h}" rx="1.5" fill="var(--propuesta)"/>`}
-    if(b.act>0){const h=hh(b.act);g+=`<rect x="${x-1.5}" y="${base-h-1.5}" width="${bw+3}" height="${h+1.5}" rx="2" fill="none" stroke="${b.venc?'var(--sobre)':'var(--tinta)'}" stroke-width="2" stroke-dasharray="4 3"/>`}
+  full.forEach((k,i)=>{
+    const x=cx(i);
+    if(origs.has(k)&&!pros.has(k)){
+      const h=stemH(origs.get(k)),y0=base-h;
+      g+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${y0}" stroke="#C9D1D5" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <circle cx="${x}" cy="${y0}" r="${R}" fill="none" stroke="#C9D1D5" stroke-width="1.5"/>`}
+    if(vencs.has(k)){
+      const h=stemH(vencs.get(k)),y0=base-h;
+      g+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${y0}" stroke="#C4697C" stroke-width="2"/>
+          <circle cx="${x}" cy="${y0}" r="${R}" fill="#FAD6DF"/>
+          <circle cx="${x}" cy="${y0}" r="${R}" fill="none" stroke="var(--sobre)" stroke-width="1.5"/>`}
+    if(pags.has(k)){
+      const h=stemH(pags.get(k)),y0=base-h;
+      g+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${y0}" stroke="var(--pagado)" stroke-width="2"/>
+          <circle cx="${x}" cy="${y0}" r="${R}" fill="var(--pagado)"/>`}
+    if(pros.has(k)){
+      const h=stemH(pros.get(k)),y0=base-h;
+      g+=`<line x1="${x}" y1="${base}" x2="${x}" y2="${y0}" stroke="var(--propuesta)" stroke-width="2"/>
+          <circle cx="${x}" cy="${y0}" r="${R}" fill="var(--propuesta)"/>`}
   });
-  // crédito: columna aparte al final, recortada a la altura del gráfico (marca de corte)
-  let xCred=0;
-  if(cred){const w=bw*1.7;xCred=cx(slots-1);const x=xCred-w/2;
-    g+=`<rect x="${x}" y="${top}" width="${w}" height="${alto}" rx="2" fill="var(--credito)"/>
-        <path d="M${x-1} ${top+alto*.55}l${w+2} -7M${x-1} ${top+alto*.55+7}l${w+2} -7" stroke="var(--papel)" stroke-width="3"/>`}
   const iHoy=full.indexOf(CORTE.slice(0,7)),dia=Number(CORTE.slice(8,10));
   const xHoy=padX+step*(iHoy+Math.min(dia,30)/30);
   const anclaHoy=xHoy>W-34?'end':xHoy<34?'start':'middle';
-  const finCuotas=padX+step*full.length;
-  const marcas=[0,full.length-1].filter((v,i,ar)=>ar.indexOf(v)===i);
-  const eje=marcas.map((i,j)=>`<text x="${j===0?padX:finCuotas}" y="${base+22}" font-size="13" fill="#52646C" text-anchor="${j===0?'start':'end'}">${mesCorto(full[i])}</text>`).join('')
-    +(cred?`<text x="${W-padX}" y="${top-6}" font-size="13" font-weight="600" fill="var(--credito)" text-anchor="end">Crédito</text>`:'');
-  const resumen=`Línea de pagos de ${mesCorto(full[0])} a ${mesCorto(full[full.length-1])}. Barras grises: pagado. Contorno punteado: plan actual. Barras azules: tu propuesta.${cred?' La barra final es el crédito hipotecario.':''}`;
-  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(resumen)}">
+  const eje=`<text x="${padX}" y="${base+20}" font-size="12" fill="#52646C">${mesCorto(full[0])}</text>
+    <text x="${W-padX}" y="${base+20}" font-size="12" fill="#52646C" text-anchor="end">${mesCorto(full[full.length-1])}</text>`;
+  return`<svg viewBox="0 0 ${W} ${H}" role="img">
     <line x1="${padX}" x2="${W-padX}" y1="${base}" y2="${base}" stroke="var(--linea)" stroke-width="1.5"/>
     ${g}
     <line x1="${xHoy}" x2="${xHoy}" y1="${top-4}" y2="${base+4}" stroke="var(--tinta)" stroke-width="1.5"/>
-    <text x="${xHoy}" y="${top-6}" font-size="13" font-weight="600" fill="var(--tinta)" text-anchor="${anclaHoy}">Hoy</text>
+    <text x="${xHoy}" y="${top-6}" font-size="12" font-weight="600" fill="var(--tinta)" text-anchor="${anclaHoy}">Hoy</text>
     ${eje}</svg>`
 }
 

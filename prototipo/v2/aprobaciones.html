@@ -69,8 +69,8 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .linea svg{width:100%;height:auto;max-height:230px;display:block;overflow:visible}
 .leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:#41545D}
 .leyenda li{display:flex;align-items:center;gap:6px}
-.sw{width:14px;height:10px;border-radius:2px;display:inline-block}
-.sw.pag{background:var(--pagado)}.sw.act{border:2px dashed var(--tinta)}.sw.pro{background:var(--propuesta)}.sw.cre{background:var(--credito)}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.sw.pag{background:var(--pagado)}.sw.venc{background:#FAD6DF;border:1.5px solid var(--sobre)}.sw.act{border:1.5px dashed #C9D1D5;background:none}.sw.pro{background:var(--propuesta)}
 .tabla{width:100%;border-collapse:collapse;font-size:14.5px}
 .tabla th{text-align:left;font-size:13px;font-weight:500;color:#52646C;padding:0 0 8px;border-bottom:2px solid var(--pizarra)}
 .tabla td{padding:8px 0;border-bottom:1px solid var(--linea)}
@@ -184,7 +184,7 @@ async function detalle(id) {
         ${r.topado ? `<p style="margin:10px 0 0;font-size:14px">El descuento calculado supera el tope y se limita a ${fmt(r.tope)}.</p>` : ''}</div></section>
     <section class="card linea"><div class="fila-res"><span>El comprador ahorra</span><span class="cifra ahorro">${fmt(Math.abs(aj))}</span></div>
       ${lineaSVG(a, { propuesta: d.propuesta })}
-      <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li><li><span class="sw act"></span>Plan actual</li><li><span class="sw pro"></span>Propuesta</li>${a.credito > 0 ? '<li><span class="sw cre"></span>Crédito (recortado)</li>' : ''}</ul></section>
+      <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></section>
     <section class="card"><table class="tabla"><thead><tr><th colspan="2">Plan actual</th><th colspan="2" class="lado">Propuesta</th></tr><tr><th>Fecha</th><th class="der">Valor</th><th class="lado">Fecha</th><th class="der">Valor</th></tr></thead><tbody>${filas}</tbody>
       <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(r.tot_prop + d.nuevo_credito)}</td></tr></tfoot></table>
       ${d.analisis.vencido > 0 ? `<div class="aviso mora"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) se pagan en la primera cuota de la propuesta.</p></div>` : ''}
