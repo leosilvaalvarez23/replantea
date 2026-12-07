@@ -439,7 +439,7 @@ function pintarDetalle(d) {
         <td class="${l && l.vencida ? 'venc' : ''}">${l ? dmy(l.fecha) : ''}</td>
         <td class="der ${l && l.vencida ? 'venc' : ''}">${l ? num(l.valor) : ''}</td>
         <td class="lado">${p ? `<input class="plan-inp" type="date" data-pi="${pi}" data-pk="fecha" value="${p.fecha}">` : ''}</td>
-        <td>${p ? `<input class="plan-inp der" type="number" data-pi="${pi}" data-pk="valor" value="${Math.round(p.valor)}" min="0" step="1000">` : ''}</td>
+        <td>${p ? `<input class="plan-inp der" type="text" inputmode="numeric" data-pi="${pi}" data-pk="valor" value="${Math.round(p.valor) > 0 ? Math.round(p.valor).toLocaleString('es-CO') : ''}">` : ''}</td>
         <td style="text-align:right;padding:8px 4px">${p ? `<button class="txt-btn" data-act="del-fila" data-pi="${pi}" style="color:var(--sobre);font-weight:700;line-height:1;padding:2px 4px;text-decoration:none" aria-label="Eliminar fila ${pi + 1}" type="button">×</button>` : ''}</td>
       </tr>`;
     }
@@ -447,6 +447,7 @@ function pintarDetalle(d) {
       filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado" colspan="3" style="color:#52646C;font-size:13.5px;padding:8px 6px">Se recalcula si la propuesta supera el capital</td></tr>`;
     }
     const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+    const faltante = totProp > 0 ? Math.round(d.analisis.saldo - totProp) : null;
     const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado) : '';
     tablaSeccion = `<section class="card">
       <table class="tabla comp" style="table-layout:fixed"><colgroup><col style="width:82px"><col style="width:90px"><col style="width:116px"><col style="width:116px"><col style="width:32px"></colgroup>
@@ -456,7 +457,10 @@ function pintarDetalle(d) {
         <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(totProp + d.analisis.credito)}</td>
           <td style="text-align:right;padding:8px 4px"><button class="txt-btn" data-act="add-fila" style="font-weight:700;font-size:18px;padding:0 6px;text-decoration:none" title="Agregar cuota" type="button">+</button></td></tr></tfoot>
       </table>
-      ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:14px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) van en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
+      ${faltante !== null ? (faltante > 0
+        ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(faltante)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
+        : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}
+      ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:10px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) van en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
       <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>
     </section>`;
     accion = `<h2>Ajusta el plan</h2><p>El comprador solo revisa y firma; no puede editar.</p>
@@ -602,6 +606,15 @@ document.addEventListener('click', async e => {
       evalPlan();
       pintarDetalle(UI.det);
       break; }
+    case 'aplicar-ultima': {
+      const pl = UI.PL.items;
+      if (!pl.length) break;
+      const totAct = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+      const dif = Math.round(UI.det.analisis.saldo - totAct);
+      pl[pl.length - 1].valor = Math.max(0, Math.round(pl[pl.length - 1].valor + dif));
+      evalPlan();
+      pintarDetalle(UI.det);
+      break; }
     case 'enviar_comprador': sobreSolicitud('enviar_comprador', 'Link enviado al comprador.'); break;
     case 'reabrir': sobreSolicitud('reabrir', 'Solicitud reabierta como borrador.'); break;
     case 'cargado': sobreSolicitud('cargada', 'Marcada como cargada.'); break;
@@ -626,7 +639,18 @@ document.addEventListener('input', e => {
   if (e.target.id === 'correo-modal') { UI.nueva.correo = e.target.value; const b = document.querySelector('#modal-inner [data-act=crear]'); if (b) b.disabled = !correoValido(UI.nueva.correo) || UI.ocupado; }
   if (e.target.dataset.pi !== undefined && e.target.dataset.pk) {
     const pi = Number(e.target.dataset.pi), pk = e.target.dataset.pk;
-    UI.PL.items[pi][pk] = pk === 'valor' ? Number(e.target.value) : e.target.value;
+    if (pk === 'valor') {
+      const raw = e.target.value.replace(/\./g, '').replace(/[^\d]/g, '');
+      const val = raw === '' ? 0 : (parseInt(raw, 10) || 0);
+      UI.PL.items[pi].valor = val;
+      const fmtd = val > 0 ? val.toLocaleString('es-CO') : '';
+      if (e.target.value !== fmtd) {
+        e.target.value = fmtd;
+        e.target.setSelectionRange(fmtd.length, fmtd.length);
+      }
+    } else {
+      UI.PL.items[pi][pk] = e.target.value;
+    }
     evalPlan();
   }
 });
