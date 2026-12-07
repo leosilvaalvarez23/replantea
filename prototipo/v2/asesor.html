@@ -641,9 +641,8 @@ document.addEventListener('click', async e => {
         const mora  = UI.det.analisis.mora || 0;
         items = [{fecha: hoy, valor: Math.round(sumaV + mora), concepto: vencs[0]?.concepto || 'Recursos Propios', abono: false, fijo: false}];
       }
-      UI.PL.items  = items;
-      UI.PL.resultado = null;
-      evalPlan();
+      UI.PL.items     = items;
+      UI.PL.resultado = null;   // VPN se calcula cuando el asesor edite o guarde
       pintarDetalle(UI.det);
       break; }
     case 'enviar_comprador': sobreSolicitud('enviar_comprador', 'Link enviado al comprador.'); break;

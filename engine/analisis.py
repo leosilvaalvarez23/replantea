@@ -88,8 +88,10 @@ def analizar(negocio: dict, corte: str) -> AnalisisNegocio:
     fecha_credito = _fecha_valida(negocio.get("fecha_credito")) or fecha_limite
 
     # Las vencidas se llevan a la fecha de corte; el crédito va en su fecha
+    # El flag "vencida" permite que calcular() ajuste el baseline del VPN.
     base = [
-        {"fecha": corte if p["vencida"] else p["fecha"], "valor": p["valor"]} for p in pend
+        {"fecha": corte if p["vencida"] else p["fecha"], "valor": p["valor"], "vencida": p["vencida"]}
+        for p in pend
     ]
     if credito > 0:
         base.append({"fecha": fecha_credito, "valor": credito})
@@ -176,7 +178,16 @@ def calcular(
     prop_motor = [{"fecha": p["fecha"], "valor": p["valor"]} for p in propuesta]
     if a.credito > 0:
         prop_motor.append({"fecha": a.fecha_credito, "valor": nuevo_cred})
-    ev = evaluar(a.base, [], prop_motor, cfg, negocio["valor_venta"])
+
+    # Para el VPN las vencidas se anclan a la primera fecha propuesta, no a corte.
+    # Así el plan base (init_propuesta) tiene VPN = 0 y el motor solo mide los
+    # cambios reales del asesor. La mora de IngeMAX ya cubre el atraso pasado.
+    primera_prop = min((p["fecha"] for p in propuesta), default=corte)
+    base_vpn = [
+        {"fecha": primera_prop if b.get("vencida") else b["fecha"], "valor": b["valor"]}
+        for b in a.base          # a.base ya incluye el crédito al final
+    ]
+    ev = evaluar(base_vpn, [], prop_motor, cfg, negocio["valor_venta"])
 
     errores = []
     if dif > 1:

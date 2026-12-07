@@ -187,11 +187,13 @@ def test_propuesta_inicial_es_valida_y_cubre_el_saldo():
     assert r.nuevo_cred == 341_250_000
 
 
-def test_resultado_del_motor_coincide_con_el_prototipo():
-    """Valor que mostró el prototipo en pantalla para este caso: cargo de $ 38.302."""
+def test_propuesta_base_tiene_vpn_cero():
+    """La propuesta init_propuesta (plan de IngeMAX con vencidas consolidadas)
+    debe dar VPN ≈ 0: las vencidas se anclan a la primera fecha propuesta para
+    no penalizar dos veces el mismo atraso (IngeMAX ya cobra mora por eso)."""
     n, a, p = _ctx()
     r = calcular(p, a, n, CFG, CORTE)
-    assert abs(r.ev.ajuste - 38_302) <= 1
+    assert abs(r.ev.ajuste) <= 1
 
 
 def test_excedente_se_descuenta_del_credito():
