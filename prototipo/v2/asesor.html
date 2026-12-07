@@ -619,10 +619,29 @@ document.addEventListener('click', async e => {
       pintarDetalle(UI.det);
       break; }
     case 'restablecer': {
-      UI.PL.items = UI.det.analisis.pendiente.map(c => ({
-        fecha: c.fecha, valor: Math.round(c.valor),
-        concepto: c.concepto || '', abono: false, fijo: false,
-      }));
+      const pend   = UI.det.analisis.pendiente || [];
+      const vencs  = pend.filter(c => c.vencida);
+      const prox   = pend.filter(c => !c.vencida);
+      let items;
+      if (!vencs.length) {
+        // Sin mora: plan tal como está en IngeMAX
+        items = pend.map(c => ({fecha: c.fecha, valor: Math.round(c.valor), concepto: c.concepto || '', abono: false, fijo: false}));
+      } else if (prox.length) {
+        // Vencidas + futuras: absorber vencidas en la primera próxima
+        const sumaV = vencs.reduce((s, c) => s + c.valor, 0);
+        items = prox.map((c, i) => ({
+          fecha: c.fecha,
+          valor: i === 0 ? Math.round(c.valor + sumaV) : Math.round(c.valor),
+          concepto: c.concepto || '', abono: false, fijo: false,
+        }));
+      } else {
+        // Peor caso: todo vencido → una cuota hoy con capital + mora
+        const hoy   = new Date().toISOString().slice(0, 10);
+        const sumaV = vencs.reduce((s, c) => s + c.valor, 0);
+        const mora  = UI.det.analisis.mora || 0;
+        items = [{fecha: hoy, valor: Math.round(sumaV + mora), concepto: vencs[0]?.concepto || 'Recursos Propios', abono: false, fijo: false}];
+      }
+      UI.PL.items  = items;
       UI.PL.resultado = null;
       evalPlan();
       pintarDetalle(UI.det);
