@@ -430,6 +430,11 @@ function pintarDetalle(d) {
     const v = izq.filter(p => p.vencida).length;
     const pl = UI.PL.items.length ? UI.PL.items : d.propuesta;
     const maxRows = Math.max(izq.length, v + pl.length);
+    // Calcular primero para usarlos en la fila de crédito y el total
+    const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+    const dif = totProp > 0 ? Math.round(d.analisis.saldo - totProp) : null;
+    const excedente = dif !== null ? Math.max(0, -dif) : 0;
+    const nuevoCred = Math.max(0, d.analisis.credito - excedente);
     let filasEdit = '';
     for (let i = 0; i < maxRows; i++) {
       const l = izq[i];
@@ -444,22 +449,24 @@ function pintarDetalle(d) {
       </tr>`;
     }
     if (d.analisis.credito > 0) {
-      filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado" colspan="3" style="color:#52646C;font-size:13.5px;padding:8px 6px">Se recalcula si la propuesta supera el capital</td></tr>`;
+      filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td>${excedente > 0
+        ? `<td class="lado"><span style="font-size:13px;color:var(--ambar)">↓</span></td><td class="der" style="font-weight:600;color:var(--ambar)">${num(nuevoCred)}</td><td></td>`
+        : `<td class="lado" colspan="3" style="color:#52646C;font-size:13px;padding:8px 6px">Sin cambio</td>`}</tr>`;
     }
-    const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
-    const faltante = totProp > 0 ? Math.round(d.analisis.saldo - totProp) : null;
     const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado) : '';
     tablaSeccion = `<section class="card">
       <table class="tabla comp" style="table-layout:fixed"><colgroup><col style="width:82px"><col style="width:90px"><col style="width:116px"><col style="width:116px"><col style="width:32px"></colgroup>
         <thead><tr><th colspan="2">Plan actual</th><th colspan="3" class="lado">Propuesta</th></tr>
         <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th><th></th></tr></thead>
         <tbody>${filasEdit}</tbody>
-        <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(totProp + d.analisis.credito)}</td>
+        <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(totProp + nuevoCred)}</td>
           <td style="text-align:right;padding:8px 4px"><button class="txt-btn" data-act="add-fila" style="font-weight:700;font-size:18px;padding:0 6px;text-decoration:none" title="Agregar cuota" type="button">+</button></td></tr></tfoot>
       </table>
-      ${faltante !== null ? (faltante > 0
-        ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(faltante)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
-        : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}
+      ${dif !== null ? (dif > 0
+        ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
+        : dif < -1
+          ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
+          : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}
       ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:10px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) van en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
       <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>
     </section>`;
