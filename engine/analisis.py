@@ -94,7 +94,7 @@ def analizar(negocio: dict, corte: str) -> AnalisisNegocio:
         for p in pend
     ]
     if credito > 0:
-        base.append({"fecha": fecha_credito, "valor": credito})
+        base.append({"fecha": fecha_credito, "valor": credito, "_credito": True})
 
     # Mora según IngeMAX, por cuota:
     #   int_aplicado == 1 -> condonada por la constructora (no suma)
@@ -174,19 +174,27 @@ def calcular(
     valor_credito = negocio.get("valor_credito") or 0
     nuevo_cred = max(0, valor_credito - excedente)
 
-    # El motor ve la cuota inicial propuesta + el crédito ya reducido por el excedente
+    # El motor ve la cuota inicial propuesta + el crédito ya reducido por el excedente.
+    # El crédito se ancla a la última fecha propuesta si su fecha ya pasó: evita que
+    # una fecha de escrituración pasada genere un cargo artificial en el saldo.
+    primera_prop = min((p["fecha"] for p in propuesta), default=corte)
+    ultima_prop  = max((p["fecha"] for p in propuesta), default=corte)
+    fecha_cred_vpn = max(a.fecha_credito, ultima_prop) if a.fecha_credito else ultima_prop
+
     prop_motor = [{"fecha": p["fecha"], "valor": p["valor"]} for p in propuesta]
     if a.credito > 0:
-        prop_motor.append({"fecha": a.fecha_credito, "valor": nuevo_cred})
+        prop_motor.append({"fecha": fecha_cred_vpn, "valor": nuevo_cred})
 
     # Para el VPN las vencidas se anclan a la primera fecha propuesta, no a corte.
     # Así el plan base (init_propuesta) tiene VPN = 0 y el motor solo mide los
     # cambios reales del asesor. La mora de IngeMAX ya cubre el atraso pasado.
-    primera_prop = min((p["fecha"] for p in propuesta), default=corte)
     base_vpn = [
         {"fecha": primera_prop if b.get("vencida") else b["fecha"], "valor": b["valor"]}
-        for b in a.base          # a.base ya incluye el crédito al final
+        for b in a.base if not b.get("_credito")
     ]
+    if a.credito > 0:
+        base_vpn.append({"fecha": fecha_cred_vpn, "valor": a.credito})
+
     ev = evaluar(base_vpn, [], prop_motor, cfg, negocio["valor_venta"])
 
     errores = []

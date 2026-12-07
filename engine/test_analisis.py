@@ -122,7 +122,9 @@ def test_fecha_limite_definida():
 def test_base_lleva_vencidas_al_corte_e_incluye_el_credito():
     a = analizar(negocio_1974(), CORTE)
     assert [b["fecha"] for b in a.base[:3]] == [CORTE] * 3
-    assert a.base[-1] == {"fecha": "2027-03-28", "valor": 341_250_000}
+    assert a.base[-1]["fecha"] == "2027-03-28"
+    assert a.base[-1]["valor"] == 341_250_000
+    assert a.base[-1].get("_credito") is True
     assert sum(b["valor"] for b in a.base) == 85_850_000 + 341_250_000
 
 
@@ -268,3 +270,19 @@ def test_adelantar_pagos_da_descuento_y_aplazar_da_cargo():
     aplaza[0]["valor"] -= 5_000_000
     aplaza[-1]["valor"] += 5_000_000
     assert calcular(aplaza, a, n, CFG, CORTE).ev.ajuste > 0       # cargo
+
+
+def test_credito_con_fecha_pasada_no_genera_cargo_artificial():
+    """Cuando fecha_escrituracion_programada ya pasó, pagar más en la cuota inicial
+    debe generar descuento, no cargo. El crédito se ancla a la última cuota propuesta."""
+    n = negocio_1974()
+    n["fecha_escrituracion_programada"] = "2026-11-20"   # fecha pasada (igual al negocio de prueba real)
+    a = analizar(n, CORTE)
+    p = init_propuesta(a, CORTE)
+    # La propuesta base debe seguir siendo neutral
+    assert abs(calcular(p, a, n, CFG, CORTE).ev.ajuste) <= 1
+    # Pagar más en la primera cuota debe dar descuento
+    p_adelanto = copy.deepcopy(p)
+    p_adelanto[0]["valor"] += 5_000_000
+    p_adelanto[-1]["valor"] -= 5_000_000
+    assert calcular(p_adelanto, a, n, CFG, CORTE).ev.ajuste < 0
