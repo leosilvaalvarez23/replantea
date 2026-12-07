@@ -116,9 +116,22 @@ def detalle(request, id_negocio: int):
         except IngemaxError:
             pass
 
+    # Solicitud de Replantea activa para este negocio (si existe)
+    from django.utils import timezone as tz
+    from solicitudes.models import Solicitud
+    sol = Solicitud.objects.filter(
+        id_venta=ec.id_negocio,
+        estado="pendiente_firma",
+        vence_en__gt=tz.now(),
+    )
+    if ec.proyecto_id:
+        sol = sol.filter(proyecto__id_imx=ec.proyecto_id)
+    token_replantea = sol.values_list("token_comprador", flat=True).first()
+
     return render(request, "portal/detalle.html", {
         "ec": ec,
         "nombre": nombre,
         "primer_nombre": primer_nombre,
         "logo_proyecto": logo_proyecto,
+        "token_replantea": token_replantea,
     })
