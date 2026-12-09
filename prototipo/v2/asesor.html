@@ -449,9 +449,10 @@ function pintarDetalle(d) {
       </tr>`;
     }
     if (d.analisis.credito > 0) {
-      filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td>${excedente > 0
-        ? `<td class="lado"><span style="font-size:13px;color:var(--ambar)">↓</span></td><td class="der" style="font-weight:600;color:var(--ambar)">${num(nuevoCred)}</td><td></td>`
-        : `<td class="lado" colspan="3" style="color:#52646C;font-size:13px;padding:8px 6px">Sin cambio</td>`}</tr>`;
+      const fCred = d.analisis.fecha_credito;
+      filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td>${fCred
+        ? `<td class="lado">${dmy(fCred)}</td><td class="der"${excedente > 0 ? ' style="font-weight:600;color:var(--ambar)"' : ''}>${num(excedente > 0 ? nuevoCred : d.analisis.credito)}</td><td></td>`
+        : `<td class="lado" colspan="3" style="color:var(--sobre);font-size:13px;padding:8px 6px">⚠ Sin fecha de escrituración</td>`}</tr>`;
     }
     const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado) : '';
     tablaSeccion = `<section class="card">
@@ -468,6 +469,7 @@ function pintarDetalle(d) {
           ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
           : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}
       ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:10px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) van en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
+      ${d.analisis.credito > 0 && !d.analisis.fecha_credito ? `<div class="aviso err" style="margin-top:10px"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>` : ''}
       <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>
     </section>`;
     accion = `<h2>Ajusta el plan</h2><p>El comprador solo revisa y firma; no puede editar.</p>
@@ -491,7 +493,10 @@ function pintarDetalle(d) {
       const l = izq[i], p = i >= v ? der[i - v] : null;
       filas += `<tr><td class="${l && l.vencida ? 'venc' : ''}">${l ? dmy(l.fecha) : ''}</td><td class="der ${l && l.vencida ? 'venc' : ''}">${l ? num(l.valor) : ''}</td><td class="lado">${p ? dmy(p.fecha) : ''}</td><td class="der">${p ? num(p.valor) : ''}</td></tr>`;
     }
-    if (d.analisis.credito > 0) filas += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado">Crédito</td><td class="der">${num(d.nuevo_credito)}</td></tr>`;
+    if (d.analisis.credito > 0) {
+      const fCred = d.analisis.fecha_credito;
+      filas += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado">${fCred ? dmy(fCred) : '<span style="color:var(--sobre)">Sin fecha</span>'}</td><td class="der">${num(d.nuevo_credito)}</td></tr>`;
+    }
     tablaSeccion = `<section class="card"><table class="tabla comp">
         <thead><tr><th colspan="2">Plan actual</th><th colspan="2" class="lado">Propuesta</th></tr>
         <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th></tr></thead>
@@ -500,6 +505,7 @@ function pintarDetalle(d) {
       </table>
       ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:14px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) se pagan en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
       ${r.excedente > 0 ? `<div class="aviso cred" style="margin-top:10px"><p><b>El crédito pasa de ${fmt(d.valor_credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>` : ''}
+      ${d.analisis.credito > 0 && !d.analisis.fecha_credito ? `<div class="aviso err" style="margin-top:10px"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>` : ''}
     </section>`;
 
     switch (d.estado_ui) {
