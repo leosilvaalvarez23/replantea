@@ -351,6 +351,29 @@ function _evalResHTML(res) {
   return html;
 }
 
+function _actualizarTotalBorrador(d) {
+  if (!d || d.estado_ui !== 'borrador') return;
+  const pl = UI.PL.items;
+  const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+  const dif = totProp > 0 ? Math.round(d.analisis.saldo - totProp) : null;
+  const excedente = dif !== null ? Math.max(0, -dif) : 0;
+  const nuevoCred = Math.max(0, d.analisis.credito - excedente);
+  const banner = document.getElementById('plan-banner');
+  if (banner) banner.innerHTML = dif !== null ? (dif > 0
+    ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
+    : dif < -1
+      ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
+      : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : '';
+  const credVal = document.getElementById('plan-cred-val');
+  if (credVal) {
+    credVal.style.fontWeight = excedente > 0 ? '600' : '';
+    credVal.style.color = excedente > 0 ? 'var(--ambar)' : '';
+    credVal.textContent = num(excedente > 0 ? nuevoCred : d.analisis.credito);
+  }
+  const total = document.getElementById('plan-total-prop');
+  if (total) total.textContent = num(totProp + nuevoCred);
+}
+
 let _evalTimer;
 async function evalPlan() {
   const id = idActual(); if (!id || !UI.PL.items.length) return;
@@ -451,7 +474,7 @@ function pintarDetalle(d) {
     if (d.analisis.credito > 0) {
       const fCred = d.analisis.fecha_credito;
       filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td>${fCred
-        ? `<td class="lado">${dmy(fCred)}</td><td class="der"${excedente > 0 ? ' style="font-weight:600;color:var(--ambar)"' : ''}>${num(excedente > 0 ? nuevoCred : d.analisis.credito)}</td><td></td>`
+        ? `<td class="lado">${dmy(fCred)}</td><td class="der" id="plan-cred-val"${excedente > 0 ? ' style="font-weight:600;color:var(--ambar)"' : ''}>${num(excedente > 0 ? nuevoCred : d.analisis.credito)}</td><td></td>`
         : `<td class="lado" colspan="3" style="color:var(--sobre);font-size:13px;padding:8px 6px">⚠ Sin fecha de escrituración</td>`}</tr>`;
     }
     const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado) : '';
@@ -460,14 +483,14 @@ function pintarDetalle(d) {
         <thead><tr><th colspan="2">Plan actual</th><th colspan="3" class="lado">Propuesta</th></tr>
         <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th><th></th></tr></thead>
         <tbody>${filasEdit}</tbody>
-        <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(totProp + nuevoCred)}</td>
+        <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der" id="plan-total-prop">${num(totProp + nuevoCred)}</td>
           <td style="text-align:right;padding:8px 4px"><button class="txt-btn" data-act="add-fila" style="font-weight:700;font-size:18px;padding:0 6px;text-decoration:none" title="Agregar cuota" type="button">+</button></td></tr></tfoot>
       </table>
-      ${dif !== null ? (dif > 0
+      <div id="plan-banner">${dif !== null ? (dif > 0
         ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
         : dif < -1
           ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
-          : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}
+          : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}</div>
       ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:10px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) van en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
       ${d.analisis.credito > 0 && !d.analisis.fecha_credito ? `<div class="aviso err" style="margin-top:10px"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>` : ''}
       <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>
@@ -694,6 +717,7 @@ document.addEventListener('input', e => {
     } else {
       UI.PL.items[pi][pk] = e.target.value;
     }
+    _actualizarTotalBorrador(UI.det);
     evalPlan();
   }
 });
