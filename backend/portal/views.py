@@ -38,18 +38,23 @@ def tablero(request):
         log.error("Error IngeMAX tablero [%s/%s]: %s", request.empresa.dominio, documento, e)
         return render(request, "portal/error.html", {"mensaje": "No fue posible cargar tu información. Intenta más tarde."})
 
-    # Logos de proyectos (base64, cacheados 24 h en imagen_proyecto)
+    # Logos de proyectos — se piden en paralelo (cacheados 24 h)
+    pids = list({ec.proyecto_id for ec in estados if ec.proyecto_id})
     logos_proyecto = {}
-    for ec in estados:
-        pid = ec.proyecto_id
-        if pid and pid not in logos_proyecto:
+    if pids:
+        from concurrent.futures import ThreadPoolExecutor
+        def _logo(pid):
             try:
                 b64 = imx.imagen_proyecto(pid)
                 if b64:
-                    src = b64 if b64.startswith("data:") else f"data:image/png;base64,{b64}"
-                    logos_proyecto[pid] = src
+                    return pid, b64 if b64.startswith("data:") else f"data:image/png;base64,{b64}"
             except IngemaxError:
                 pass
+            return pid, None
+        with ThreadPoolExecutor(max_workers=len(pids)) as pool:
+            for pid, src in pool.map(_logo, pids):
+                if src:
+                    logos_proyecto[pid] = src
 
     # KPI totales para la fila de resumen
     from decimal import Decimal

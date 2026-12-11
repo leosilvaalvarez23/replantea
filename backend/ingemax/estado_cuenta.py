@@ -231,6 +231,11 @@ def construir(negocio: dict, cartera: dict | None, hoy: date | None = None) -> E
 
 
 def estados_del_cliente(cliente_imx, documento: str, hoy: date | None = None) -> list[EstadoCuenta]:
-    negocios = cliente_imx.negocios(documento)
-    carteras = {c["negociacion_id"]: c for c in cliente_imx.cartera(documento)}
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    # negocios y cartera son independientes: se consultan en paralelo para reducir latencia
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_negocios = pool.submit(cliente_imx.negocios, documento)
+        f_cartera = pool.submit(cliente_imx.cartera, documento)
+        negocios = f_negocios.result()
+        carteras = {c["negociacion_id"]: c for c in f_cartera.result()}
     return [construir(n, carteras.get(n["id_venta"]), hoy) for n in negocios]
