@@ -7,11 +7,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-dev-only-change-before-deploy")
 DEBUG = os.environ.get("DEBUG", "1") == "1"
 
-# --- Multiempresa por subdominio ---
-# El middleware EmpresaMiddleware extrae el subdominio y resuelve la Empresa.
-# En desarrollo, vyp.localhost:8000 funciona (los navegadores resuelven *.localhost).
-PORTAL_DOMINIO = os.environ.get("PORTAL_DOMINIO", "localhost")
+# --- Multiempresa por hostname completo ---
+# El middleware EmpresaMiddleware busca la Empresa por dominio exacto (ej. portal.vyp.co).
+# En desarrollo, establece EMPRESA_POR_DEFECTO con el hostname que uses localmente
+# (ej. portal.vyp.co si editas /etc/hosts, o vyp.localhost si el navegador lo resuelve).
 EMPRESA_POR_DEFECTO = os.environ.get("EMPRESA_POR_DEFECTO", "")
+# IP pública del servidor — se muestra en el admin como instrucción DNS al cliente.
+SERVIDOR_IP = os.environ.get("SERVIDOR_IP", "2.31.84.237")
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 CSRF_TRUSTED_ORIGINS = [

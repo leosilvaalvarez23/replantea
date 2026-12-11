@@ -18,6 +18,7 @@ from django.core.management.base import BaseCommand, CommandError
 EMPRESAS = {
     "vyp": {
         "nombre": "Viviendas y Proyectos",
+        "dominio": os.environ.get("DOMINIO_VYP", "portal.vyp.co"),
         "imx_url_base": os.environ.get("IMX_URL_VYP", "https://comercial-vyp.gerpro.co"),
         "token_env": "IMX_TOKEN_VYP",
         "color_primario": "#243F4E",
@@ -27,6 +28,8 @@ EMPRESAS = {
         "login_archivo": "login_web.jpg",
         "correo_contacto": "",
         "telefono_contacto": "",
+        "portal_activo": True,
+        "replantea_activo": False,
     },
 }
 
@@ -36,7 +39,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            "subdominio",
+            "empresa_key",
             choices=list(EMPRESAS.keys()),
             help="Identificador de la empresa a sembrar",
         )
@@ -47,10 +50,9 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        subdominio = options["subdominio"]
-        cfg = EMPRESAS[subdominio]
+        empresa_key = options["empresa_key"]
+        cfg = EMPRESAS[empresa_key]
 
-        # Token
         token = os.environ.get(cfg["token_env"], "").strip()
         if not token:
             raise CommandError(
@@ -61,12 +63,11 @@ class Command(BaseCommand):
         from empresas.models import Empresa
 
         empresa, creada = Empresa.objects.get_or_create(
-            subdominio=subdominio,
+            dominio=cfg["dominio"],
             defaults={"nombre": cfg["nombre"]},
         )
         accion = "Creada" if creada else "Actualizada"
 
-        # Campos de texto
         empresa.nombre = cfg["nombre"]
         empresa.imx_url_base = cfg["imx_url_base"]
         empresa.color_primario = cfg["color_primario"]
@@ -74,17 +75,16 @@ class Command(BaseCommand):
         empresa.mensaje_bienvenida = cfg["mensaje_bienvenida"]
         empresa.correo_contacto = cfg["correo_contacto"]
         empresa.telefono_contacto = cfg["telefono_contacto"]
+        empresa.portal_activo = cfg["portal_activo"]
+        empresa.replantea_activo = cfg["replantea_activo"]
         empresa.activa = True
-
-        # Token (siempre se actualiza para permitir rotación)
         empresa.imx_token = token
 
-        # Imágenes (solo si no existen o --forzar-imagenes)
-        seed_dir = Path(settings.BASE_DIR).parent / "seed" / subdominio
+        seed_dir = Path(settings.BASE_DIR).parent / "seed" / empresa_key
 
         def _cargar_imagen(campo_actual, nombre_archivo, nombre_campo):
             if campo_actual and not options["forzar_imagenes"]:
-                self.stdout.write(f"  {nombre_campo}: ya existe, omitido (--forzar-imagenes para reemplazar)")
+                self.stdout.write(f"  {nombre_campo}: ya existe (--forzar-imagenes para reemplazar)")
                 return
             ruta = seed_dir / nombre_archivo
             if not ruta.exists():
@@ -101,9 +101,12 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"{accion} empresa '{empresa.nombre}' (subdominio: {subdominio})\n"
+                f"{accion} empresa '{empresa.nombre}'\n"
+                f"  Dominio: {empresa.dominio}\n"
                 f"  URL IngeMAX: {empresa.imx_url_base}\n"
                 f"  Token cifrado: {bool(empresa.imx_token_cifrado)}\n"
-                f"  Portal: {empresa.url}"
+                f"  Portal activo: {empresa.portal_activo}\n"
+                f"  Replantea activo: {empresa.replantea_activo}\n"
+                f"  URL: {empresa.url}"
             )
         )

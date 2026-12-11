@@ -4,10 +4,10 @@ from .models import Empresa
 
 
 class EmpresaMiddleware:
-    """Resuelve la empresa a partir del subdominio: vyp.portal.co → Empresa(subdominio='vyp').
+    """Resuelve la empresa a partir del hostname completo: portal.vyp.co → Empresa(dominio='portal.vyp.co').
 
-    Cuando no hay subdominio reconocido (ej. el dominio raíz de Replantea), deja
-    request.empresa = None y deja que cada vista decida qué hacer.
+    Fallback: EMPRESA_POR_DEFECTO (hostname) para desarrollo local.
+    Cuando no hay empresa reconocida deja request.empresa = None.
     """
 
     def __init__(self, get_response):
@@ -21,15 +21,14 @@ class EmpresaMiddleware:
 
     def _resolver(self, request):
         host = request.get_host().split(":")[0].lower()
-        dominio = getattr(settings, "PORTAL_DOMINIO", "").lower()
-        if not dominio:
-            return None
-        sub = host[: -len(dominio) - 1] if host.endswith("." + dominio) else ""
-        if not sub:
-            sub = getattr(settings, "EMPRESA_POR_DEFECTO", "")
-        if not sub:
-            return None
         try:
-            return Empresa.objects.get(subdominio=sub, activa=True)
+            return Empresa.objects.get(dominio=host, activa=True)
         except Empresa.DoesNotExist:
-            return None
+            pass
+        fallback = getattr(settings, "EMPRESA_POR_DEFECTO", "")
+        if fallback:
+            try:
+                return Empresa.objects.get(dominio=fallback, activa=True)
+            except Empresa.DoesNotExist:
+                pass
+        return None

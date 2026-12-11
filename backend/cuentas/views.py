@@ -57,7 +57,7 @@ def _enviar_codigo(correo: str, nombre: str, codigo: str, empresa):
     try:
         send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [correo], fail_silently=True)
     except Exception as e:
-        log.error("Error al enviar código [%s]: %s", empresa.subdominio, e)
+        log.error("Error al enviar código [%s]: %s", empresa.dominio, e)
 
 
 # ── Vistas ────────────────────────────────────────────────────────────────────

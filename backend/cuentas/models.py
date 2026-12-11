@@ -22,7 +22,7 @@ class CodigoAcceso(models.Model):
         verbose_name_plural = "códigos de acceso"
 
     def __str__(self):
-        return f"{self.empresa.subdominio}:{self.documento} ({self.creado:%d/%m/%Y %H:%M})"
+        return f"{self.empresa.dominio}:{self.documento} ({self.creado:%d/%m/%Y %H:%M})"
 
 
 class AccesoAdicional(models.Model):
@@ -46,4 +46,4 @@ class AccesoAdicional(models.Model):
         verbose_name_plural = "accesos adicionales"
 
     def __str__(self):
-        return f"{self.empresa.subdominio}:{self.documento} → negocio {self.id_negocio}"
+        return f"{self.empresa.dominio}:{self.documento} → negocio {self.id_negocio}"

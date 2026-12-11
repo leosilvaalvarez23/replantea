@@ -35,7 +35,7 @@ def tablero(request):
         imx = ClienteIngemax(request.empresa)
         estados = estados_del_cliente(imx, documento)
     except IngemaxError as e:
-        log.error("Error IngeMAX tablero [%s/%s]: %s", request.empresa.subdominio, documento, e)
+        log.error("Error IngeMAX tablero [%s/%s]: %s", request.empresa.dominio, documento, e)
         return render(request, "portal/error.html", {"mensaje": "No fue posible cargar tu información. Intenta más tarde."})
 
     # Logos de proyectos (base64, cacheados 24 h en imagen_proyecto)
@@ -99,7 +99,7 @@ def detalle(request, id_negocio: int):
         imx = ClienteIngemax(request.empresa)
         estados = estados_del_cliente(imx, documento)
     except IngemaxError as e:
-        log.error("Error IngeMAX detalle [%s/%s]: %s", request.empresa.subdominio, documento, e)
+        log.error("Error IngeMAX detalle [%s/%s]: %s", request.empresa.dominio, documento, e)
         return render(request, "portal/error.html", {"mensaje": "No fue posible cargar tu información. Intenta más tarde."})
 
     # Verificar que el negocio pertenece al documento en sesión
