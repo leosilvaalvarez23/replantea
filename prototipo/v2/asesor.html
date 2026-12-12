@@ -484,10 +484,11 @@ function pintarDetalle(d) {
       case 'por_enviar':
         accion = `<h2>Aprobada. Envía al comprador</h2><p>Gerencia aprobó la propuesta. Genera el link para que el comprador la revise y firme.</p><div class="btns"><button class="btn" data-act="enviar_comprador" type="button">Enviar al comprador</button></div>`;
         break;
-      case 'enviada':
-        accion = `<h2>Esperando la firma del comprador</h2><p>Comparte este link. Vence el ${fLarga(dia(d.vence_en))}.</p><div class="link-box"><input readonly value="${esc(url)}" aria-label="Link del comprador"><button class="btn sec" data-act="copiar-link" type="button">Copiar</button></div>
-          ${(USUARIO.rol === 'gerente' || USUARIO.rol === 'administrador') ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)"><button class="txt-btn" data-act="anular" type="button" style="color:var(--sobre)">Anular solicitud</button></div>` : ''}`;
-        break;
+      case 'enviada': {
+        const puedeAnular = USUARIO.rol === 'gerente' || USUARIO.rol === 'administrador';
+        const btnAnular = puedeAnular ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)"><button class="txt-btn" data-act="anular" type="button" style="color:var(--sobre)">Anular solicitud</button></div>' : '';
+        accion = '<h2>Esperando la firma del comprador</h2><p>Comparte este link. Vence el ' + fLarga(dia(d.vence_en)) + '.</p><div class="link-box"><input readonly value="' + esc(url) + '" aria-label="Link del comprador"><button class="btn sec" data-act="copiar-link" type="button">Copiar</button></div>' + btnAnular;
+        break; }
       case 'anulada':
         accion = `<h2>Solicitud anulada</h2><div class="aviso err"><p>Esta solicitud fue anulada. El comprador ve un mensaje indicando que el proceso ya no está activo.</p></div>`;
         break;
