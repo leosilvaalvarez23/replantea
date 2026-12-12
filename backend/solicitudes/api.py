@@ -289,6 +289,11 @@ def verificar(request, solicitud_id: str):
     return {"verificacion": resultado, "solicitud": _detalle(s)}
 
 
+@router.post("/{solicitud_id}/anular", auth=solo_gerente)
+def anular(request, solicitud_id: str):
+    return _detalle(sv.anular(_obtener(request, solicitud_id)))
+
+
 @router.post("/{solicitud_id}/aprobar", auth=solo_gerente)
 def aprobar(request, solicitud_id: str):
     return _detalle(sv.aprobar(_obtener(request, solicitud_id), request.auth))
@@ -326,6 +331,8 @@ def ver(request, token: str):
     s = sv.solicitud_para_comprador(token)
     if sv.vencido_el_link(s):
         raise sv.ErrorNegocio(410, "Este link venció. Pídele a tu asesor uno nuevo.")
+    if s.estado == "anulada":
+        return {"estado_ui": "anulada", "inmueble": s.inmueble, "proyecto": s.proyecto.nombre}
     base = {
         "estado_ui": sv.estado_ui(s), "inmueble": s.inmueble, "proyecto": s.proyecto.nombre,
         "valor_venta": s.valor_venta, "valor_credito": s.valor_credito,

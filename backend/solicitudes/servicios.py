@@ -29,7 +29,7 @@ from .models import Solicitud
 LINK_DIAS = 7
 OTP_MINUTOS = 10
 OTP_MAX_INTENTOS = 5
-ESTADOS_ABIERTOS_PARA_DUPLICADO = ("verificada", "rechazada", "rechazada_comprador")
+ESTADOS_ABIERTOS_PARA_DUPLICADO = ("verificada", "rechazada", "rechazada_comprador", "anulada")
 
 
 class ErrorNegocio(Exception):
@@ -69,6 +69,7 @@ def estado_ui(s: Solicitud) -> str:
         "aprobada": "por_enviar",
         "rechazada": "devuelta",
         "pendiente_firma": "enviada",
+        "anulada": "anulada",
         "firmada": "por_cargar",
         "rechazada_comprador": "rechazada_comprador",
         "cargada": "cargada",
@@ -262,6 +263,16 @@ def enviar_a_comprador(s: Solicitud) -> Solicitud:
     s.vence_en = timezone.now() + timedelta(days=LINK_DIAS)
     s.otp_hash, s.otp_vence, s.otp_intentos = "", None, 0
     s.save()
+    return s
+
+
+def anular(s: Solicitud) -> Solicitud:
+    """Gerencia anula una solicitud enviada que el comprador aún no ha firmado."""
+    if s.estado != "pendiente_firma":
+        raise ErrorNegocio(409, "Solo se puede anular una solicitud enviada al comprador que aún no ha firmado.")
+    s.estado = "anulada"
+    s.otp_hash, s.otp_vence, s.otp_intentos = "", None, 0
+    s.save(update_fields=["estado", "otp_hash", "otp_vence", "otp_intentos"])
     return s
 
 
