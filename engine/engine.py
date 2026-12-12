@@ -55,6 +55,7 @@ class ResultadoEvaluar:
     topado: bool
     tope: int
     requiere_aprobacion: bool
+    anticipos: int = 0   # porción del ajuste generada por pagos históricos adelantados (≤ 0)
 
 
 # ---------------------------------------------------------------------------
@@ -164,6 +165,36 @@ def liquidacion(
 
 
 # ---------------------------------------------------------------------------
+# Anticipos históricos
+# ---------------------------------------------------------------------------
+
+def anticipos_historicos(
+    pactado: Sequence,
+    recaudo: Sequence,
+    tasa_cia: float,
+) -> float:
+    """Descuento acumulado por cuotas pagadas antes de su vencimiento.
+
+    Recorre el mismo timeline que liquidacion() pero solo registra el interés
+    de los períodos en que el saldo de capital es negativo (el cliente pagó más
+    de lo pactado acumulado). Los períodos con mora los carga IngeMAX por
+    separado; no se tocan aquí para evitar doble conteo.
+
+    Returns: valor ≤ 0 (descuento) o 0 si nunca hubo pagos anticipados.
+    """
+    rows = timeline(pactado, recaudo)
+    total = 0.0
+    J = 0.0
+    for k, r in enumerate(rows):
+        if k > 0 and J < 0:
+            prev = rows[k - 1]
+            meses = 12 * days360(prev.fecha, r.fecha) / 360
+            total += tasa_cia * meses * J   # J < 0 → H < 0 → descuento
+        J = (r.D - r.F) if k == 0 else (J + r.D - r.F)
+    return total  # ≤ 0
+
+
+# ---------------------------------------------------------------------------
 # Evaluar — con tope y umbral de aprobación
 # ---------------------------------------------------------------------------
 
@@ -173,10 +204,12 @@ def evaluar(
     propuesta: Sequence,
     cfg: ConfigProyecto,
     valor_venta: float,
+    anticipos: float = 0.0,
 ) -> ResultadoEvaluar:
     pagos = list(recaudo) + list(propuesta)
     ajuste_raw = liquidacion(pactado, pagos, cfg.tasa_cia, cfg.tasa_cliente).ajuste
-    ajuste_calc = round(ajuste_raw)
+    ajuste_calc = round(ajuste_raw + anticipos)
+    anticipos_int = round(anticipos)
     tope = round(valor_venta * cfg.tope_pct)
     topado = ajuste_calc < 0 and -ajuste_calc > tope
     aplicado = -tope if topado else ajuste_calc
@@ -187,4 +220,5 @@ def evaluar(
         topado=topado,
         tope=tope,
         requiere_aprobacion=requiere,
+        anticipos=anticipos_int,
     )

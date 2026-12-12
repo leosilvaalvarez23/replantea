@@ -151,6 +151,7 @@ def resultado_a_dict(r: ResultadoCalculo) -> dict:
     return {
         "ajuste": r.ev.ajuste, "ajuste_calculado": r.ev.ajuste_calculado, "topado": r.ev.topado,
         "tope": r.ev.tope, "requiere_aprobacion": r.ev.requiere_aprobacion,
+        "anticipos": r.ev.anticipos,
         "tot_prop": r.tot_prop, "dif": r.dif, "excedente": r.excedente,
         "nuevo_credito": r.nuevo_cred, "errores": r.errores, "valido": r.valido,
     }

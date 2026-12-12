@@ -169,6 +169,45 @@ class EstadoCuenta:
     def saldo_total(self):
         return self.ci_saldo + self.valor_credito
 
+    # ---- análisis temporal (pagos adelantados) ----
+
+    def ci_pagada_a(self, fecha: date) -> Decimal:
+        """Suma de abonos recibidos hasta `fecha` inclusive."""
+        return sum((a.valor for a in self.abonos if a.fecha and a.fecha <= fecha), D0)
+
+    def ci_pactada_a(self, fecha: date) -> Decimal:
+        """Suma de cuotas con vencimiento hasta `fecha` inclusive."""
+        return sum((c.valor for c in self.cuotas if c.fecha and c.fecha <= fecha), D0)
+
+    def excedente_a(self, fecha: date) -> Decimal:
+        """Pagado menos pactado acumulado a `fecha`.
+        Positivo = el cliente pagó más de lo que debía → tiempo-valor a su favor.
+        Negativo = capital vencido."""
+        return self.ci_pagada_a(fecha) - self.ci_pactada_a(fecha)
+
+    @property
+    def cuotas_pendientes(self) -> list[Cuota]:
+        return [c for c in self.cuotas if c.saldo > 0]
+
+    @property
+    def tiene_pagos_adelantados(self) -> bool:
+        """True si en algún momento de pago el cliente tenía pagado > pactado acumulado."""
+        return any(
+            self.ci_pagada_a(a.fecha) > self.ci_pactada_a(a.fecha)
+            for a in self.abonos
+            if a.fecha
+        )
+
+    @property
+    def max_excedente_historico(self) -> Decimal:
+        """Mayor anticipo que el cliente llegó a tener sobre el plan pactado."""
+        if not self.abonos:
+            return D0
+        return max(
+            (self.excedente_a(a.fecha) for a in self.abonos if a.fecha),
+            default=D0,
+        )
+
     def cuotas_con_estado(self):
         return [(c, c.estado(self.hoy)) for c in self.cuotas]
 
@@ -216,9 +255,18 @@ def construir(negocio: dict, cartera: dict | None, hoy: date | None = None) -> E
             int_mora=_d(m.get("int_mora")),
             int_anticipo=_d(m.get("int_anticipo")),
         ))
+
+    # Abonos primarios: de cartera (tienen metadatos de interés); luego complementamos con
+    # recaudo de negocios para asegurar completitud (pueden diferir en casos borde del API).
     for m in realizados:
         if _d(m.get("valor")) > 0:
             ec.abonos.append(Abono(_fecha(m["fecha"]), _d(m["valor"]), m.get("concepto") or ""))
+    _claves = {(a.fecha, a.valor) for a in ec.abonos}
+    for m in negocio.get("recaudo") or []:
+        f, v = _fecha(m.get("fecha")), _d(m.get("valor"))
+        if v > 0 and (f, v) not in _claves:
+            ec.abonos.append(Abono(f, v, m.get("concepto") or ""))
+            _claves.add((f, v))
     ec.abonos.sort(key=lambda a: a.fecha or hoy)
 
     # Aplicación de abonos por orden de vencimiento

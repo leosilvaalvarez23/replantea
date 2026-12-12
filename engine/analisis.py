@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Optional
 
-from .engine import ConfigProyecto, ResultadoEvaluar, evaluar
+from .engine import ConfigProyecto, ResultadoEvaluar, anticipos_historicos, evaluar
 
 
 def _redondear(x: float) -> int:
@@ -195,7 +195,18 @@ def calcular(
     if a.credito > 0:
         base_vpn.append({"fecha": fecha_cred_vpn, "valor": a.credito})
 
-    ev = evaluar(base_vpn, [], prop_motor, cfg, negocio["valor_venta"])
+    # Descuento por cuotas pagadas antes de su vencimiento: se calcula sobre las
+    # cuotas que ya vencieron (plan pactado hasta corte) versus el recaudo real.
+    # Solo se cuentan los períodos donde J < 0 (cliente adelantado); la mora de
+    # los períodos atrasados la cobra IngeMAX por separado (ver anticipos_historicos).
+    pactado_hist = [
+        {"fecha": p["fecha_pp"], "valor": p["valor"]}
+        for p in negocio.get("plan_pagos", [])
+        if p.get("fecha_pp", "") < corte
+    ]
+    desc_hist = anticipos_historicos(pactado_hist, a.recaudo, cfg.tasa_cia) if pactado_hist else 0.0
+
+    ev = evaluar(base_vpn, [], prop_motor, cfg, negocio["valor_venta"], anticipos=desc_hist)
 
     errores = []
     if dif > 1:

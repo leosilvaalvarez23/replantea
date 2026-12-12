@@ -248,6 +248,32 @@
 
       {% endif %}
 
+      {# ── Pagos adelantados: candidato a descuento financiero ── #}
+      {% if ec.tiene_pagos_adelantados %}
+      <div class="rounded-xl flex items-center gap-4 px-5 py-3.5"
+           style="background:#EFF6FF; border:1px solid #BFDBFE;">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="#2563EB" viewBox="0 0 24 24" stroke-width="1.75">
+          <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <p class="text-sm flex-1" style="color:#1E40AF;">
+          Realizaste pagos por adelantado en cuotas anteriores.
+          Puedes tener derecho a un <strong>descuento financiero</strong> por el valor del dinero en el tiempo.
+          {% if token_replantea %}
+          <a href="/comprador/{{ token_replantea }}" class="underline font-semibold">Simular ahora →</a>
+          {% else %}
+          Consulta con tu asesor para simularlo.
+          {% endif %}
+        </p>
+        {% if ec.max_excedente_historico > 0 %}
+        <span class="text-xs font-semibold px-3 py-1 rounded-full flex-shrink-0"
+              style="background:#DBEAFE; color:#1D4ED8;">
+          Máx. anticipo: {{ ec.max_excedente_historico|cop }}
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
+
       {# ── Dos columnas ── #}
       <div class="grid gap-6" style="grid-template-columns:46fr 54fr;">
 

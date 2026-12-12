@@ -189,13 +189,15 @@ def test_propuesta_inicial_es_valida_y_cubre_el_saldo():
     assert r.nuevo_cred == 341_250_000
 
 
-def test_propuesta_base_tiene_vpn_cero():
-    """La propuesta init_propuesta (plan de IngeMAX con vencidas consolidadas)
-    debe dar VPN ≈ 0: las vencidas se anclan a la primera fecha propuesta para
-    no penalizar dos veces el mismo atraso (IngeMAX ya cobra mora por eso)."""
+def test_propuesta_base_no_genera_cargo_futuro():
+    """La propuesta base (init_propuesta) no debe generar cargo futuro: las vencidas
+    se anclan a primera_prop para no penalizar dos veces el atraso que IngeMAX ya cobra.
+    Si hay pagos adelantados en el recaudo, sí aparece un descuento histórico (anticipos);
+    pero el componente futuro (ajuste − anticipos) debe ser ≈ 0."""
     n, a, p = _ctx()
     r = calcular(p, a, n, CFG, CORTE)
-    assert abs(r.ev.ajuste) <= 1
+    assert r.ev.ajuste <= 0                          # nunca un cargo sobre la propuesta base
+    assert abs(r.ev.ajuste - r.ev.anticipos) <= 1   # el futuro sigue siendo neutral
 
 
 def test_excedente_se_descuenta_del_credito():
@@ -279,8 +281,10 @@ def test_credito_con_fecha_pasada_no_genera_cargo_artificial():
     n["fecha_escrituracion_programada"] = "2026-11-20"   # fecha pasada (igual al negocio de prueba real)
     a = analizar(n, CORTE)
     p = init_propuesta(a, CORTE)
-    # La propuesta base debe seguir siendo neutral
-    assert abs(calcular(p, a, n, CFG, CORTE).ev.ajuste) <= 1
+    # La propuesta base no debe generar cargo; el componente futuro sigue siendo neutral
+    r_base = calcular(p, a, n, CFG, CORTE)
+    assert r_base.ev.ajuste <= 0
+    assert abs(r_base.ev.ajuste - r_base.ev.anticipos) <= 1
     # Pagar más en la primera cuota debe dar descuento
     p_adelanto = copy.deepcopy(p)
     p_adelanto[0]["valor"] += 5_000_000
