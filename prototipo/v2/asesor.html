@@ -687,7 +687,7 @@ async function render() {
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 (async () => {
-  USUARIO = await exigirSesion(['asesor', 'gerente']);
+  USUARIO = await exigirSesion(['asesor', 'gerente', 'administrador']);
   if (!USUARIO) return;
   pintarCabecera(USUARIO, '/app/asesor.html');
   render();
