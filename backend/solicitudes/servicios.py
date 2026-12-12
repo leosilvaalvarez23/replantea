@@ -167,7 +167,7 @@ def analisis_a_dict(a: AnalisisNegocio) -> dict:
 
 def tabla_liquidacion_dict(s: Solicitud) -> list:
     from engine.analisis import tabla_liquidacion
-    return tabla_liquidacion(s.negocio, cfg_de(s.proyecto))
+    return tabla_liquidacion(s.negocio, cfg_de(s.proyecto), hoy())
 
 
 # ---------------------------------------------------------------------------

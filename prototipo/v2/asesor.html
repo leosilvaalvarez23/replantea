@@ -526,8 +526,8 @@ function pintarDetalle(d) {
   const liqSection = liq.length ? `<section class="card">
     <details>
       <summary style="cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between;list-style:none">
-        <span style="font-weight:600">Liquidación de saldo</span>
-        <span style="font-size:13px;color:#52646C">${totalInteres < -1 ? `Descuento acumulado: <b class="ahorro">−${num(-totalInteres)}</b>` : totalInteres > 1 ? `Mora acumulada: <b class="sobre">+${num(totalInteres)}</b>` : 'Sin interés'}</span>
+        <span style="font-weight:600">Liquidación de saldo (hasta hoy)</span>
+        <span style="font-size:13px;color:#52646C">${totalInteres < -1 ? `Interés neto: <b class="ahorro">−${num(-totalInteres)}</b>` : totalInteres > 1 ? `Interés neto: <b class="sobre">+${num(totalInteres)}</b>` : 'Sin interés hasta hoy'}</span>
       </summary>
       <div style="overflow-x:auto;margin-top:14px">
       <table class="carga" style="min-width:580px">

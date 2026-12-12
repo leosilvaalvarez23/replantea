@@ -196,12 +196,12 @@ def calcular(
     )
 
 
-def tabla_liquidacion(negocio: dict, cfg: ConfigProyecto) -> list:
-    """Línea de tiempo completa: plan pactado vs recaudo real, con interés período a período.
+def tabla_liquidacion(negocio: dict, cfg: ConfigProyecto, corte: str = "") -> list:
+    """Línea de tiempo hasta la fecha de corte: plan pactado vs recaudo real, con interés período a período.
 
-    Cada fila es un evento de la línea de tiempo (una fecha del plan, del recaudo,
-    o de ambos si coinciden). Permite ver exactamente de dónde viene cada peso de
-    mora o descuento.
+    Solo incluye cuotas con fecha <= corte (si se pasa). Los pagos del recaudo
+    también se acortan al corte para no proyectar mora sobre cuotas que aún no
+    han vencido.
 
     Campos por fila:
       fecha        — fecha del evento (YYYY-MM-DD)
@@ -215,10 +215,12 @@ def tabla_liquidacion(negocio: dict, cfg: ConfigProyecto) -> list:
     pactado = [
         {"fecha": p["fecha_pp"], "valor": p["valor"], "concepto": p.get("concepto", "")}
         for p in negocio.get("plan_pagos", [])
+        if not corte or p["fecha_pp"] <= corte
     ]
     recaudo = [
         {"fecha": r["fecha"], "valor": r["valor"], "concepto": r.get("concepto", "")}
         for r in negocio.get("recaudo", [])
+        if not corte or r["fecha"] <= corte
     ]
     if not pactado:
         return []
