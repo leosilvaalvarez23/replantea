@@ -195,16 +195,14 @@ def calcular(
     if a.credito > 0:
         base_vpn.append({"fecha": fecha_cred_vpn, "valor": a.credito})
 
-    # Descuento por cuotas pagadas antes de su vencimiento: se calcula sobre las
-    # cuotas que ya vencieron (plan pactado hasta corte) versus el recaudo real.
-    # Solo se cuentan los períodos donde J < 0 (cliente adelantado); la mora de
-    # los períodos atrasados la cobra IngeMAX por separado (ver anticipos_historicos).
-    pactado_hist = [
+    # Descuento por recaudo que supera el plan acumulado (J < 0): se usa el plan
+    # completo para capturar pagos que cubren cuotas futuras aún no vencidas.
+    # La mora de los períodos atrasados la cobra IngeMAX por separado.
+    pactado_full = [
         {"fecha": p["fecha_pp"], "valor": p["valor"]}
         for p in negocio.get("plan_pagos", [])
-        if p.get("fecha_pp", "") < corte
     ]
-    desc_hist = anticipos_historicos(pactado_hist, a.recaudo, cfg.tasa_cia) if pactado_hist else 0.0
+    desc_hist = anticipos_historicos(pactado_full, a.recaudo, cfg.tasa_cia) if pactado_full else 0.0
 
     ev = evaluar(base_vpn, [], prop_motor, cfg, negocio["valor_venta"], anticipos=desc_hist)
 
