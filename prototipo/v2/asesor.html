@@ -580,6 +580,11 @@ function pintarDetalle(d) {
       ${lineaSVG(a, { propuesta: d.propuesta })}
       <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></section>
     ${tablaSeccion}
+    ${d.analisis.recaudo && d.analisis.recaudo.length ? `<section class="card">
+      <h2>Pagos recibidos <span style="font-weight:400;font-size:14px;color:#52646C">(${fmt(d.analisis.pagado)} en ${d.analisis.recaudo.length} pago${d.analisis.recaudo.length !== 1 ? 's' : ''})</span></h2>
+      <table class="tabla comp"><thead><tr><th>Fecha</th><th class="der">Valor</th><th>Concepto</th></tr></thead>
+      <tbody>${d.analisis.recaudo.map(p => `<tr><td>${dmy(p.fecha)}</td><td class="der">${num(p.valor)}</td><td>${esc(p.concepto || '')}</td></tr>`).join('')}</tbody></table>
+    </section>` : ''}
   </div><div class="pila">
     <section class="card accion">${accion}</section>
     <section class="card"><h2>Avance</h2><ol class="tiempo">${tiempoHTML}</ol></section>
