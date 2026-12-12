@@ -514,6 +514,52 @@ function pintarDetalle(d) {
   }
 
   const firma = d.firma ? `<section class="card"><h2>Firma del comprador</h2><dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div><div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono" title="${esc(d.firma.hash)}">${esc(d.firma.hash.slice(0, 16))}…</dd></div></dl></section>` : '';
+
+  const liq = d.liquidacion || [];
+  const totalInteres = liq.reduce((s, r) => s + r.interes, 0);
+  const liqSection = liq.length ? `<section class="card">
+    <details>
+      <summary style="cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between;list-style:none">
+        <span style="font-weight:600">Liquidación de saldo</span>
+        <span style="font-size:13px;color:#52646C">${totalInteres < -1 ? `Descuento acumulado: <b class="ahorro">−${num(-totalInteres)}</b>` : totalInteres > 1 ? `Mora acumulada: <b class="sobre">+${num(totalInteres)}</b>` : 'Sin interés'}</span>
+      </summary>
+      <div style="overflow-x:auto;margin-top:14px">
+      <table class="carga" style="min-width:580px">
+        <thead><tr>
+          <th>Fecha</th><th></th>
+          <th class="der">Pactado</th>
+          <th class="der">Pagado</th>
+          <th class="der" title="Días DAYS360 desde el evento anterior">Días</th>
+          <th class="der">Interés</th>
+          <th class="der">Saldo capital</th>
+        </tr></thead>
+        <tbody>${liq.map(r => {
+          const bg = r.saldo < 0 ? 'background:#EEF6EE' : r.interes > 0 ? 'background:#FFF5F5' : '';
+          const tipo = r.tipo === 'pactado' ? '↓ Cuota' : r.tipo === 'recaudo' ? '↑ Pago' : '↕';
+          const intStr = r.interes === 0 ? '—'
+            : r.interes < 0 ? `<span class="ahorro">−${num(-r.interes)}</span>`
+            : `<span class="sobre">+${num(r.interes)}</span>`;
+          const saldoColor = r.saldo < 0 ? 'color:var(--ahorro)' : r.saldo > 0 ? 'color:var(--sobre)' : '';
+          return `<tr style="${bg}">
+            <td>${dmy(r.fecha)}</td>
+            <td style="font-size:12px;color:#52646C;white-space:nowrap">${tipo}</td>
+            <td class="der">${r.pactado ? num(r.pactado) : '—'}</td>
+            <td class="der">${r.pagado ? num(r.pagado) : '—'}</td>
+            <td class="der" style="color:#52646C;font-size:12px">${r.dias !== null && r.dias !== undefined ? r.dias + 'd' : '—'}</td>
+            <td class="der">${intStr}</td>
+            <td class="der" style="${saldoColor}">${num(r.saldo)}</td>
+          </tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr>
+          <td colspan="5"><b>Total interés</b></td>
+          <td class="der"><b>${totalInteres < -1 ? `<span class="ahorro">−${num(-totalInteres)}</span>` : totalInteres > 1 ? `<span class="sobre">+${num(totalInteres)}</span>` : '—'}</b></td>
+          <td></td>
+        </tr></tfoot>
+      </table>
+      </div>
+    </details>
+  </section>` : '';
+
   UI.det = d;
   $('#app').innerHTML = `
   <p class="migas"><a href="#/">← Solicitudes</a></p>
@@ -524,6 +570,7 @@ function pintarDetalle(d) {
       ${lineaSVG(a, { propuesta: d.propuesta })}
       <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li><li><span class="sw act"></span>Plan actual</li><li><span class="sw pro"></span>Propuesta</li>${a.credito > 0 ? '<li><span class="sw cre"></span>Crédito (recortado)</li>' : ''}</ul></section>
     ${tablaSeccion}
+    ${liqSection}
   </div><div class="pila">
     <section class="card accion">${accion}</section>
     <section class="card"><h2>Avance</h2><ol class="tiempo">${tiempoHTML}</ol></section>

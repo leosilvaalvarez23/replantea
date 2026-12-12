@@ -129,6 +129,7 @@ def _detalle(s: Solicitud) -> dict:
         "valor_venta": s.valor_venta, "valor_credito": s.valor_credito, "nuevo_credito": r.nuevo_cred,
         "umbral": round(s.valor_venta * s.proyecto.umbral_pct),
         "analisis": sv.analisis_a_dict(a), "propuesta": s.plan_propuesto, "resultado": sv.resultado_a_dict(r),
+        "liquidacion": sv.tabla_liquidacion_dict(s),
         "reglas": {
             "cuota_min": s.proyecto.cuota_min, "concepto_abono": s.proyecto.concepto_abono,
             "fecha_limite": a.fecha_limite, "hoy": sv.hoy(),

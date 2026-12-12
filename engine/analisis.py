@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Optional
 
-from .engine import ConfigProyecto, ResultadoEvaluar, evaluar
+from .engine import ConfigProyecto, ResultadoEvaluar, days360, evaluar, liquidacion
 
 
 def _redondear(x: float) -> int:
@@ -194,3 +194,49 @@ def calcular(
         ev=ev, tot_prop=tot_prop, dif=dif, excedente=excedente,
         nuevo_cred=nuevo_cred, errores=errores,
     )
+
+
+def tabla_liquidacion(negocio: dict, cfg: ConfigProyecto) -> list:
+    """Línea de tiempo completa: plan pactado vs recaudo real, con interés período a período.
+
+    Cada fila es un evento de la línea de tiempo (una fecha del plan, del recaudo,
+    o de ambos si coinciden). Permite ver exactamente de dónde viene cada peso de
+    mora o descuento.
+
+    Campos por fila:
+      fecha        — fecha del evento (YYYY-MM-DD)
+      tipo         — 'pactado' | 'recaudo' | 'ambos'
+      pactado      — monto de la cuota vencida en esta fecha (D)
+      pagado       — monto del pago recibido en esta fecha (F)
+      dias         — días DAYS360 desde el evento anterior (None en la primera fila)
+      interes      — interés generado en este período: > 0 mora, < 0 descuento
+      saldo        — saldo de capital acumulado: > 0 el cliente debe, < 0 el cliente anticipó
+    """
+    pactado = [
+        {"fecha": p["fecha_pp"], "valor": p["valor"], "concepto": p.get("concepto", "")}
+        for p in negocio.get("plan_pagos", [])
+    ]
+    recaudo = [
+        {"fecha": r["fecha"], "valor": r["valor"], "concepto": r.get("concepto", "")}
+        for r in negocio.get("recaudo", [])
+    ]
+    if not pactado:
+        return []
+
+    res = liquidacion(pactado, recaudo, cfg.tasa_cia, cfg.tasa_cliente)
+    filas = []
+    for k, row in enumerate(res.filas):
+        dias = days360(res.filas[k - 1].fecha, row.fecha) if k > 0 else None
+        tipo = ("ambos" if row.D and row.F
+                else "pactado" if row.D
+                else "recaudo")
+        filas.append({
+            "fecha": row.fecha,
+            "tipo": tipo,
+            "pactado": _redondear(row.D),
+            "pagado": _redondear(row.F),
+            "dias": dias,
+            "interes": _redondear(row.H),
+            "saldo": _redondear(row.J),
+        })
+    return filas
