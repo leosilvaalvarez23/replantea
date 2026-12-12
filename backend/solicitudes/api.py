@@ -4,6 +4,7 @@
   /api/comprador/...     el comprador, sin sesión: entra con el token de su link
 """
 import ipaddress
+from datetime import datetime as _dt
 from typing import List, Optional
 
 from django.core.cache import cache
@@ -164,6 +165,81 @@ def _imx(llamada):
         raise HttpError(502, f"No pudimos consultar IngeMAX: {e}")
 
 
+def _fecha_dd_mm(s: str | None) -> str | None:
+    """DD/MM/YYYY o YYYY-MM-DD → YYYY-MM-DD. None si vacía o año ≤ 1900."""
+    if not s:
+        return None
+    for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            d = _dt.strptime(s, fmt).date()
+            return None if d.year <= 1900 else d.isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+def _enriquecer_con_cartera(negocio: dict, cartera: dict) -> dict:
+    """Reemplaza plan_pagos y recaudo con los movimientos de estado-carteras/,
+    para que el motor vea el historial completo de cuotas pactadas y pagadas.
+
+    estado-carteras/ es la fuente oficial de IngeMAX para la cuota inicial:
+    incluye cuotas ya pagadas (que obtener-negocios-ext/ omite) y todos los pagos.
+    """
+    import copy
+    movs = cartera.get("movimientos", [])
+    pactados = [m for m in movs if m.get("pago_pactado")]
+    realizados = [m for m in movs if not m.get("pago_pactado")]
+
+    plan = []
+    for m in pactados:
+        fecha = _fecha_dd_mm(m.get("fecha"))
+        if not fecha:
+            continue
+        plan.append({
+            "fecha_pp": fecha,
+            "concepto": (m.get("concepto") or "").strip(),
+            "valor": float(m.get("valor") or 0),
+            "int_mora": float(m.get("int_mora") or 0),
+            "int_aplicado": float(m.get("int_aplicado") or 0),
+            "int_desc": float(m.get("int_anticipo") or 0),
+        })
+
+    recaudo = []
+    for m in realizados:
+        fecha = _fecha_dd_mm(m.get("fecha"))
+        if not fecha:
+            continue
+        valor = float(m.get("valor") or 0)
+        if valor > 0:
+            recaudo.append({
+                "fecha": fecha,
+                "valor": valor,
+                "concepto": (m.get("concepto") or "").strip(),
+            })
+
+    if not plan:
+        return negocio  # sin movimientos pactados: cartera vacía, usar datos parciales
+
+    n = copy.copy(negocio)
+    n["plan_pagos"] = plan
+    n["recaudo"] = recaudo
+    return n
+
+
+def _enriquecer_negocio(negocio: dict, id_venta: int) -> dict:
+    """Enriquece el negocio con estado-carteras/ para obtener el historial completo."""
+    documento = sv._texto(negocio, "cliente_identificacion", "documento")
+    if not documento:
+        return negocio
+    try:
+        cartera = imx_client.fetch_cartera_negocio(documento, id_venta)
+        if cartera and cartera.get("movimientos"):
+            return _enriquecer_con_cartera(negocio, cartera)
+    except Exception:
+        pass  # si falla la cartera, el negocio parcial sigue funcionando
+    return negocio
+
+
 # ---------------------------------------------------------------------------
 # Asesor y gerente
 # ---------------------------------------------------------------------------
@@ -229,6 +305,7 @@ def crear(request, datos: CrearIn):
     negocio = _imx(lambda: imx_client.fetch_negocio(proyecto.id_imx, datos.id_venta))
     if negocio is None:
         raise HttpError(404, f"El negocio {datos.id_venta} no existe en el proyecto {proyecto.nombre}.")
+    negocio = _enriquecer_negocio(negocio, datos.id_venta)
     s = sv.crear_solicitud(request.auth, proyecto, negocio, datos.correo)
     return _detalle(_visibles(request.auth).get(pk=s.pk))
 
@@ -262,6 +339,27 @@ def eliminar(request, solicitud_id: str):
     s = _obtener(request, solicitud_id)
     sv.eliminar(s)
     return {"ok": True}
+
+
+@router.post("/{solicitud_id}/recargar")
+def recargar(request, solicitud_id: str):
+    """Recarga los datos del negocio desde IngeMAX y reinicia el plan propuesto.
+    Solo para borradores: útil cuando IngeMAX tiene nuevos pagos registrados."""
+    s = _obtener(request, solicitud_id)
+    if s.estado != "borrador":
+        raise HttpError(409, "Solo se pueden recargar los datos de un borrador.")
+    negocio = _imx(lambda: imx_client.fetch_negocio(s.proyecto.id_imx, s.id_venta))
+    if negocio is None:
+        raise HttpError(404, "El negocio ya no aparece en IngeMAX.")
+    negocio = _enriquecer_negocio(negocio, s.id_venta)
+    s.negocio = negocio
+    s.plan_propuesto = sv.propuesta_inicial(s)
+    a, r = sv.evaluar(s, s.plan_propuesto)
+    s.plan_pactado, s.recaudo = a.pend, a.recaudo
+    s.ajuste_calculado, s.ajuste_final = r.ev.ajuste_calculado, r.ev.ajuste
+    s.topado, s.requiere_aprobacion, s.nuevo_credito = r.ev.topado, r.ev.requiere_aprobacion, r.nuevo_cred
+    s.save()
+    return _detalle(_visibles(request.auth).get(pk=s.pk))
 
 
 @router.post("/{solicitud_id}/enviar")

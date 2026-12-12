@@ -502,7 +502,8 @@ function pintarDetalle(d) {
       </div>
       <p style="margin:10px 0 0;font-size:13px;color:#52646C">Si el ajuste supera el umbral del proyecto (${fmt(d.umbral)}), gerencia deberá aprobarlo antes de que el comprador lo firme.</p>
       <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linea);display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <button class="txt-btn" data-act="restablecer" type="button">Restablecer plan de IngeMAX</button>
+        <button class="txt-btn" data-act="recargar-ingemax" type="button" ${UI.ocupado ? 'disabled' : ''}>↺ Recargar pagos de IngeMAX</button>
+        <button class="txt-btn" data-act="restablecer" type="button">Restablecer plan</button>
         <button class="txt-btn" data-act="eliminar" type="button" style="color:var(--sobre)">Eliminar solicitud</button>
       </div>`;
 
@@ -620,6 +621,17 @@ document.addEventListener('click', async e => {
       break; }
     case 'guardar-plan': guardarPlan(); break;
     case 'guardar-enviar': guardarYEnviar(); break;
+    case 'recargar-ingemax': {
+      if (!confirm('¿Recargar los datos desde IngeMAX?\nSe actualizarán los pagos registrados y se reiniciará la propuesta.')) break;
+      if (UI.ocupado) break; UI.ocupado = true;
+      try {
+        const nuevo = await API.post(`/solicitudes/${d.id}/recargar`);
+        UI.det = nuevo; UI.PL = { items: nuevo.propuesta || [], resultado: null };
+        pintarDetalle(UI.det);
+        toast('Datos recargados desde IngeMAX.');
+      } catch (x) { if (x.status === 401) return mostrarError(x); toast(x.message); }
+      finally { UI.ocupado = false; }
+      break; }
     case 'eliminar': {
       if (!confirm(`¿Eliminar la solicitud de ${esc(d.comprador.nombre)} (${esc(d.inmueble || 'Venta ' + d.id_venta)})?\nEsta acción no se puede deshacer.`)) break;
       if (UI.ocupado) break; UI.ocupado = true;

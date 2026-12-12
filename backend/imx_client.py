@@ -49,6 +49,26 @@ def fetch_negocio(proyecto_id: int, id_venta: int):
     return None
 
 
+def fetch_cartera_negocio(documento: str, id_venta: int) -> dict | None:
+    """Cartera (estado-carteras/) de un negocio específico del documento, o None."""
+    with httpx.Client(timeout=20) as client:
+        r = client.get(
+            f"{IMX_BASE}estado-carteras/",
+            params={"documento": documento},
+            headers=_headers(),
+        )
+    if r.status_code == 404:
+        return None
+    r.raise_for_status()
+    datos = r.json()
+    if not isinstance(datos, list):
+        return None
+    for c in datos:
+        if c.get("negociacion_id") == id_venta:
+            return c
+    return None
+
+
 def fetch_cliente(documento: str) -> dict | None:
     """Correo y nombre del cliente desde obtener-cliente-ext/."""
     with httpx.Client(timeout=20) as client:
