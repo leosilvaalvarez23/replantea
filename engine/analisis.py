@@ -213,6 +213,8 @@ def calcular(
     liq_hist = liquidacion(pactado_motor, recaudo_motor, cfg.tasa_cia, cfg.tasa_cliente)
     tabla_hist = []
     for i, r in enumerate(liq_hist.filas):
+        if r.fecha > corte:
+            break  # solo hasta hoy
         dias = days360(liq_hist.filas[i - 1].fecha, r.fecha) if i > 0 else None
         tabla_hist.append({
             "fecha": r.fecha, "D": _redondear(r.D), "F": _redondear(r.F),

@@ -589,27 +589,27 @@ function pintarDetalle(d) {
           <h2 style="margin:0">Liquidación de saldo <span style="font-weight:400;font-size:14px;color:#52646C">(hasta hoy)</span></h2>
           <span style="font-weight:600;${colorH(totalH)}">Interés neto: ${signoH(totalH)}</span>
         </div>
-        <table class="tabla comp"><thead>
+        <table class="tabla" style="font-size:13px"><thead>
           <tr><th>Fecha</th><th></th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo capital</th></tr>
         </thead><tbody>${r.tabla_hist.map(f => {
           const tipo = f.D > 0 && !f.F
-            ? `<span style="font-size:12px;color:#52646C">↓ Cuota</span>`
+            ? `<span style="font-size:11px;color:#52646C">↓ Cuota</span>`
             : f.F > 0 && !f.D
-            ? `<span style="font-size:12px;color:var(--ahorro)">↑ Pago</span>`
-            : `<span style="font-size:12px;color:#52646C">↕</span>`;
-          return `<tr>
-            <td>${dmy(f.fecha)}</td>
-            <td>${tipo}</td>
-            <td class="der">${f.D ? num(f.D) : '—'}</td>
-            <td class="der">${f.F ? num(f.F) : '—'}</td>
-            <td class="der" style="color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
-            <td class="der" style="${colorH(f.H)}">${signoH(f.H)}</td>
-            <td class="der" style="${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
+            ? `<span style="font-size:11px;color:var(--ahorro)">↑ Pago</span>`
+            : `<span style="font-size:11px;color:#52646C">↕</span>`;
+          return `<tr style="line-height:1.3">
+            <td style="padding:5px 8px">${dmy(f.fecha)}</td>
+            <td style="padding:5px 4px">${tipo}</td>
+            <td class="der" style="padding:5px 8px">${f.D ? num(f.D) : '—'}</td>
+            <td class="der" style="padding:5px 8px">${f.F ? num(f.F) : '—'}</td>
+            <td class="der" style="padding:5px 8px;color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
+            <td class="der" style="padding:5px 8px;${colorH(f.H)}">${signoH(f.H)}</td>
+            <td class="der" style="padding:5px 8px;${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
           </tr>`;
         }).join('')}</tbody>
         <tfoot><tr>
-          <td colspan="5" style="font-weight:600">Total interés</td>
-          <td class="der" style="font-weight:600;${colorH(totalH)}">${signoH(totalH)}</td>
+          <td colspan="5" style="font-weight:600;padding:6px 8px">Total interés</td>
+          <td class="der" style="font-weight:600;padding:6px 8px;${colorH(totalH)}">${signoH(totalH)}</td>
           <td></td>
         </tr></tfoot>
         </table>
