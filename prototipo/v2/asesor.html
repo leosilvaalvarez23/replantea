@@ -328,7 +328,7 @@ async function buscarNegocios() {
 }
 
 /* ═══════════ PLAN EDITABLE (borrador) ═══════════ */
-function _evalResHTML(res) {
+function _evalResHTML(res, creditoOrig = 0) {
   if (!res) return '';
   if (res.errors && res.errors.length) return `<div class="aviso err"><p>${res.errors.map(esc).join('<br>')}</p></div>`;
   const aj = res.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
@@ -336,7 +336,8 @@ function _evalResHTML(res) {
     ? `<div class="aviso ok"><p>El comprador ahorra <b>${fmt(-aj)}</b>.${res.requiere_aprobacion ? ' Gerencia debe aprobarlo antes de enviarlo al comprador.' : ''}</p></div>`
     : tipo === 'sobre' ? `<div class="aviso mora"><p>El comprador paga <b>${fmt(aj)} de más</b>.</p></div>`
     : `<div class="aviso ok"><p>Sin cambio en el valor total.</p></div>`;
-  if (res.excedente > 0) html += `<div class="aviso cred" style="margin-top:8px"><p>Excedente sobre capital: el crédito bajaría a <b>${fmt(res.nuevo_credito)}</b>. Informar al banco.</p></div>`;
+  if (creditoOrig > 0 && Math.abs(res.nuevo_credito - creditoOrig) > 1)
+    html += `<div class="aviso cred" style="margin-top:8px"><p>El crédito pasa de <b>${fmt(creditoOrig)}</b> a <b>${fmt(res.nuevo_credito)}</b>. Informar al banco.</p></div>`;
   return html;
 }
 
@@ -351,7 +352,7 @@ async function evalPlan() {
       if (req !== UI.PL.evalReq) return;
       UI.PL.resultado = res;
       const el = document.getElementById('eval-res');
-      if (el) { const h = _evalResHTML(res); el.innerHTML = h; el.style.marginTop = h ? '12px' : '0'; }
+      if (el) { const h = _evalResHTML(res, UI.PL.creditoOrig || 0); el.innerHTML = h; el.style.marginTop = h ? '12px' : '0'; }
     } catch (_) { /* fallo silencioso en eval en tiempo real */ }
   }, 500);
 }
@@ -393,7 +394,7 @@ const PASOS = [
 
 async function vistaDetalle(id) {
   const d = await API.get('/solicitudes/' + id);
-  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); evalPlan(); }
+  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; evalPlan(); }
   pintarDetalle(d);
 }
 
@@ -436,7 +437,7 @@ function pintarDetalle(d) {
       filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado" colspan="3" style="color:#52646C;font-size:13.5px;padding:8px 6px">Se recalcula si la propuesta supera el capital</td></tr>`;
     }
     const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
-    const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado) : '';
+    const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado, UI.PL.creditoOrig || 0) : '';
     tablaSeccion = `<section class="card">
       <table class="tabla comp" style="table-layout:fixed"><colgroup><col style="width:82px"><col style="width:90px"><col style="width:116px"><col style="width:116px"><col style="width:32px"></colgroup>
         <thead><tr><th colspan="2">Plan actual</th><th colspan="3" class="lado">Propuesta</th></tr>
@@ -474,7 +475,7 @@ function pintarDetalle(d) {
         <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(r.tot_prop + d.nuevo_credito)}</td></tr></tfoot>
       </table>
       ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:14px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) se pagan en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
-      ${r.excedente > 0 ? `<div class="aviso cred" style="margin-top:10px"><p><b>El crédito pasa de ${fmt(d.valor_credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>` : ''}
+      ${d.analisis.credito > 0 && Math.abs(d.nuevo_credito - d.analisis.credito) > 1 ? `<div class="aviso cred" style="margin-top:10px"><p><b>El crédito pasa de ${fmt(d.analisis.credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>` : ''}
     </section>`;
 
     switch (d.estado_ui) {
@@ -495,7 +496,7 @@ function pintarDetalle(d) {
       case 'por_cargar':
         accion = `<h2>Carga el plan en IngeMAX</h2><p>Usa estos conceptos tal cual: deben coincidir exactamente.</p>
           <table class="carga"><thead><tr><th>Concepto</th><th>Fecha</th><th class="der">Valor</th><th><span class="sr">Copiar</span></th></tr></thead><tbody>${d.lineas_carga.map((l, i) => `<tr class="${l.ajuste ? 'ajuste' : ''}"><td>${esc(l.concepto)}</td><td>${dmy(l.fecha)}</td><td class="der">${l.valor < 0 ? '−' : ''}${num(l.valor)}</td><td class="der"><button class="txt-btn cp" data-copia="${i}" type="button" aria-label="Copiar línea ${i + 1}">Copiar</button></td></tr>`).join('')}</tbody></table>
-          ${r.excedente > 0 ? `<div class="aviso cred" style="margin-top:12px"><p><b>Actualiza también el crédito:</b> de ${fmt(d.valor_credito)} a ${fmt(d.nuevo_credito)}.</p></div>` : ''}
+          ${d.analisis.credito > 0 && Math.abs(d.nuevo_credito - d.analisis.credito) > 1 ? `<div class="aviso cred" style="margin-top:12px"><p><b>Actualiza también el crédito:</b> de ${fmt(d.analisis.credito)} a ${fmt(d.nuevo_credito)}.</p></div>` : ''}
           <div class="btns"><button class="btn sec" data-act="copiar-todo" type="button">Copiar todas las líneas</button><button class="btn" data-act="cargado" type="button">Ya la cargué en IngeMAX</button></div>`;
         break;
       case 'cargada': {

@@ -252,7 +252,7 @@ function renderRev() {
   const cred = a.credito > 0 ? `<tr class="sep"><td>Crédito</td><td class="der">${num(a.credito)}</td><td class="lado">Crédito</td><td class="der">${num(nuevoCred)}</td></tr>` : '';
   const avisos = [
     a.vencido > 0 ? `<div class="aviso mora"><p><b>Tus ${fmt(a.vencido)} vencidos</b> se pagan en la primera cuota de esta propuesta.</p>${a.mora > 0 ? `<p>La mora causada (${fmt(a.mora)}) la liquida IngeMAX por separado.</p>` : ''}</div>` : '',
-    excedente > 0 && a.credito > 0 ? `<div class="aviso cred"><p><b>Tu crédito hipotecario pasa de ${fmt(S.datos.valor_credito)} a ${fmt(nuevoCred)}.</b></p><p>Debes informar este cambio a tu banco.</p></div>` : '',
+    a.credito > 0 && Math.abs(nuevoCred - a.credito) > 1 ? `<div class="aviso cred"><p><b>Tu crédito hipotecario pasa de ${fmt(a.credito)} a ${fmt(nuevoCred)}.</b></p><p>Debes informar este cambio a tu banco.</p></div>` : '',
   ].join('');
   cabecera();
   $('#app').innerHTML = `<div class="solo">

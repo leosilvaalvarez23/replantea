@@ -184,7 +184,8 @@ def test_propuesta_inicial_es_valida_y_cubre_el_saldo():
     n, a, p = _ctx()
     r = calcular(p, a, n, CFG, CORTE)
     assert r.valido and r.dif == 0 and r.excedente == 0
-    assert r.nuevo_cred == 341_250_000
+    # El cargo (517.773) se absorbe en el crédito
+    assert abs(r.nuevo_cred - (341_250_000 + 517_773)) <= 1
 
 
 def test_resultado_del_motor_coincide_con_el_excel():
@@ -203,13 +204,15 @@ def test_excedente_se_descuenta_del_credito():
     p[-1]["valor"] += 1_000_000
     r = calcular(p, a, n, CFG, CORTE)
     assert r.excedente == 1_000_000
-    assert r.nuevo_cred == 340_250_000
+    # excedente descuenta, luego el cargo (517.773) se absorbe
+    assert abs(r.nuevo_cred - (340_250_000 + 517_773)) <= 1
     assert r.valido
 
 
 def test_excedente_nunca_deja_el_credito_negativo():
     n, a, p = _ctx()
     p[-1]["valor"] += 999_000_000
+    # Excedente > valor_credito → crédito = 0 aunque ajuste sea positivo
     assert calcular(p, a, n, CFG, CORTE).nuevo_cred == 0
 
 

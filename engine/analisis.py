@@ -186,6 +186,12 @@ def calcular(
                      for r in negocio.get("recaudo", [])]
     ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"])
 
+    # El ajuste (descuento o cargo) se absorbe en el crédito (última cuota).
+    # Se combina con el excedente en un solo max(0, …) para que un excedente
+    # mayor que el crédito no deje que un cargo lo lleve de vuelta a positivo.
+    if a.credito > 0:
+        nuevo_cred = max(0, valor_credito - excedente + ev.ajuste)
+
     errores = []
     if dif > 1:
         errores.append(f"Faltan {fmt_cop(dif)} por asignar a las cuotas.")
