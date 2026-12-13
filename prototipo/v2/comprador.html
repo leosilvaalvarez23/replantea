@@ -252,7 +252,7 @@ function renderRev() {
   const cred = a.credito > 0 ? `<tr class="sep"><td>Crédito</td><td class="der">${num(a.credito)}</td><td class="lado">Crédito</td><td class="der">${num(nuevoCred)}</td></tr>` : '';
   const avisos = [
     a.vencido > 0 ? `<div class="aviso mora"><p><b>Tus ${fmt(a.vencido)} vencidos</b> se pagan en la primera cuota de esta propuesta.</p>${a.mora > 0 ? `<p>La mora causada (${fmt(a.mora)}) la liquida IngeMAX por separado.</p>` : ''}</div>` : '',
-    excedente > 0 && a.credito > 0 ? `<div class="aviso cred"><p><b>Tu crédito hipotecario pasa de ${fmt(S.datos.valor_credito)} a ${fmt(nuevoCred)}.</b></p><p>Debes informar este cambio a tu banco.</p></div>` : '',
+    a.credito > 0 && Math.abs(nuevoCred - a.credito) > 1 ? `<div class="aviso cred"><p><b>Tu crédito hipotecario pasa de ${fmt(a.credito)} a ${fmt(nuevoCred)}.</b></p><p>Debes informar este cambio a tu banco.</p></div>` : '',
   ].join('');
   cabecera();
   $('#app').innerHTML = `<div class="solo">
@@ -419,6 +419,14 @@ $('#btnFirmar').addEventListener('click', () => S.onBar && S.onBar());
       $('#app').innerHTML = `<div class="solo"><section class="card ok"><h1 class="titulo">Propuesta rechazada</h1>
         <p>Ya enviaste tu rechazo al asesor. Espera a que ajuste la propuesta y te envíe un link nuevo.</p>
         ${d.rechazo ? `<p style="margin-top:8px;color:#52646C;font-size:14px;font-style:italic">"${esc(d.rechazo.observacion)}"</p>` : ''}
+      </section></div>`;
+      return;
+    } else if (d.estado_ui === 'anulada') {
+      $('.barra').hidden = true;
+      $('#inmueble').innerHTML = `<b>${esc(d.inmueble)}</b><span>${esc(d.proyecto)}</span>`;
+      $('#app').innerHTML = `<div class="solo"><section class="card ok">
+        <h1 class="titulo">Este proceso ya no está activo</h1>
+        <p>La solicitud fue cancelada. Si tienes dudas, comunícate con tu asesor.</p>
       </section></div>`;
       return;
     } else {
