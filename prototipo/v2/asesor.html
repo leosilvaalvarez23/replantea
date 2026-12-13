@@ -580,47 +580,36 @@ function pintarDetalle(d) {
       ${lineaSVG(a, { propuesta: d.propuesta })}
       <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></section>
     ${tablaSeccion}
-    ${d.analisis.cuotas && d.analisis.cuotas.length ? `<section class="card">
-      <h2>Historial de cuotas <span style="font-weight:400;font-size:14px;color:#52646C">(${d.analisis.cuotas.length} cuota${d.analisis.cuotas.length !== 1 ? 's' : ''} · pagado ${fmt(d.analisis.pagado)})</span></h2>
-      <table class="tabla comp"><thead>
-        <tr><th>Fecha</th><th>Concepto</th><th class="der">Valor</th><th class="der">Pagado</th><th class="der">Saldo</th><th class="der">Mora</th><th>Estado</th></tr>
-      </thead><tbody>${d.analisis.cuotas.map(c => {
-        const badgeClass = c.estado === 'pagada' ? 'color:#2F7D32;background:#E4F1E3' : c.estado === 'vencida' ? 'color:#8E2450;background:#F6E4EC' : c.estado === 'parcial' ? 'color:#8A5A00;background:#FBF0D5' : 'color:#52646C;background:#EBF0F2';
-        const estadoLabel = {pagada:'Pagada',vencida:'Vencida',parcial:'Parcial',pendiente:'Pendiente'}[c.estado] || c.estado;
-        return `<tr>
-          <td>${dmy(c.fecha)}</td>
-          <td>${esc(c.concepto || '—')}</td>
-          <td class="der">${num(c.valor)}</td>
-          <td class="der">${c.pagado > 0 ? num(c.pagado) : '—'}</td>
-          <td class="der">${c.saldo > 0 ? num(c.saldo) : '—'}</td>
-          <td class="der">${c.int_mora > 0 ? num(c.int_mora) : '—'}</td>
-          <td><span style="font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;${badgeClass}">${estadoLabel}</span></td>
-        </tr>`;
-      }).join('')}</tbody>
-      <tfoot><tr><td colspan="2">Total</td><td class="der">${num(d.analisis.cuotas.reduce((s,c)=>s+c.valor,0))}</td><td class="der">${num(d.analisis.pagado)}</td><td class="der">${num(d.analisis.saldo)}</td><td></td><td></td></tr></tfoot>
-      </table>
-    </section>` : ''}
-    ${d.analisis.recaudo && d.analisis.recaudo.length ? `<section class="card">
-      <h2>Pagos recibidos <span style="font-weight:400;font-size:14px;color:#52646C">(${fmt(d.analisis.pagado)} en ${d.analisis.recaudo.length} pago${d.analisis.recaudo.length !== 1 ? 's' : ''})</span></h2>
-      <table class="tabla comp"><thead><tr><th>Fecha</th><th class="der">Valor</th><th>Concepto</th></tr></thead>
-      <tbody>${d.analisis.recaudo.map(p => `<tr><td>${dmy(p.fecha)}</td><td class="der">${num(p.valor)}</td><td>${esc(p.concepto || '')}</td></tr>`).join('')}</tbody></table>
-    </section>` : ''}
     ${r && r.tabla_hist && r.tabla_hist.length ? (() => {
       const totalH = r.tabla_hist.reduce((s, f) => s + f.H, 0);
+      const signoH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
+      const colorH = v => v > 0 ? 'color:var(--sobre)' : v < 0 ? 'color:var(--ahorro)' : '';
       return `<section class="card">
-        <h2>Liquidación de saldo <span style="font-weight:400;font-size:14px;color:#52646C">(interés histórico ${fmt(totalH)})</span></h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h2 style="margin:0">Liquidación de saldo <span style="font-weight:400;font-size:14px;color:#52646C">(hasta hoy)</span></h2>
+          <span style="font-weight:600;${colorH(totalH)}">Interés neto: ${signoH(totalH)}</span>
+        </div>
         <table class="tabla comp"><thead>
-          <tr><th>Fecha</th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Interés período</th><th class="der">Saldo capital</th></tr>
-        </thead><tbody>${r.tabla_hist.map(f => `<tr>
-          <td>${dmy(f.fecha)}</td>
-          <td class="der">${f.D ? num(f.D) : '—'}</td>
-          <td class="der">${f.F ? num(f.F) : '—'}</td>
-          <td class="der" style="${f.H < 0 ? 'color:var(--ahorro)' : f.H > 0 ? 'color:var(--sobre)' : ''}">${f.H ? (f.H < 0 ? '−' : '') + num(Math.abs(f.H)) : '—'}</td>
-          <td class="der" style="${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
-        </tr>`).join('')}</tbody>
+          <tr><th>Fecha</th><th></th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo capital</th></tr>
+        </thead><tbody>${r.tabla_hist.map(f => {
+          const tipo = f.D > 0 && !f.F
+            ? `<span style="font-size:12px;color:#52646C">↓ Cuota</span>`
+            : f.F > 0 && !f.D
+            ? `<span style="font-size:12px;color:var(--ahorro)">↑ Pago</span>`
+            : `<span style="font-size:12px;color:#52646C">↕</span>`;
+          return `<tr>
+            <td>${dmy(f.fecha)}</td>
+            <td>${tipo}</td>
+            <td class="der">${f.D ? num(f.D) : '—'}</td>
+            <td class="der">${f.F ? num(f.F) : '—'}</td>
+            <td class="der" style="color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
+            <td class="der" style="${colorH(f.H)}">${signoH(f.H)}</td>
+            <td class="der" style="${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
+          </tr>`;
+        }).join('')}</tbody>
         <tfoot><tr>
-          <td colspan="3">Total interés histórico</td>
-          <td class="der" style="font-weight:600;${totalH < 0 ? 'color:var(--ahorro)' : totalH > 0 ? 'color:var(--sobre)' : ''}">${totalH < 0 ? '−' : ''}${num(Math.abs(totalH))}</td>
+          <td colspan="5" style="font-weight:600">Total interés</td>
+          <td class="der" style="font-weight:600;${colorH(totalH)}">${signoH(totalH)}</td>
           <td></td>
         </tr></tfoot>
         </table>

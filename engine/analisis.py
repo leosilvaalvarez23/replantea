@@ -209,14 +209,15 @@ def calcular(
     ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"])
 
     # Tabla de liquidación del historial (plan pactado vs recaudo real, sin propuesta).
-    # Es la réplica de la planilla Excel: muestra D, F, H (interés) y saldo de capital J.
+    # Es la réplica de la planilla Excel: D (cuota), F (pago), H (interés), J (saldo capital).
     liq_hist = liquidacion(pactado_motor, recaudo_motor, cfg.tasa_cia, cfg.tasa_cliente)
-    tabla_hist = [
-        {"fecha": r.fecha, "D": _redondear(r.D), "F": _redondear(r.F),
-         "H": _redondear(r.H), "J": _redondear(r.J)}
-        for r in liq_hist.filas
-        if r.D or r.F  # omitir filas de relleno vacías
-    ]
+    tabla_hist = []
+    for i, r in enumerate(liq_hist.filas):
+        dias = days360(liq_hist.filas[i - 1].fecha, r.fecha) if i > 0 else None
+        tabla_hist.append({
+            "fecha": r.fecha, "D": _redondear(r.D), "F": _redondear(r.F),
+            "H": _redondear(r.H), "J": _redondear(r.J), "dias": dias,
+        })
 
     # El ajuste (descuento o cargo) se absorbe en el crédito (última cuota).
     # Se combina con el excedente en un solo max(0, …) para que un excedente
