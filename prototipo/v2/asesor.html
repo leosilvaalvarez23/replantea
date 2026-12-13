@@ -342,7 +342,7 @@ async function buscarNegocios() {
 /* ═══════════ PLAN EDITABLE (borrador) ═══════════ */
 function _evalResHTML(res, creditoOrig = 0) {
   if (!res) return '';
-  if (res.errors && res.errors.length) return `<div class="aviso err"><p>${res.errors.map(esc).join('<br>')}</p></div>`;
+  if (res.errores && res.errores.length) return `<div class="aviso err"><p>${res.errores.map(esc).join('<br>')}</p></div>`;
   const aj = res.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
   let html = tipo === 'ahorro'
     ? `<div class="aviso ok"><p>El comprador ahorra <b>${fmt(-aj)}</b>.${res.requiere_aprobacion ? ' Gerencia debe aprobarlo antes de enviarlo al comprador.' : ''}</p></div>`
@@ -536,7 +536,7 @@ function pintarDetalle(d) {
 
     switch (d.estado_ui) {
       case 'por_aprobar':
-        accion = `<h2>Esperando a gerencia</h2><p>El descuento supera el umbral del proyecto (${fmt(d.umbral)}), así que gerencia debe aprobarlo.</p>`;
+        accion = `<h2>Esperando a gerencia</h2><p>${aj < -1 && -aj > d.umbral ? `El ahorro (${fmt(-aj)}) supera el umbral del proyecto (${fmt(d.umbral)}), así que gerencia debe aprobarlo.` : aj >= 1 ? `Esta propuesta tiene un cargo de <b>${fmt(aj)}</b>. Gerencia debe revisarla antes de enviarla al comprador.` : 'Gerencia debe revisar esta propuesta antes de enviarla al comprador.'}</p>`;
         break;
       case 'por_enviar':
         accion = `<h2>Aprobada. Envía al comprador</h2><p>Gerencia aprobó la propuesta. Genera el link para que el comprador la revise y firme.</p><div class="btns"><button class="btn" data-act="enviar_comprador" type="button">Enviar al comprador</button></div>`;

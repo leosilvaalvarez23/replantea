@@ -474,10 +474,11 @@ def evaluar_comprador(request, token: str, datos: PropuestaIn):
 
 
 @comprador.post("/{token}/codigo")
-def codigo(request, token: str, datos: PropuestaIn):
+def codigo(request, token: str, datos: Optional[PropuestaIn] = None):
     s = sv.solicitud_para_comprador(token)
     _limitar(f"otp:{s.id}", 5, 3600, "Pediste demasiados códigos. Intenta de nuevo en una hora.")
-    return sv.generar_codigo(s, [c.dict() for c in datos.propuesta])
+    propuesta = [c.dict() for c in datos.propuesta] if datos else s.plan_propuesto
+    return sv.generar_codigo(s, propuesta)
 
 
 @comprador.post("/{token}/firmar")
