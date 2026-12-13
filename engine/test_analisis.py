@@ -187,11 +187,15 @@ def test_propuesta_inicial_es_valida_y_cubre_el_saldo():
     assert r.nuevo_cred == 341_250_000
 
 
-def test_resultado_del_motor_coincide_con_el_prototipo():
-    """Valor que mostró el prototipo en pantalla para este caso: cargo de $ 38.302."""
+def test_resultado_del_motor_coincide_con_el_excel():
+    """El motor usa historial completo (plan original + recaudo real) para capturar
+    el descuento/cargo correcto, como hace el Excel de liquidación.
+    Con 3 cuotas vencidas (jul-sep) absorbidas en oct-28 el cargo es 517.773.
+    (El prototipo JS devolvía 38.302 porque partía de a.base, perdiendo la mora
+    acumulada desde las fechas originales de las cuotas vencidas.)"""
     n, a, p = _ctx()
     r = calcular(p, a, n, CFG, CORTE)
-    assert abs(r.ev.ajuste - 38_302) <= 1
+    assert abs(r.ev.ajuste - 517_773) <= 1
 
 
 def test_excedente_se_descuenta_del_credito():

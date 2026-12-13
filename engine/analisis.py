@@ -172,11 +172,19 @@ def calcular(
     valor_credito = negocio.get("valor_credito") or 0
     nuevo_cred = max(0, valor_credito - excedente)
 
-    # El motor ve la cuota inicial propuesta + el crédito ya reducido por el excedente
+    # El motor ve el plan original completo vs (recaudo real + propuesta nueva).
+    # Usar el historial completo —no solo a.base— garantiza que los adelantos
+    # históricos (recaudo anticipado) generen el mismo descuento que el Excel.
     prop_motor = [{"fecha": p["fecha"], "valor": p["valor"]} for p in propuesta]
     if a.credito > 0:
         prop_motor.append({"fecha": a.fecha_credito, "valor": nuevo_cred})
-    ev = evaluar(a.base, [], prop_motor, cfg, negocio["valor_venta"])
+    pactado_motor = [{"fecha": p["fecha_pp"], "valor": p["valor"]}
+                     for p in negocio.get("plan_pagos", [])]
+    if a.credito > 0:
+        pactado_motor.append({"fecha": a.fecha_credito, "valor": a.credito})
+    recaudo_motor = [{"fecha": r["fecha"], "valor": r["valor"]}
+                     for r in negocio.get("recaudo", [])]
+    ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"])
 
     errores = []
     if dif > 1:
