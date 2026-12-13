@@ -186,14 +186,16 @@ def test_propuesta_inicial_es_valida_y_cubre_el_saldo():
     n, a, p = _ctx()
     r = calcular(p, a, n, CFG, CORTE)
     assert r.valido and r.dif == 0 and r.excedente == 0
-    # El descuento por anticipos (-33.700) se absorbe en el crédito
+    # El ajuste (517.773 de cargo) se absorbe en el crédito
     assert abs(r.nuevo_cred - (341_250_000 + r.ev.ajuste)) <= 1
 
 
 def test_resultado_del_motor_coincide_con_el_excel():
     """El motor usa historial completo (plan original + recaudo real) para capturar
     el descuento/cargo correcto, como hace el Excel de liquidación.
-    Con 3 cuotas vencidas (jul-sep) absorbidas en oct-28 el cargo es 517.773."""
+    Con 3 cuotas vencidas (jul-sep) absorbidas en oct-28 el cargo es 517.773.
+    (El prototipo JS devolvía 38.302 porque partía de a.base, perdiendo la mora
+    acumulada desde las fechas originales de las cuotas vencidas.)"""
     n, a, p = _ctx()
     r = calcular(p, a, n, CFG, CORTE)
     assert abs(r.ev.ajuste - 517_773) <= 1
@@ -204,7 +206,7 @@ def test_excedente_se_descuenta_del_credito():
     p[-1]["valor"] += 1_000_000
     r = calcular(p, a, n, CFG, CORTE)
     assert r.excedente == 1_000_000
-    # excedente descuenta, luego el ajuste (anticipos) se absorbe
+    # excedente descuenta, luego el ajuste se absorbe
     assert abs(r.nuevo_cred - (341_250_000 - 1_000_000 + r.ev.ajuste)) <= 1
     assert r.valido
 
@@ -212,6 +214,7 @@ def test_excedente_se_descuenta_del_credito():
 def test_excedente_nunca_deja_el_credito_negativo():
     n, a, p = _ctx()
     p[-1]["valor"] += 999_000_000
+    # Excedente > valor_credito → crédito = 0 aunque ajuste sea positivo
     assert calcular(p, a, n, CFG, CORTE).nuevo_cred == 0
 
 

@@ -421,6 +421,14 @@ $('#btnFirmar').addEventListener('click', () => S.onBar && S.onBar());
         ${d.rechazo ? `<p style="margin-top:8px;color:#52646C;font-size:14px;font-style:italic">"${esc(d.rechazo.observacion)}"</p>` : ''}
       </section></div>`;
       return;
+    } else if (d.estado_ui === 'anulada') {
+      $('.barra').hidden = true;
+      $('#inmueble').innerHTML = `<b>${esc(d.inmueble)}</b><span>${esc(d.proyecto)}</span>`;
+      $('#app').innerHTML = `<div class="solo"><section class="card ok">
+        <h1 class="titulo">Este proceso ya no está activo</h1>
+        <p>La solicitud fue cancelada. Si tienes dudas, comunícate con tu asesor.</p>
+      </section></div>`;
+      return;
     } else {
       S.firma = { hash: d.firma.hash, fecha: d.firma.fecha, ajuste: d.firma.ajuste, requiere_aprobacion: d.firma.requiere_aprobacion };
       S.paso = 'listo';

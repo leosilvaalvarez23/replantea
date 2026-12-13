@@ -130,6 +130,7 @@ def _detalle(s: Solicitud) -> dict:
         "valor_venta": s.valor_venta, "valor_credito": s.valor_credito, "nuevo_credito": r.nuevo_cred,
         "umbral": round(s.valor_venta * s.proyecto.umbral_pct),
         "analisis": sv.analisis_a_dict(a), "propuesta": s.plan_propuesto, "resultado": sv.resultado_a_dict(r),
+        "liquidacion": sv.tabla_liquidacion_dict(s),
         "reglas": {
             "cuota_min": s.proyecto.cuota_min, "concepto_abono": s.proyecto.concepto_abono,
             "fecha_limite": a.fecha_limite, "hoy": sv.hoy(),
@@ -437,6 +438,8 @@ def ver(request, token: str):
     s = sv.solicitud_para_comprador(token)
     if sv.vencido_el_link(s):
         raise sv.ErrorNegocio(410, "Este link venció. Pídele a tu asesor uno nuevo.")
+    if s.estado == "anulada":
+        return {"estado_ui": "anulada", "inmueble": s.inmueble, "proyecto": s.proyecto.nombre}
     base = {
         "estado_ui": sv.estado_ui(s), "inmueble": s.inmueble, "proyecto": s.proyecto.nombre,
         "valor_venta": s.valor_venta, "valor_credito": s.valor_credito,
@@ -459,11 +462,22 @@ def ver(request, token: str):
     return base
 
 
+@comprador.post("/{token}/evaluar")
+def evaluar_comprador(request, token: str, datos: PropuestaIn):
+    """El comprador evalúa una propuesta modificada sin guardarla (feedback en tiempo real)."""
+    s = sv.solicitud_para_comprador(token)
+    sv.exigir_firmable(s)
+    a = sv.analisis_de(s)
+    propuesta = sv.normalizar_propuesta([c.dict() for c in datos.propuesta], a, s.proyecto)
+    _, r = sv.evaluar(s, propuesta)
+    return sv.resultado_a_dict(r)
+
+
 @comprador.post("/{token}/codigo")
-def codigo(request, token: str):
+def codigo(request, token: str, datos: PropuestaIn):
     s = sv.solicitud_para_comprador(token)
     _limitar(f"otp:{s.id}", 5, 3600, "Pediste demasiados códigos. Intenta de nuevo en una hora.")
-    return sv.generar_codigo(s)
+    return sv.generar_codigo(s, [c.dict() for c in datos.propuesta])
 
 
 @comprador.post("/{token}/firmar")

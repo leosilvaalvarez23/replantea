@@ -21,6 +21,7 @@ class Solicitud(models.Model):
         ("aprobada", "Aprobada por gerencia"),
         ("rechazada", "Devuelta por gerencia"),
         ("pendiente_firma", "Pendiente firma comprador"),
+        ("anulada", "Anulada por gerencia"),
         ("firmada", "Firmada"),
         ("rechazada_comprador", "Rechazada por comprador"),
         ("cargada", "Cargada en IngeMAX"),

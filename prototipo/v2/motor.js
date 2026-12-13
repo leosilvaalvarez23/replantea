@@ -89,7 +89,9 @@ function calc(s,a,N,CFG){
   const dif=Math.round(a.saldo-totProp),excedente=Math.max(0,-dif);
   const nuevoCred=Math.max(0,N.valor_credito-excedente);
   const propMotor=[...propuesta,...(a.credito>0?[{fecha:a.fechaCredito,valor:nuevoCred}]:[])];
-  const ev=Engine.evaluar({pactado:a.base,recaudo:[],propuesta:propMotor,cfg:CFG,valorVenta:N.valor_venta});
+  const pactadoMotor=[...N.plan_pagos.map(p=>({fecha:p.fecha_pp,valor:p.valor})),...(a.credito>0?[{fecha:a.fechaCredito,valor:a.credito}]:[])];
+  const recaudoMotor=N.recaudo.map(r=>({fecha:r.fecha,valor:r.valor}));
+  const ev=Engine.evaluar({pactado:pactadoMotor,recaudo:recaudoMotor,propuesta:propMotor,cfg:CFG,valorVenta:N.valor_venta});
   const nuevoCred2=a.credito>0?Math.max(0,N.valor_credito-excedente+ev.ajuste):nuevoCred;
   const errores=[];
   if(dif>1)errores.push(`Faltan ${fmt(dif)} por asignar a las cuotas.`);

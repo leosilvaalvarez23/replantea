@@ -221,6 +221,7 @@ def calcular(
             "H": _redondear(r.H), "J": _redondear(r.J), "dias": dias,
         })
 
+
     # El ajuste (descuento o cargo) se absorbe en el crédito (última cuota).
     # Se combina con el excedente en un solo max(0, …) para que un excedente
     # mayor que el crédito no deje que un cargo lo lleve de vuelta a positivo.
@@ -243,3 +244,51 @@ def calcular(
         ev=ev, tot_prop=tot_prop, dif=dif, excedente=excedente,
         nuevo_cred=nuevo_cred, errores=errores, tabla_hist=tabla_hist,
     )
+
+
+def tabla_liquidacion(negocio: dict, cfg: ConfigProyecto, corte: str = "") -> list:
+    """Línea de tiempo hasta la fecha de corte: plan pactado vs recaudo real, con interés período a período.
+
+    Solo incluye cuotas con fecha <= corte (si se pasa). Los pagos del recaudo
+    también se acortan al corte para no proyectar mora sobre cuotas que aún no
+    han vencido.
+
+    Campos por fila:
+      fecha        — fecha del evento (YYYY-MM-DD)
+      tipo         — 'pactado' | 'recaudo' | 'ambos'
+      pactado      — monto de la cuota vencida en esta fecha (D)
+      pagado       — monto del pago recibido en esta fecha (F)
+      dias         — días DAYS360 desde el evento anterior (None en la primera fila)
+      interes      — interés generado en este período: > 0 mora, < 0 descuento
+      saldo        — saldo de capital acumulado: > 0 el cliente debe, < 0 el cliente anticipó
+    """
+    pactado = [
+        {"fecha": p["fecha_pp"], "valor": p["valor"], "concepto": p.get("concepto", "")}
+        for p in negocio.get("plan_pagos", [])
+        if not corte or p["fecha_pp"] <= corte
+    ]
+    recaudo = [
+        {"fecha": r["fecha"], "valor": r["valor"], "concepto": r.get("concepto", "")}
+        for r in negocio.get("recaudo", [])
+        if not corte or r["fecha"] <= corte
+    ]
+    if not pactado:
+        return []
+
+    res = liquidacion(pactado, recaudo, cfg.tasa_cia, cfg.tasa_cliente)
+    filas = []
+    for k, row in enumerate(res.filas):
+        dias = days360(res.filas[k - 1].fecha, row.fecha) if k > 0 else None
+        tipo = ("ambos" if row.D and row.F
+                else "pactado" if row.D
+                else "recaudo")
+        filas.append({
+            "fecha": row.fecha,
+            "tipo": tipo,
+            "pactado": _redondear(row.D),
+            "pagado": _redondear(row.F),
+            "dias": dias,
+            "interes": _redondear(row.H),
+            "saldo": _redondear(row.J),
+        })
+    return filas

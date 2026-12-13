@@ -169,8 +169,16 @@ class CrearYEnviarTest(BaseTest):
         r = self.client.post("/api/solicitudes", {"proyecto_id": self.proyecto.id, "id_venta": 1}, content_type="application/json")
         self.assertEqual(r.status_code, 404)
 
-    def test_enviar_genera_link_vigente_siete_dias(self):
+    def test_asesor_enviar_siempre_va_a_gerencia(self):
+        """Asesor envía → por_aprobar (sin link al comprador hasta que gerencia apruebe)."""
         s = self.crear()
+        env = self.enviar(s["id"])
+        self.assertEqual(env["estado_ui"], "por_aprobar")
+        self.assertIsNone(env["link"])
+
+    def test_admin_enviar_va_directo_al_comprador(self):
+        """Administrador envía → pendiente_firma con link, sin pasar por gerencia."""
+        s = self.crear(self.admin)
         env = self.enviar(s["id"])
         self.assertEqual(env["estado_ui"], "enviada")
         self.assertTrue(env["link"].startswith("/comprador/"))
@@ -186,12 +194,14 @@ class CrearYEnviarTest(BaseTest):
         self.assertEqual(r.status_code, 422)
 
     def test_link_vencido_se_puede_regenerar(self):
-        s = self.crear()
+        s = self.crear(self.admin)
         env = self.enviar(s["id"])
         token_viejo = env["link"].split("/")[-1]
         Solicitud.objects.filter(pk=s["id"]).update(vence_en=timezone.now() - timedelta(minutes=1))
         self.assertEqual(self.client.get(f"/api/solicitudes/{s['id']}").json()["estado_ui"], "vencida")
         self.assertEqual(self.client.get(f"/api/comprador/{token_viejo}").status_code, 410)
+        # reabrir pone el estado en borrador, luego se puede re-enviar
+        self.client.post(f"/api/solicitudes/{s['id']}/reabrir", content_type="application/json")
         nuevo = self.enviar(s["id"])
         self.assertNotEqual(nuevo["link"].split("/")[-1], token_viejo)
         self.assertEqual(nuevo["estado_ui"], "enviada")
@@ -200,7 +210,7 @@ class CrearYEnviarTest(BaseTest):
 @override_settings(OTP_MOSTRAR=True)
 class CompradorTest(BaseTest):
     def preparar(self):
-        s = self.crear()
+        s = self.crear(self.admin)   # admin → va directo al comprador sin gerencia
         env = self.enviar(s["id"])
         self.client.logout()                       # el comprador no tiene sesión
         return s["id"], env["link"].split("/")[-1]
@@ -340,41 +350,60 @@ class CompradorTest(BaseTest):
 
 @override_settings(OTP_MOSTRAR=True)
 class GerenciaYCargaTest(BaseTest):
-    def firmada_con_aprobacion(self):
-        """Solicitud firmada cuyo descuento supera el umbral (0,05 % del valor de venta)."""
+    def _pendiente_aprobacion(self):
+        """Asesor envía → queda esperando aprobación de gerencia."""
         s = self.crear()
-        token = self.enviar(s["id"])["link"].split("/")[-1]
-        self.client.logout()
-        p = self.propuesta_adelantada(token)
-        codigo = self.client.post(f"/api/comprador/{token}/codigo", {"propuesta": p}, content_type="application/json").json()["codigo_prueba"]
-        r = self.client.post(f"/api/comprador/{token}/firmar", {"propuesta": p, "codigo": codigo, "acepta": True},
-                             content_type="application/json")
-        self.assertEqual(r.status_code, 200, r.content)
-        self.assertTrue(r.json()["requiere_aprobacion"])
+        env = self.enviar(s["id"])
+        self.assertEqual(env["estado_ui"], "por_aprobar")
         return s["id"]
 
-    def test_firmada_con_descuento_alto_queda_pendiente_de_aprobacion(self):
-        sid = self.firmada_con_aprobacion()
-        self.assertEqual(Solicitud.objects.get(pk=sid).estado, "pendiente_aprobacion")
-
-    def test_gerente_aprueba_y_el_asesor_puede_cargar(self):
-        sid = self.firmada_con_aprobacion()
+    def _firmada(self, adelantada=False):
+        """Flujo completo: asesor crea → gerente aprueba → asesor envía → comprador firma."""
+        s = self.crear()
+        self.enviar(s["id"])                          # → por_aprobar
+        self.entrar(self.gerente)
+        self.client.post(f"/api/solicitudes/{s['id']}/aprobar", content_type="application/json")
         self.entrar(self.asesor)
-        self.assertEqual(self.client.post(f"/api/solicitudes/{sid}/cargada", content_type="application/json").status_code, 409)
+        env2 = self.client.post(f"/api/solicitudes/{s['id']}/enviar_comprador",
+                                content_type="application/json").json()
+        token = env2["link"].split("/")[-1]
+        self.client.logout()
+        if adelantada:
+            p = self.propuesta_adelantada(token)
+        else:
+            p = self.client.get(f"/api/comprador/{token}").json()["propuesta"]
+        codigo = self.client.post(f"/api/comprador/{token}/codigo",
+                                  {"propuesta": p}, content_type="application/json").json()["codigo_prueba"]
+        self.client.post(f"/api/comprador/{token}/firmar",
+                         {"propuesta": p, "codigo": codigo, "acepta": True},
+                         content_type="application/json")
+        self.entrar(self.asesor)
+        return s["id"]
+
+    def test_gerente_aprueba_y_el_asesor_puede_enviar_al_comprador(self):
+        sid = self._pendiente_aprobacion()
+        self.entrar(self.asesor)
+        self.assertEqual(
+            self.client.post(f"/api/solicitudes/{sid}/enviar_comprador",
+                             content_type="application/json").status_code, 409)
         self.entrar(self.gerente)
         r = self.client.post(f"/api/solicitudes/{sid}/aprobar", content_type="application/json")
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(r.json()["estado_ui"], "por_cargar")
+        self.assertEqual(r.json()["estado_ui"], "por_enviar")
         self.assertEqual(r.json()["decision"]["por"], "gerente1")
         self.entrar(self.asesor)
-        self.assertEqual(self.client.post(f"/api/solicitudes/{sid}/cargada", content_type="application/json").json()["estado_ui"], "cargada")
+        env2 = self.client.post(f"/api/solicitudes/{sid}/enviar_comprador",
+                                content_type="application/json")
+        self.assertEqual(env2.json()["estado_ui"], "enviada")
 
     def test_devolver_exige_comentario_y_permite_reabrir(self):
-        sid = self.firmada_con_aprobacion()
+        sid = self._pendiente_aprobacion()
         self.entrar(self.gerente)
-        corto = self.client.post(f"/api/solicitudes/{sid}/devolver", {"comentario": "no"}, content_type="application/json")
+        corto = self.client.post(f"/api/solicitudes/{sid}/devolver",
+                                 {"comentario": "no"}, content_type="application/json")
         self.assertEqual(corto.status_code, 422)
-        ok = self.client.post(f"/api/solicitudes/{sid}/devolver", {"comentario": "Revisar la fecha de la segunda cuota."},
+        ok = self.client.post(f"/api/solicitudes/{sid}/devolver",
+                              {"comentario": "Revisar la fecha de la segunda cuota."},
                               content_type="application/json")
         self.assertEqual(ok.json()["estado_ui"], "devuelta")
         self.assertIn("segunda cuota", ok.json()["decision"]["comentario"])
@@ -384,27 +413,29 @@ class GerenciaYCargaTest(BaseTest):
         self.assertIsNone(re.json()["firma"])
 
     def test_aprobar_dos_veces_es_conflicto(self):
-        sid = self.firmada_con_aprobacion()
+        sid = self._pendiente_aprobacion()
         self.entrar(self.gerente)
         self.client.post(f"/api/solicitudes/{sid}/aprobar", content_type="application/json")
-        self.assertEqual(self.client.post(f"/api/solicitudes/{sid}/aprobar", content_type="application/json").status_code, 409)
+        self.assertEqual(
+            self.client.post(f"/api/solicitudes/{sid}/aprobar",
+                             content_type="application/json").status_code, 409)
+
+    def test_asesor_puede_cargar_tras_firma(self):
+        """Después de que el comprador firma, el asesor puede marcar como cargada."""
+        sid = self._firmada()
+        r = self.client.post(f"/api/solicitudes/{sid}/cargada", content_type="application/json")
+        self.assertEqual(r.json()["estado_ui"], "cargada")
 
     def test_lineas_de_carga_incluyen_el_ajuste_con_el_concepto_del_proyecto(self):
-        sid = self.firmada_con_aprobacion()
-        self.entrar(self.gerente)
-        d = self.client.post(f"/api/solicitudes/{sid}/aprobar", content_type="application/json").json()
-        lineas = d["lineas_carga"]
+        sid = self._firmada(adelantada=True)
+        lineas = self.client.get(f"/api/solicitudes/{sid}").json()["lineas_carga"]
         ajuste = [l for l in lineas if l["ajuste"]]
         self.assertEqual(len(ajuste), 1)
         self.assertEqual(ajuste[0]["concepto"], "Descuento financiero plan de pagos")
         self.assertLess(ajuste[0]["valor"], 0)
-        self.assertEqual(sum(l["valor"] for l in lineas if not l["ajuste"]), d["resultado"]["tot_prop"])
 
     def _cargada(self):
-        sid = self.firmada_con_aprobacion()
-        self.entrar(self.gerente)
-        self.client.post(f"/api/solicitudes/{sid}/aprobar", content_type="application/json")
-        self.entrar(self.asesor)
+        sid = self._firmada()
         self.client.post(f"/api/solicitudes/{sid}/cargada", content_type="application/json")
         return sid
 

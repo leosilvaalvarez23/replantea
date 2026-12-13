@@ -69,6 +69,7 @@ def estado_ui(s: Solicitud) -> str:
         "aprobada": "por_enviar",
         "rechazada": "devuelta",
         "pendiente_firma": "enviada",
+        "anulada": "anulada",
         "firmada": "por_cargar",
         "rechazada_comprador": "rechazada_comprador",
         "cargada": "cargada",
@@ -165,6 +166,11 @@ def analisis_a_dict(a: AnalisisNegocio) -> dict:
         "pagado": a.tot_rec, "credito": a.credito, "fecha_credito": a.fecha_credito,
         "fecha_limite": a.fecha_limite, "recaudo": a.recaudo, "cuotas": a.cuotas,
     }
+
+
+def tabla_liquidacion_dict(s: Solicitud) -> list:
+    from engine.analisis import tabla_liquidacion
+    return tabla_liquidacion(s.negocio, cfg_de(s.proyecto), hoy())
 
 
 # ---------------------------------------------------------------------------
@@ -403,17 +409,25 @@ def _hash_otp(s: Solicitud, codigo: str) -> str:
     return hashlib.sha256(f"{settings.SECRET_KEY}:{s.id}:{codigo}".encode()).hexdigest()
 
 
-def generar_codigo(s: Solicitud) -> dict:
-    """Genera y envía el OTP para firmar el plan ya guardado por el asesor."""
+def generar_codigo(s: Solicitud, propuesta_items: list) -> dict:
+    """Valida la propuesta del comprador, la guarda y envía el OTP."""
     exigir_firmable(s)
     if not s.comprador_correo:
         raise ErrorNegocio(422, "No hay un correo registrado para enviarte el código. Habla con tu asesor.")
+
+    a = analisis_de(s)
+    propuesta = normalizar_propuesta(propuesta_items, a, s.proyecto)
+    _, r = evaluar(s, propuesta)
+    if not r.valido:
+        raise ErrorNegocio(422, "El plan tiene errores.", r.errores)
+
+    s.plan_propuesto = propuesta
 
     codigo = f"{secrets.randbelow(10 ** 6):06d}"
     s.otp_hash = _hash_otp(s, codigo)
     s.otp_vence = timezone.now() + timedelta(minutes=OTP_MINUTOS)
     s.otp_intentos = 0
-    s.save(update_fields=["otp_hash", "otp_vence", "otp_intentos"])
+    s.save(update_fields=["plan_propuesto", "otp_hash", "otp_vence", "otp_intentos"])
 
     send_mail(
         subject="Tu código para firmar la propuesta de plan de pagos",

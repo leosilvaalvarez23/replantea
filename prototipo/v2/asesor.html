@@ -187,6 +187,7 @@ const ESTADOS = {
   verificada: 'Verificada',
   devuelta: 'Devuelta por gerencia',
   rechazada_comprador: 'Rechazada por comprador',
+  anulada: 'Anulada',
   vencida: 'Link vencido',
 };
 const FILTROS = [
@@ -347,7 +348,8 @@ function _evalResHTML(res, creditoOrig = 0) {
     ? `<div class="aviso ok"><p>El comprador ahorra <b>${fmt(-aj)}</b>.${res.requiere_aprobacion ? ' Gerencia debe aprobarlo antes de enviarlo al comprador.' : ''}</p></div>`
     : tipo === 'sobre' ? `<div class="aviso mora"><p>El comprador paga <b>${fmt(aj)} de más</b>.</p></div>`
     : `<div class="aviso ok"><p>Sin cambio en el valor total.</p></div>`;
-  if (creditoOrig > 0 && Math.abs(res.nuevo_credito - creditoOrig) > 1) html += `<div class="aviso cred" style="margin-top:8px"><p>El crédito ${res.nuevo_credito < creditoOrig ? 'bajaría' : 'subiría'} a <b>${fmt(res.nuevo_credito)}</b>. Informar al banco.</p></div>`;
+  if (creditoOrig > 0 && Math.abs(res.nuevo_credito - creditoOrig) > 1)
+    html += `<div class="aviso cred" style="margin-top:8px"><p>El crédito pasa de <b>${fmt(creditoOrig)}</b> a <b>${fmt(res.nuevo_credito)}</b>. Informar al banco.</p></div>`;
   return html;
 }
 
@@ -539,8 +541,13 @@ function pintarDetalle(d) {
       case 'por_enviar':
         accion = `<h2>Aprobada. Envía al comprador</h2><p>Gerencia aprobó la propuesta. Genera el link para que el comprador la revise y firme.</p><div class="btns"><button class="btn" data-act="enviar_comprador" type="button">Enviar al comprador</button></div>`;
         break;
-      case 'enviada':
-        accion = `<h2>Esperando la firma del comprador</h2><p>Comparte este link. Vence el ${fLarga(dia(d.vence_en))}.</p><div class="link-box"><input readonly value="${esc(url)}" aria-label="Link del comprador"><button class="btn sec" data-act="copiar-link" type="button">Copiar</button></div>`;
+      case 'enviada': {
+        const puedeAnular = USUARIO.rol === 'gerente' || USUARIO.rol === 'administrador';
+        const btnAnular = puedeAnular ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)"><button class="txt-btn" data-act="anular" type="button" style="color:var(--sobre)">Anular solicitud</button></div>' : '';
+        accion = '<h2>Esperando la firma del comprador</h2><p>Comparte este link. Vence el ' + fLarga(dia(d.vence_en)) + '.</p><div class="link-box"><input readonly value="' + esc(url) + '" aria-label="Link del comprador"><button class="btn sec" data-act="copiar-link" type="button">Copiar</button></div>' + btnAnular;
+        break; }
+      case 'anulada':
+        accion = `<h2>Solicitud anulada</h2><div class="aviso err"><p>Esta solicitud fue anulada. El comprador ve un mensaje indicando que el proceso ya no está activo.</p></div>`;
         break;
       case 'por_cargar':
         accion = `<h2>Carga el plan en IngeMAX</h2><p>Usa estos conceptos tal cual: deben coincidir exactamente.</p>
@@ -570,6 +577,8 @@ function pintarDetalle(d) {
   }
 
   const firma = d.firma ? `<section class="card"><h2>Firma del comprador</h2><dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div><div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono" title="${esc(d.firma.hash)}">${esc(d.firma.hash.slice(0, 16))}…</dd></div></dl></section>` : '';
+
+
   UI.det = d;
   $('#app').innerHTML = `
   <p class="migas"><a href="#/">← Solicitudes</a></p>
@@ -739,6 +748,10 @@ document.addEventListener('click', async e => {
       catch (x) { if (x.status === 401) return mostrarError(x); toast(x.message); }
       finally { UI.ocupado = false; }
       break; }
+    case 'anular': {
+      if (!confirm(`¿Anular la solicitud de ${esc(d.comprador.nombre)} (${esc(d.inmueble || 'Venta ' + d.id_venta)})?\nEl comprador verá un mensaje indicando que el proceso ya no está activo.`)) break;
+      sobreSolicitud('anular', 'Solicitud anulada.');
+      break; }
   }
 });
 document.addEventListener('keydown', e => {
@@ -781,7 +794,7 @@ async function render() {
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 (async () => {
-  USUARIO = await exigirSesion(['asesor', 'gerente']);
+  USUARIO = await exigirSesion(['asesor', 'gerente', 'administrador']);
   if (!USUARIO) return;
   pintarCabecera(USUARIO, '/app/asesor.html');
   render();

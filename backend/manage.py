@@ -1,6 +1,10 @@
 #!/usr/bin/env python
 import os
 import sys
+from pathlib import Path
+
+# engine/ vive en la raíz del repo, un nivel arriba de backend/
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
 def main():
