@@ -29,7 +29,7 @@ from .models import Solicitud
 LINK_DIAS = 7
 OTP_MINUTOS = 10
 OTP_MAX_INTENTOS = 5
-ESTADOS_ABIERTOS_PARA_DUPLICADO = ("verificada", "rechazada", "rechazada_comprador")
+ESTADOS_ABIERTOS_PARA_DUPLICADO = ("verificada", "rechazada", "rechazada_comprador", "anulada")
 
 
 class ErrorNegocio(Exception):
