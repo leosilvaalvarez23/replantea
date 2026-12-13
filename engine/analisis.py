@@ -13,7 +13,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Optional
 
-from .engine import ConfigProyecto, ResultadoEvaluar, anticipos_historicos, evaluar
+from .engine import ConfigProyecto, ResultadoEvaluar, days360, evaluar, liquidacion
 
 
 def _redondear(x: float) -> int:
@@ -174,37 +174,19 @@ def calcular(
     valor_credito = negocio.get("valor_credito") or 0
     nuevo_cred = max(0, valor_credito - excedente)
 
-    # El motor ve la cuota inicial propuesta + el crédito ya reducido por el excedente.
-    # El crédito se ancla a la última fecha propuesta si su fecha ya pasó: evita que
-    # una fecha de escrituración pasada genere un cargo artificial en el saldo.
-    primera_prop = min((p["fecha"] for p in propuesta), default=corte)
-    ultima_prop  = max((p["fecha"] for p in propuesta), default=corte)
-    fecha_cred_vpn = max(a.fecha_credito, ultima_prop) if a.fecha_credito else ultima_prop
-
+    # El motor ve el plan original completo vs (recaudo real + propuesta nueva).
+    # Usar el historial completo —no solo a.base— garantiza que los adelantos
+    # históricos (recaudo anticipado) generen el mismo descuento que el Excel.
     prop_motor = [{"fecha": p["fecha"], "valor": p["valor"]} for p in propuesta]
     if a.credito > 0:
-        prop_motor.append({"fecha": fecha_cred_vpn, "valor": nuevo_cred})
-
-    # Para el VPN las vencidas se anclan a la primera fecha propuesta, no a corte.
-    # Así el plan base (init_propuesta) tiene VPN = 0 y el motor solo mide los
-    # cambios reales del asesor. La mora de IngeMAX ya cubre el atraso pasado.
-    base_vpn = [
-        {"fecha": primera_prop if b.get("vencida") else b["fecha"], "valor": b["valor"]}
-        for b in a.base if not b.get("_credito")
-    ]
+        prop_motor.append({"fecha": a.fecha_credito, "valor": nuevo_cred})
+    pactado_motor = [{"fecha": p["fecha_pp"], "valor": p["valor"]}
+                     for p in negocio.get("plan_pagos", [])]
     if a.credito > 0:
-        base_vpn.append({"fecha": fecha_cred_vpn, "valor": a.credito})
-
-    # Descuento por recaudo que supera el plan acumulado (J < 0): se usa el plan
-    # completo para capturar pagos que cubren cuotas futuras aún no vencidas.
-    # La mora de los períodos atrasados la cobra IngeMAX por separado.
-    pactado_full = [
-        {"fecha": p["fecha_pp"], "valor": p["valor"]}
-        for p in negocio.get("plan_pagos", [])
-    ]
-    desc_hist = anticipos_historicos(pactado_full, a.recaudo, cfg.tasa_cia) if pactado_full else 0.0
-
-    ev = evaluar(base_vpn, [], prop_motor, cfg, negocio["valor_venta"], anticipos=desc_hist)
+        pactado_motor.append({"fecha": a.fecha_credito, "valor": a.credito})
+    recaudo_motor = [{"fecha": r["fecha"], "valor": r["valor"]}
+                     for r in negocio.get("recaudo", [])]
+    ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"])
 
     # El ajuste (descuento o cargo) se absorbe en el crédito (última cuota).
     # Se combina con el excedente en un solo max(0, …) para que un excedente
