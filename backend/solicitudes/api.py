@@ -395,6 +395,11 @@ def verificar(request, solicitud_id: str):
     return {"verificacion": resultado, "solicitud": _detalle(s)}
 
 
+@router.post("/{solicitud_id}/anular", auth=solo_gerente)
+def anular(request, solicitud_id: str):
+    return _detalle(sv.anular(_obtener(request, solicitud_id)))
+
+
 @router.post("/{solicitud_id}/aprobar", auth=solo_gerente)
 def aprobar(request, solicitud_id: str):
     return _detalle(sv.aprobar(_obtener(request, solicitud_id), request.auth))

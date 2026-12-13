@@ -73,6 +73,7 @@ def estado_ui(s: Solicitud) -> str:
         "rechazada_comprador": "rechazada_comprador",
         "cargada": "cargada",
         "verificada": "verificada",
+        "anulada": "anulada",
     }[s.estado]
 
 
@@ -258,6 +259,16 @@ def enviar_a_comprador(s: Solicitud) -> Solicitud:
     s.vence_en = timezone.now() + timedelta(days=LINK_DIAS)
     s.otp_hash, s.otp_vence, s.otp_intentos = "", None, 0
     s.save()
+    return s
+
+
+def anular(s: Solicitud) -> Solicitud:
+    """Gerencia anula una solicitud enviada que el comprador aún no ha firmado."""
+    if s.estado != "pendiente_firma":
+        raise ErrorNegocio(409, "Solo se puede anular una solicitud enviada al comprador que aún no ha firmado.")
+    s.estado = "anulada"
+    s.otp_hash, s.otp_vence, s.otp_intentos = "", None, 0
+    s.save(update_fields=["estado", "otp_hash", "otp_vence", "otp_intentos"])
     return s
 
 
