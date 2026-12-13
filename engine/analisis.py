@@ -173,6 +173,7 @@ class ResultadoCalculo:
     excedente: int        # lo que la propuesta paga por encima de la cuota inicial pendiente
     nuevo_cred: float     # el excedente se descuenta del crédito
     errores: list
+    tabla_hist: list = field(default_factory=list)  # filas de liquidación del historial (sin propuesta)
 
     @property
     def valido(self) -> bool:
@@ -207,6 +208,16 @@ def calcular(
                      for r in negocio.get("recaudo", [])]
     ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"])
 
+    # Tabla de liquidación del historial (plan pactado vs recaudo real, sin propuesta).
+    # Es la réplica de la planilla Excel: muestra D, F, H (interés) y saldo de capital J.
+    liq_hist = liquidacion(pactado_motor, recaudo_motor, cfg.tasa_cia, cfg.tasa_cliente)
+    tabla_hist = [
+        {"fecha": r.fecha, "D": _redondear(r.D), "F": _redondear(r.F),
+         "H": _redondear(r.H), "J": _redondear(r.J)}
+        for r in liq_hist.filas
+        if r.D or r.F  # omitir filas de relleno vacías
+    ]
+
     # El ajuste (descuento o cargo) se absorbe en el crédito (última cuota).
     # Se combina con el excedente en un solo max(0, …) para que un excedente
     # mayor que el crédito no deje que un cargo lo lleve de vuelta a positivo.
@@ -227,5 +238,5 @@ def calcular(
 
     return ResultadoCalculo(
         ev=ev, tot_prop=tot_prop, dif=dif, excedente=excedente,
-        nuevo_cred=nuevo_cred, errores=errores,
+        nuevo_cred=nuevo_cred, errores=errores, tabla_hist=tabla_hist,
     )

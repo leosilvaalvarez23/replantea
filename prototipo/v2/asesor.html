@@ -605,6 +605,27 @@ function pintarDetalle(d) {
       <table class="tabla comp"><thead><tr><th>Fecha</th><th class="der">Valor</th><th>Concepto</th></tr></thead>
       <tbody>${d.analisis.recaudo.map(p => `<tr><td>${dmy(p.fecha)}</td><td class="der">${num(p.valor)}</td><td>${esc(p.concepto || '')}</td></tr>`).join('')}</tbody></table>
     </section>` : ''}
+    ${r && r.tabla_hist && r.tabla_hist.length ? (() => {
+      const totalH = r.tabla_hist.reduce((s, f) => s + f.H, 0);
+      return `<section class="card">
+        <h2>Liquidación de saldo <span style="font-weight:400;font-size:14px;color:#52646C">(interés histórico ${fmt(totalH)})</span></h2>
+        <table class="tabla comp"><thead>
+          <tr><th>Fecha</th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Interés período</th><th class="der">Saldo capital</th></tr>
+        </thead><tbody>${r.tabla_hist.map(f => `<tr>
+          <td>${dmy(f.fecha)}</td>
+          <td class="der">${f.D ? num(f.D) : '—'}</td>
+          <td class="der">${f.F ? num(f.F) : '—'}</td>
+          <td class="der" style="${f.H < 0 ? 'color:var(--ahorro)' : f.H > 0 ? 'color:var(--sobre)' : ''}">${f.H ? (f.H < 0 ? '−' : '') + num(Math.abs(f.H)) : '—'}</td>
+          <td class="der" style="${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
+        </tr>`).join('')}</tbody>
+        <tfoot><tr>
+          <td colspan="3">Total interés histórico</td>
+          <td class="der" style="font-weight:600;${totalH < 0 ? 'color:var(--ahorro)' : totalH > 0 ? 'color:var(--sobre)' : ''}">${totalH < 0 ? '−' : ''}${num(Math.abs(totalH))}</td>
+          <td></td>
+        </tr></tfoot>
+        </table>
+      </section>`;
+    })() : ''}
   </div><div class="pila">
     <section class="card accion">${accion}</section>
     <section class="card"><h2>Avance</h2><ol class="tiempo">${tiempoHTML}</ol></section>

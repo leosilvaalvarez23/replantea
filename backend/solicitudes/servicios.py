@@ -155,6 +155,7 @@ def resultado_a_dict(r: ResultadoCalculo) -> dict:
         "anticipos": r.ev.anticipos,
         "tot_prop": r.tot_prop, "dif": r.dif, "excedente": r.excedente,
         "nuevo_credito": r.nuevo_cred, "errores": r.errores, "valido": r.valido,
+        "tabla_hist": r.tabla_hist,
     }
 
 
