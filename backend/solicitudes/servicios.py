@@ -162,7 +162,7 @@ def analisis_a_dict(a: AnalisisNegocio) -> dict:
     return {
         "pendiente": a.pend, "vencido": a.vencido, "mora": a.mora, "saldo": a.saldo,
         "pagado": a.tot_rec, "credito": a.credito, "fecha_credito": a.fecha_credito,
-        "fecha_limite": a.fecha_limite, "recaudo": a.recaudo,
+        "fecha_limite": a.fecha_limite, "recaudo": a.recaudo, "cuotas": a.cuotas,
     }
 
 

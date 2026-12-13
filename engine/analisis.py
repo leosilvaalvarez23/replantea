@@ -53,6 +53,7 @@ class AnalisisNegocio:
     mora: int             # mora pendiente de cobrar, según IngeMAX
     fecha_limite: Optional[str]
     recaudo: list = field(default_factory=list)
+    cuotas: list = field(default_factory=list)   # plan completo con estado FIFO
 
 
 def analizar(negocio: dict, corte: str) -> AnalisisNegocio:
@@ -69,12 +70,29 @@ def analizar(negocio: dict, corte: str) -> AnalisisNegocio:
     # El recaudo cubre las cuotas más antiguas primero (FIFO)
     disponible = sum(r["valor"] for r in recaudo)
     pend = []
+    cuotas = []
     for p in sorted(pactado, key=lambda x: x["fecha"]):
         usado = min(disponible, p["valor"])
         disponible -= usado
         resto = p["valor"] - usado
         if resto > 0.5:
             pend.append({**p, "valor": resto, "vencida": p["fecha"] < corte})
+        if resto <= 0.5:
+            estado = "pagada"
+        elif p["fecha"] < corte:
+            estado = "vencida"
+        elif usado > 0:
+            estado = "parcial"
+        else:
+            estado = "pendiente"
+        # int_mora del plan original (si viene, para mostrar en el historial)
+        orig = next((o for o in negocio.get("plan_pagos", []) if o.get("fecha_pp") == p["fecha"]), {})
+        cuotas.append({
+            "fecha": p["fecha"], "concepto": p.get("concepto", ""),
+            "valor": p["valor"], "pagado": _redondear(usado), "saldo": _redondear(resto),
+            "int_mora": orig.get("int_mora") or 0,
+            "estado": estado,
+        })
 
     tot_pact = sum(p["valor"] for p in pactado)
     tot_rec = sum(r["valor"] for r in recaudo)
@@ -119,6 +137,7 @@ def analizar(negocio: dict, corte: str) -> AnalisisNegocio:
         mora=_redondear(mora),
         fecha_limite=fecha_limite,
         recaudo=recaudo,
+        cuotas=cuotas,
     )
 
 
