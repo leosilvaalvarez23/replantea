@@ -16,7 +16,7 @@ from proyectos.models import ProyectoConfig
 from usuarios.models import Usuario
 
 from .lectores import ArchivoInvalido, leer
-from .models import ConceptoFiducia, PagoFiducia
+from .models import ArchivoFiducia, ConceptoFiducia, PagoFiducia
 
 
 # ---------------------------------------------------------------------------
@@ -141,7 +141,8 @@ NEGOCIOS = {
 class RecaudosApiTest(TestCase):
     def setUp(self):
         cache.clear()
-        ProyectoConfig.objects.create(nombre="Proyecto Prueba", id_imx=99, tasa_cliente=0.01, dias_gracia=5)
+        ProyectoConfig.objects.create(nombre="Proyecto Prueba", id_imx=99, tasa_cliente=0.01, dias_gracia=5,
+                                      interes_minimo=0)
         self.gerente = Usuario.objects.create_user("gerente1", password="x", rol="gerente")
         self.asesor = Usuario.objects.create_user("asesor1", password="x", rol="asesor")
         for nombre, fn in (("fetch_proyectos", lambda: [{"id": 99}, {"id": 98}]),
@@ -241,12 +242,66 @@ class RecaudosApiTest(TestCase):
         self.assertEqual(ConceptoFiducia.objects.get(fiducia="davivienda", codigo="77").concepto, "Aporte Apto")
         self.assertEqual(PagoFiducia.objects.get(id=p["id"]).decision, "incluir")
 
-    def test_eliminar_solo_antes_de_generar(self):
+    def test_eliminar_no_borra_y_solo_antes_de_generar(self):
         d = self.subir(excel_alianza([(ENC_A, 1, "APORTES", 1_000_000, 11)]))
         self.assertEqual(self.client.get(f"/api/recaudos/archivos/{d['id']}/excel?proyecto=99").status_code, 200)
         self.assertEqual(self.client.delete(f"/api/recaudos/archivos/{d['id']}").status_code, 409)
-        d2 = self.subir(excel_alianza([(ENC_B, 1, "APORTES", 7, 99)]), nombre="otro.xlsx")
+        datos2 = excel_alianza([(ENC_B, 1, "APORTES", 7, 99)])
+        d2 = self.subir(datos2, nombre="otro.xlsx")
         self.assertEqual(self.client.delete(f"/api/recaudos/archivos/{d2['id']}").status_code, 200)
+        # sigue en la base, oculto de la lista y solo de consulta
+        self.assertTrue(ArchivoFiducia.objects.filter(id=d2["id"]).exclude(eliminado_en=None).exists())
+        self.assertNotIn(d2["id"], [a["id"] for a in self.client.get("/api/recaudos/archivos").json()])
+        self.assertIn(d2["id"], [a["id"] for a in self.client.get("/api/recaudos/archivos?eliminados=true").json()])
+        self.assertEqual(self.patch(d2["pagos"][0]["id"], decision="omitir").status_code, 409)
+        self.assertEqual(self.client.get(f"/api/recaudos/archivos/{d2['id']}/bitacora").json()[0]["accion"], "eliminar")
+        # un archivo eliminado no cuenta como "ya subido"
+        self.subir(datos2, nombre="otro.xlsx")
+
+    def test_interes_menor_al_minimo_se_condona(self):
+        ProyectoConfig.objects.filter(id_imx=99).update(interes_minimo=18000)
+        d = self.subir(excel_alianza([(ENC_A, 1, "APORTES", 1_000_000, 11)]))
+        p = self.pago(d, ENC_A)
+        self.assertEqual((p["interes_sugerido"], p["interes"]), (0, 0))
+        cond = [x for x in p["alertas"] if x["codigo"] == "condonado"][0]
+        self.assertFalse(cond["bloquea"])
+        self.assertIn("$3.333", cond["texto"])
+        self.assertIn("$18.000", cond["texto"])
+        self.assertEqual(p["decision"], "incluir")            # no exige decisión
+        # el gerente puede cobrarlo igual
+        p = self.pago(self.patch(p["id"], interes=3333).json(), ENC_A)
+        self.assertEqual(p["interes"], 3333)
+        # con un mínimo menor, vuelve a sugerirse
+        ProyectoConfig.objects.filter(id_imx=99).update(interes_minimo=1000)
+        p = self.pago(self.client.post(f"/api/recaudos/archivos/{d['id']}/validar").json(), ENC_A)
+        self.assertEqual(p["interes_sugerido"], 3333)
+
+    def test_bitacora_y_versiones_del_excel(self):
+        d = self.subir(excel_alianza([(ENC_A, 1, "APORTES", 1_000_000, 11), ("19999999999", 1, "APORTES", 5, 12)]))
+        a, sin = self.pago(d, ENC_A), self.pago(d, "19999999999")
+        self.patch(sin["id"], decision="omitir")
+        self.patch(a["id"], interes=1000)
+        self.patch(a["id"], interes=1000)                       # sin cambio: no se registra
+        r1 = self.client.get(f"/api/recaudos/archivos/{d['id']}/excel?proyecto=99")
+        self.patch(a["id"], interes=0)
+        d = self.client.get(f"/api/recaudos/archivos/{d['id']}").json()
+        self.assertTrue(d["proyectos"][0]["cambio_desde_generacion"])
+        r2 = self.client.get(f"/api/recaudos/archivos/{d['id']}/excel?proyecto=99")
+        self.assertIn("_v2.xlsx", r2["Content-Disposition"])
+        d = self.client.get(f"/api/recaudos/archivos/{d['id']}").json()
+        self.assertEqual([g["version"] for g in d["generaciones"]], [2, 1])
+        self.assertFalse(d["proyectos"][0]["cambio_desde_generacion"])
+        # la versión 1 se descarga tal como se generó (con el interés de 1.000)
+        v1 = self.client.get(f"/api/recaudos/generaciones/{d['generaciones'][1]['id']}/excel")
+        filas = list(openpyxl.load_workbook(io.BytesIO(v1.content)).active.iter_rows(values_only=True))
+        self.assertEqual([(f[3], f[9]) for f in filas[1:]], [(999_000, "Aporte Apto"), (1_000, "Intereses")])
+        self.assertEqual(v1.content[:2], r1.content[:2])
+        ev = self.client.get(f"/api/recaudos/archivos/{d['id']}/bitacora").json()
+        self.assertEqual([e["accion"] for e in ev][::-1],
+                         ["subir", "decision", "interes", "generar", "interes", "generar", "descargar"])
+        interes = [e for e in ev if e["accion"] == "interes"][-1]
+        self.assertEqual((interes["antes"], interes["despues"], interes["usuario"]), ("3333.00", "1000", "gerente1"))
+        self.assertEqual(interes["pago"]["encargo"], ENC_A)
 
     def test_un_excel_por_proyecto_de_ingemax(self):
         d = self.subir(excel_alianza([(ENC_A, 1, "APORTES", 1_000_000, 11), (ENC_DOBLE, 1, "APORTES", 700_000, 12)]))

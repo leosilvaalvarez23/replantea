@@ -15,6 +15,7 @@ import io
 import re
 import unicodedata
 from collections import defaultdict
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.core.cache import cache
@@ -26,7 +27,7 @@ from engine.engine import liquidacion
 from proyectos.models import ProyectoConfig
 
 from .lectores import Lectura, leer, normalizar_encargo
-from .models import ArchivoFiducia, ConceptoFiducia, PagoFiducia
+from .models import ArchivoFiducia, ConceptoFiducia, EventoRecaudo, GeneracionExcel, PagoFiducia
 
 CONCEPTO_INTERESES = "Intereses"
 CLAVE_INDICE = "recaudos:indice_encargos"
@@ -54,6 +55,17 @@ class ErrorRecaudo(Exception):
     def __init__(self, mensaje: str, status: int = 400, **extra):
         super().__init__(mensaje)
         self.mensaje, self.status, self.extra = mensaje, status, extra
+
+
+def registrar(a: ArchivoFiducia, usuario, accion: str, pago=None, antes=None, despues=None, **detalle):
+    """Deja constancia en la bitácora del archivo."""
+    EventoRecaudo.objects.create(archivo=a, pago=pago, usuario=usuario, accion=accion,
+                                 antes=antes, despues=despues, detalle=detalle)
+
+
+def exigir_vivo(a: ArchivoFiducia) -> None:
+    if a.eliminado_en:
+        raise ErrorRecaudo("Este archivo fue eliminado: solo se puede consultar.", 409)
 
 
 def huella(contenido: bytes) -> str:
@@ -142,8 +154,8 @@ def interes_sugerido(negocio: dict, cfg: ProyectoConfig, fecha: str, valores_mis
 
 def _repetido(contenido: bytes, lect: Lectura):
     h = huella(contenido)
-    previo = (ArchivoFiducia.objects.filter(sha256=h).first()
-              or ArchivoFiducia.objects.filter(nombre=lect.nombre_archivo).first())
+    vivos = ArchivoFiducia.objects.filter(eliminado_en=None)
+    previo = vivos.filter(sha256=h).first() or vivos.filter(nombre=lect.nombre_archivo).first()
     return h, previo
 
 
@@ -171,16 +183,19 @@ def subir(contenido: bytes, nombre: str, usuario, confirmar: bool = False) -> Ar
         for m in lect.movimientos
     ])
     validar(a)
+    registrar(a, usuario, "subir", pagos=len(lect.movimientos), total=str(lect.total_leido),
+              subido_de_nuevo=bool(previo))
     return a
 
 
-def validar(a: ArchivoFiducia, forzar_indice: bool = False) -> None:
+def validar(a: ArchivoFiducia, forzar_indice: bool = False, usuario=None) -> None:
     """Cruza cada pago con IngeMAX y recalcula alertas e interés sugerido.
 
     Conserva lo que el usuario ya decidió (negocio elegido, interés corregido y la
     decisión, si el pago sigue teniendo las mismas alertas que bloquean).
     """
     pagos = list(a.pagos.all())
+    antes = {p.id: p.decision for p in pagos}
     conceptos = {c.codigo: c.concepto for c in ConceptoFiducia.objects.filter(fiducia=a.fiducia)}
     encontrados = _buscar({normalizar_encargo(p.encargo) for p in pagos}, forzar_indice)
     negs = _Negocios()
@@ -242,6 +257,10 @@ def validar(a: ArchivoFiducia, forzar_indice: bool = False) -> None:
         elif p.decision == PagoFiducia.INCLUIR and (b & IMPIDEN_INCLUIR or not b <= set(p.confirmadas)):
             p.decision = PagoFiducia.PENDIENTE     # hay una alerta que el usuario no ha visto
         p.save()
+    if usuario:
+        cambios = [p.id for p in pagos if antes[p.id] != p.decision]
+        registrar(a, usuario, "validar", decisiones_cambiadas=len(cambios),
+                  por_decidir=sum(p.decision == PagoFiducia.PENDIENTE for p in pagos))
 
 
 def _alerta(x, p) -> dict:
@@ -257,6 +276,7 @@ def _alerta(x, p) -> dict:
 def _cargado_antes(a: ArchivoFiducia, p: PagoFiducia) -> str | None:
     """Nombre del archivo anterior que ya traía este pago (y no se omitió)."""
     qs = PagoFiducia.objects.exclude(archivo=a).exclude(decision=PagoFiducia.OMITIR).filter(
+        archivo__eliminado_en=None).filter(
         archivo__subido_en__lt=a.subido_en if a.subido_en else timezone.now())
     if a.fiducia == "alianza" and p.comprobante:
         qs = qs.filter(archivo__fiducia="alianza", comprobante=p.comprobante)
@@ -293,6 +313,11 @@ def _intereses(pagos, negs: _Negocios, cfgs: dict) -> None:
             sug = interes_sugerido(n, cfg, fecha.isoformat(), [float(p.valor) for p in del_dia], list(previos))
             for p, s in zip(del_dia, sug):
                 p.interes_sugerido = _pesos(s)
+                if 0 < p.interes_sugerido < cfg.interes_minimo:      # política de condonación del proyecto
+                    p.alertas.append({"codigo": "condonado", "bloquea": False, "texto":
+                                      f"Interés calculado ${p.interes_sugerido:,.0f}, menor al mínimo de "
+                                      f"${cfg.interes_minimo:,.0f} del proyecto: se condona.".replace(",", ".")})
+                    p.interes_sugerido = Decimal(0)
                 if not p.interes_editado:
                     p.interes = p.interes_sugerido
             previos += [{"fecha": fecha.isoformat(), "valor": float(p.valor)} for p in del_dia]
@@ -312,7 +337,7 @@ def bloqueantes(p: PagoFiducia) -> set:
     return {x["codigo"] for x in p.alertas if x.get("bloquea")}
 
 
-def decidir(p: PagoFiducia, decision: str) -> None:
+def decidir(p: PagoFiducia, decision: str, usuario) -> None:
     if decision not in (PagoFiducia.INCLUIR, PagoFiducia.OMITIR):
         raise ErrorRecaudo("La decisión debe ser incluir u omitir.", 422)
     impide = bloqueantes(p) & IMPIDEN_INCLUIR
@@ -322,35 +347,47 @@ def decidir(p: PagoFiducia, decision: str) -> None:
                   "sin_concepto": "primero define el concepto",
                   "valor": "el valor no es válido"}
         raise ErrorRecaudo("No se puede incluir: " + "; ".join(textos[c] for c in sorted(impide)) + ".", 409)
+    previa = p.decision
     p.decision = decision
     p.confirmadas = sorted(bloqueantes(p)) if decision == PagoFiducia.INCLUIR else []
     p.save(update_fields=["decision", "confirmadas"])
+    if previa != decision:
+        registrar(p.archivo, usuario, "decision", pago=p, antes=previa, despues=decision,
+                  alertas_aceptadas=p.confirmadas)
 
 
-def corregir_interes(p: PagoFiducia, interes) -> None:
+def corregir_interes(p: PagoFiducia, interes, usuario) -> None:
     v = Decimal(str(interes)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
     if v < 0 or v > p.valor:
         raise ErrorRecaudo("El interés debe estar entre 0 y el valor del pago.", 422)
+    if v != p.interes:
+        registrar(p.archivo, usuario, "interes", pago=p, antes=str(p.interes), despues=str(v),
+                  sugerido=str(p.interes_sugerido) if p.interes_sugerido is not None else None)
     p.interes = v
     p.interes_editado = p.interes_sugerido is None or v != p.interes_sugerido
     p.save(update_fields=["interes", "interes_editado"])
 
 
-def elegir_negocio(p: PagoFiducia, proyecto_imx: int, id_venta: int) -> None:
+def elegir_negocio(p: PagoFiducia, proyecto_imx: int, id_venta: int, usuario) -> None:
     if not any(o["proyecto_imx"] == proyecto_imx and o["id_venta"] == id_venta for o in p.opciones):
         raise ErrorRecaudo("Ese negocio no tiene este encargo.", 422)
+    registrar(p.archivo, usuario, "negocio", pago=p, antes=p.id_venta, despues=id_venta,
+              proyecto_imx=proyecto_imx)
     p.proyecto_imx, p.id_venta = proyecto_imx, id_venta
     p.save(update_fields=["proyecto_imx", "id_venta"])
     validar(p.archivo)
 
 
-def definir_concepto(p: PagoFiducia, concepto: str) -> None:
+def definir_concepto(p: PagoFiducia, concepto: str, usuario) -> None:
     """Guarda el concepto del código de transacción (para este y los próximos archivos)."""
     concepto = " ".join((concepto or "").split())
     if not concepto or len(concepto) > 100:
         raise ErrorRecaudo("Escribe el concepto (máximo 100 caracteres).", 422)
+    previo = ConceptoFiducia.objects.filter(fiducia=p.archivo.fiducia, codigo=p.codigo).first()
     ConceptoFiducia.objects.update_or_create(fiducia=p.archivo.fiducia, codigo=p.codigo,
                                              defaults={"concepto": concepto})
+    registrar(p.archivo, usuario, "concepto", pago=p, antes=previo.concepto if previo else None,
+              despues=concepto, codigo=p.codigo, transaccion=p.transaccion)
     validar(p.archivo)
 
 
@@ -358,8 +395,15 @@ def definir_concepto(p: PagoFiducia, concepto: str) -> None:
 # Excel de carga para IngeMAX
 # ---------------------------------------------------------------------------
 
+def _serial(lineas: list) -> list:
+    return [{**l, "valor": str(l["valor"]), "fecha": l["fecha"].isoformat()} for l in lineas]
+
+
 def proyectos_carga(a: ArchivoFiducia) -> list:
-    """Proyectos de IngeMAX con pagos incluidos: cada uno se carga con su propio Excel."""
+    """Proyectos de IngeMAX con pagos incluidos: cada uno se carga con su propio Excel.
+
+    Indica la última versión generada y si algo cambió desde entonces.
+    """
     grupos: dict = {}
     for p in a.pagos.filter(decision=PagoFiducia.INCLUIR).order_by("fila"):
         g = grupos.setdefault(p.proyecto_imx, {"proyecto_imx": p.proyecto_imx, "nombre": p.proyecto_nombre,
@@ -368,11 +412,18 @@ def proyectos_carga(a: ArchivoFiducia) -> list:
         g["valor"] += p.valor
         g["interes"] += p.interes
         g["nombre"] = g["nombre"] or p.proyecto_nombre
+    ultimas = {}
+    for gen in a.generaciones.select_related("usuario").order_by("fecha"):
+        ultimas[gen.proyecto_imx] = gen
     out = []
     for g in grupos.values():
-        gen = (a.generados or {}).get(str(g["proyecto_imx"]))
+        gen = ultimas.get(g["proyecto_imx"])
+        previo = (a.generados or {}).get(str(g["proyecto_imx"])) if not gen else None   # antes de guardar versiones
         out.append({**g, "valor": float(g["valor"]), "interes": float(g["interes"]),
-                    "generado_en": gen and gen["en"], "generado_por": gen and gen["por"]})
+                    "generado_en": gen.fecha.isoformat() if gen else previo and previo["en"],
+                    "generado_por": (gen.usuario.get_full_name() or gen.usuario.username) if gen else previo and previo["por"],
+                    "version": gen.version if gen else 0,
+                    "cambio_desde_generacion": bool(gen) and gen.lineas != _serial(lineas_carga(a, g["proyecto_imx"]))})
     return sorted(out, key=lambda g: g["nombre"])
 
 
@@ -389,17 +440,10 @@ def lineas_carga(a: ArchivoFiducia, proyecto_imx: int) -> list:
     return out
 
 
-def generar_excel(a: ArchivoFiducia, usuario, proyecto_imx: int) -> tuple[str, bytes]:
+def _excel(lineas_serial: list) -> bytes:
+    """Arma el Excel de carga (10 columnas de la macro) a partir de las líneas guardadas."""
     import openpyxl
     from openpyxl.styles import Font
-
-    pend = a.pagos.filter(decision=PagoFiducia.PENDIENTE).count()
-    if pend:
-        raise ErrorRecaudo(f"Faltan {pend} pago{'s' if pend != 1 else ''} por decidir.", 409)
-    lineas = lineas_carga(a, proyecto_imx)
-    if not lineas:
-        raise ErrorRecaudo("No hay pagos incluidos de ese proyecto para cargar.", 409)
-    nombre_proy = a.pagos.filter(proyecto_imx=proyecto_imx).values_list("proyecto_nombre", flat=True).first() or ""
 
     wb = openpyxl.Workbook()
     ws = wb.active
@@ -407,9 +451,9 @@ def generar_excel(a: ArchivoFiducia, usuario, proyecto_imx: int) -> tuple[str, b
     ws.append(COLUMNAS)
     for c in ws[1]:
         c.font = Font(bold=True)
-    for l in lineas:
+    for l in lineas_serial:
         ws.append([l["encargo"], l["documento"], l["nombre"], float(l["valor"]), l["transaccion"],
-                   l["estado"], l["nombre_estado"], l["fecha"], l["comprobante"], l["concepto"]])
+                   l["estado"], l["nombre_estado"], date.fromisoformat(l["fecha"]), l["comprobante"], l["concepto"]])
     for fila in ws.iter_rows(min_row=2):
         for j in (0, 1, 4, 8):
             fila[j].number_format = "@"
@@ -419,11 +463,53 @@ def generar_excel(a: ArchivoFiducia, usuario, proyecto_imx: int) -> tuple[str, b
         ws.column_dimensions[letra].width = ancho
     buf = io.BytesIO()
     wb.save(buf)
+    return buf.getvalue()
 
-    a.generado_por, a.generado_en = usuario, timezone.now()
-    a.generados = {**(a.generados or {}), str(proyecto_imx): {
-        "por": usuario.get_full_name() or usuario.username, "en": a.generado_en.isoformat()}}
-    a.save(update_fields=["generado_por", "generado_en", "generados"])
+
+@transaction.atomic
+def generar_excel(a: ArchivoFiducia, usuario, proyecto_imx: int) -> tuple[str, bytes]:
+    exigir_vivo(a)
+    pend = a.pagos.filter(decision=PagoFiducia.PENDIENTE).count()
+    if pend:
+        raise ErrorRecaudo(f"Faltan {pend} pago{'s' if pend != 1 else ''} por decidir.", 409)
+    lineas = lineas_carga(a, proyecto_imx)
+    if not lineas:
+        raise ErrorRecaudo("No hay pagos incluidos de ese proyecto para cargar.", 409)
+    pagos = a.pagos.filter(decision=PagoFiducia.INCLUIR, proyecto_imx=proyecto_imx)
+    nombre_proy = pagos.values_list("proyecto_nombre", flat=True).first() or ""
+    version = a.generaciones.filter(proyecto_imx=proyecto_imx).count() + 1
+    if version == 1 and str(proyecto_imx) in (a.generados or {}):
+        version = 2                       # ya hubo una versión antes de que se guardaran las copias
     base = a.nombre.rsplit(".", 1)[0]
     proy = re.sub(r"[^A-Za-z0-9]+", "_", unicodedata.normalize("NFKD", nombre_proy).encode("ascii", "ignore").decode()).strip("_")
-    return f"{base}_{proy or proyecto_imx}_PAGOS.xlsx", buf.getvalue()
+    nombre = f"{base}_{proy or proyecto_imx}_PAGOS" + (f"_v{version}" if version > 1 else "") + ".xlsx"
+    serial = _serial(lineas)
+    gen = GeneracionExcel.objects.create(
+        archivo=a, proyecto_imx=proyecto_imx, proyecto_nombre=nombre_proy, version=version,
+        nombre_archivo=nombre, lineas=serial, pagos=pagos.count(),
+        total=sum((p.valor for p in pagos), Decimal(0)), intereses=sum((p.interes for p in pagos), Decimal(0)),
+        usuario=usuario)
+    a.generado_por, a.generado_en = usuario, gen.fecha
+    a.generados = {**(a.generados or {}), str(proyecto_imx): {
+        "por": usuario.get_full_name() or usuario.username, "en": gen.fecha.isoformat()}}
+    a.save(update_fields=["generado_por", "generado_en", "generados"])
+    registrar(a, usuario, "generar", proyecto_imx=proyecto_imx, proyecto=nombre_proy, version=version,
+              generacion=gen.id, pagos=gen.pagos, total=str(gen.total), intereses=str(gen.intereses))
+    return nombre, _excel(serial)
+
+
+def descargar_generacion(gen: GeneracionExcel, usuario) -> tuple[str, bytes]:
+    """Vuelve a descargar exactamente lo que se generó en esa versión."""
+    registrar(gen.archivo, usuario, "descargar", proyecto_imx=gen.proyecto_imx, proyecto=gen.proyecto_nombre,
+              version=gen.version, generacion=gen.id)
+    return gen.nombre_archivo, _excel(gen.lineas)
+
+
+def eliminar(a: ArchivoFiducia, usuario) -> None:
+    """No borra: oculta el archivo y deja el rastro. Si ya se generó un Excel, no se permite."""
+    exigir_vivo(a)
+    if a.generaciones.exists() or a.generados:
+        raise ErrorRecaudo("Ya se generó el Excel de carga de este archivo: no se puede eliminar.", 409)
+    a.eliminado_en, a.eliminado_por = timezone.now(), usuario
+    a.save(update_fields=["eliminado_en", "eliminado_por"])
+    registrar(a, usuario, "eliminar")

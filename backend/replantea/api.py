@@ -118,7 +118,7 @@ def yo(request):
 
 CAMPOS_PROYECTO = (
     "id", "id_imx", "nombre", "tasa_cia", "tasa_cliente",
-    "tope_pct", "umbral_pct", "cuota_min", "concepto", "concepto_abono", "dias_gracia", "activo",
+    "tope_pct", "umbral_pct", "cuota_min", "concepto", "concepto_abono", "dias_gracia", "interes_minimo", "activo",
 )
 
 
@@ -141,6 +141,7 @@ class ProyectoUpdateSchema(Schema):
     concepto: Optional[str] = None
     concepto_abono: Optional[str] = None
     dias_gracia: Optional[int] = None
+    interes_minimo: Optional[int] = None
     activo: Optional[bool] = None
 
 
@@ -177,6 +178,8 @@ def update_proyecto(request, proyecto_id: int, data: ProyectoUpdateSchema):
             raise HttpError(422, f"{k}: debe estar entre 0 y 20 % del valor de venta.")
     if "dias_gracia" in campos and not (0 <= campos["dias_gracia"] <= 30):
         raise HttpError(422, "dias_gracia: debe estar entre 0 y 30 días.")
+    if "interes_minimo" in campos and not (0 <= campos["interes_minimo"] <= 1_000_000):
+        raise HttpError(422, "interes_minimo: debe estar entre 0 y 1.000.000 de pesos.")
     if "cuota_min" in campos and campos["cuota_min"] < 0:
         raise HttpError(422, "cuota_min: no puede ser negativa.")
     for k in ("concepto", "concepto_abono"):

@@ -24,6 +24,10 @@ class ProyectoConfig(models.Model):
         default=5, verbose_name="Días de gracia",
         help_text="Como el gap de IngeMAX: días antes o después del vencimiento sin descuento ni interés.",
     )
+    interes_minimo = models.PositiveIntegerField(
+        default=18000, verbose_name="Interés mínimo a cobrar",
+        help_text="Los intereses de mora de un pago menores a este valor se condonan (no se cobran).",
+    )
     activo = models.BooleanField(default=True)
 
     class Meta:

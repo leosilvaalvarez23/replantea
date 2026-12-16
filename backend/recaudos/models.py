@@ -41,6 +41,10 @@ class ArchivoFiducia(models.Model):
     generado_en = models.DateTimeField(null=True, blank=True)
     # Un Excel por proyecto de IngeMAX: {"<id proyecto>": {"por": "...", "en": "ISO"}}
     generados = models.JSONField(default=dict, blank=True)
+    # Eliminar no borra: el archivo se oculta y queda el rastro
+    eliminado_en = models.DateTimeField(null=True, blank=True)
+    eliminado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True,
+                                      blank=True, related_name="+")
 
     class Meta:
         verbose_name = "Archivo de fiducia"
@@ -91,3 +95,45 @@ class PagoFiducia(models.Model):
     @property
     def capital(self):
         return self.valor - self.interes
+
+
+class GeneracionExcel(models.Model):
+    """Copia exacta de cada Excel de carga generado (las líneas, no el binario)."""
+    archivo = models.ForeignKey(ArchivoFiducia, on_delete=models.PROTECT, related_name="generaciones")
+    proyecto_imx = models.IntegerField()
+    proyecto_nombre = models.CharField(max_length=200, blank=True)
+    version = models.PositiveIntegerField()
+    nombre_archivo = models.CharField(max_length=255)
+    lineas = models.JSONField()
+    pagos = models.PositiveIntegerField()
+    total = models.DecimalField(max_digits=16, decimal_places=2)
+    intereses = models.DecimalField(max_digits=16, decimal_places=2)
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    fecha = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Excel generado"
+        verbose_name_plural = "Excel generados"
+        ordering = ["-fecha"]
+
+
+class EventoRecaudo(models.Model):
+    """Bitácora: quién hizo qué, cuándo, y el valor anterior y nuevo."""
+    ACCIONES = [
+        ("subir", "Subió el archivo"), ("validar", "Validó con IngeMAX"), ("decision", "Cambió la decisión"),
+        ("interes", "Cambió el interés"), ("negocio", "Eligió el negocio"), ("concepto", "Definió el concepto"),
+        ("generar", "Generó el Excel"), ("descargar", "Descargó una versión anterior"), ("eliminar", "Eliminó el archivo"),
+    ]
+    archivo = models.ForeignKey(ArchivoFiducia, on_delete=models.PROTECT, related_name="eventos")
+    pago = models.ForeignKey(PagoFiducia, on_delete=models.PROTECT, null=True, blank=True, related_name="eventos")
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    fecha = models.DateTimeField(auto_now_add=True)
+    accion = models.CharField(max_length=20, choices=ACCIONES)
+    antes = models.JSONField(null=True, blank=True)
+    despues = models.JSONField(null=True, blank=True)
+    detalle = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = "Evento de recaudo"
+        verbose_name_plural = "Bitácora de recaudos"
+        ordering = ["-fecha", "-id"]

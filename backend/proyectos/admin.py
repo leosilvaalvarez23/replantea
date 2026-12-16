@@ -9,7 +9,7 @@ class ProyectoConfigAdmin(admin.ModelAdmin):
     list_filter = ("activo",)
     fieldsets = (
         (None, {"fields": ("nombre", "id_imx", "activo")}),
-        ("Tasas", {"fields": ("tasa_cia", "tasa_cliente", "dias_gracia")}),
+        ("Tasas", {"fields": ("tasa_cia", "tasa_cliente", "dias_gracia", "interes_minimo")}),
         ("Límites", {"fields": ("tope_pct", "umbral_pct", "cuota_min")}),
         ("Conceptos IngeMAX", {"fields": ("concepto", "concepto_abono")}),
     )

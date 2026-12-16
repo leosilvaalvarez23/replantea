@@ -105,6 +105,9 @@ main{max-width:1320px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .alerta select,.alerta input{padding:4px 8px;border:1.5px solid var(--gris-suave);border-radius:var(--radio-p);background:#fff;font-size:13.5px}
 .proys{display:grid;gap:8px}
 .proy{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;border:1.5px solid var(--linea);border-radius:var(--radio-m)}
+.punto.eli{background:var(--gris)}
+.bitacora{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0;font-size:14px}
+.bitacora li{padding:8px 0;border-top:1px solid var(--linea)}
 .pie{position:sticky;bottom:0;background:var(--papel);border-radius:var(--radio-g);padding:14px 22px;box-shadow:0 -2px 0 var(--linea);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .pie .res{flex:1;min-width:240px;font-size:14px;color:#41545D}
 .pie .res b{color:var(--tinta)}
@@ -124,7 +127,7 @@ main{max-width:1320px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 <script src="/app/api.js"></script>
 <script>
 /* ═══════════ ESTADO ═══════════ */
-const UI = { lista: [], sel: null, det: null, filtro: 'todos', ocupado: false, subiendo: false, repetido: null, borrar: false };
+const UI = { lista: [], sel: null, det: null, filtro: 'todos', ocupado: false, subiendo: false, repetido: null, borrar: false, eliminados: false, bitacora: null };
 const pesos = v => '$ ' + num(v);
 const fechaHora = s => new Date(s).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const bloquea = p => p.alertas.some(a => a.bloquea);
@@ -136,13 +139,14 @@ function mostrarError(e) {
 
 /* ═══════════ LISTA ═══════════ */
 async function cargar(sel) {
-  UI.lista = await API.get('/recaudos/archivos');
+  UI.lista = await API.get('/recaudos/archivos' + (UI.eliminados ? '?eliminados=true' : ''));
   UI.sel = sel || (UI.lista.find(a => a.id === UI.sel) ? UI.sel : (UI.lista[0] && UI.lista[0].id)) || null;
   render();
   if (UI.sel) await detalle(UI.sel);
 }
 
 function estadoArchivo(a) {
+  if (a.eliminado_en) return { t: 'Eliminado', c: 'eli' };
   const P = a.proyectos || [], gen = P.filter(g => g.generado_en).length;
   if (P.length && gen === P.length) return { t: P.length > 1 ? `${gen} Excel generados` : 'Excel generado', c: 'gen' };
   if (gen) return { t: `Excel ${gen} de ${P.length}`, c: 'gen' };
@@ -166,9 +170,10 @@ function render() {
     <ul class="lista" aria-label="Archivos subidos">${UI.lista.map(a => { const e = estadoArchivo(a); return `<li><button type="button" data-sel="${a.id}" aria-current="${a.id === UI.sel}">
       <span class="fila"><b>${esc(a.fiducia_nombre)}</b><span>${fmtM(a.total_leido)}</span></span><span class="sub">Pagos del ${a.fecha_archivo ? dmy(a.fecha_archivo) : '—'}</span>
       <span class="sub">${a.pagos} pago${a.pagos === 1 ? '' : 's'} · ${esc(a.proyecto_fiducia || '')}</span>
-      <span class="sub">Subido ${fechaHora(a.subido_en)}</span><span style="margin-top:4px"><span class="chip"><span class="punto ${e.c}"></span>${e.t}</span></span></button></li>`; }).join('')}</ul>
+      <span class="sub">Subido ${fechaHora(a.subido_en)}</span><span style="margin-top:4px"><span class="chip"><span class="punto ${e.c}"></span>${e.t}</span></span></button></li>`; }).join('')}
+      <li><button class="txt-btn" style="width:auto;padding:6px 4px;background:none;border:0;display:inline" data-act="ver-eliminados" type="button">${UI.eliminados ? '← Volver a los archivos' : 'Ver archivos eliminados'}</button></li></ul>
     <div id="detalle"></div></div>`
-    : `<div class="card vacio"><p>Todavía no se ha subido ningún archivo de fiducia.</p></div>`;
+    : `<div class="card vacio"><p>${UI.eliminados ? 'No hay archivos eliminados.' : 'Todavía no se ha subido ningún archivo de fiducia.'}</p><button class="txt-btn" data-act="ver-eliminados" type="button">${UI.eliminados ? '← Volver a los archivos' : 'Ver archivos eliminados'}</button></div>`;
   $('#app').innerHTML = `<div class="cab"><div><h1>Recaudos de fiducia</h1><p>Sube el archivo de pagos, revisa cada pago con su negocio y genera el Excel para cargar en IngeMAX.</p></div></div>${subida}${lista}`;
 }
 
@@ -207,7 +212,7 @@ function filaPago(p, editable) {
 
 function pintarDetalle() {
   const d = UI.det, cont = $('#detalle'); if (!d || !cont) return;
-  const editable = true;
+  const editable = !d.eliminado_en;
   const conAl = d.pagos.filter(p => p.alertas.length);
   const porDec = d.pagos.filter(p => p.decision === 'pendiente');
   const vis = UI.filtro === 'pend' ? porDec : UI.filtro === 'alertas' ? conAl : d.pagos;
@@ -219,6 +224,7 @@ function pintarDetalle() {
       ${(() => { const e = estadoArchivo(d); return `<span class="chip"><span class="punto ${e.c}"></span>${e.t}</span>`; })()}</div>
       <div class="cifras"><div><span>Pagos</span><strong>${d.pagos.length}</strong></div><div><span>Total leído</span><strong>${pesos(d.total_leido)}</strong>${cuadre}</div>
         <div><span>Intereses incluidos</span><strong>${pesos(d.interes_incluido)}</strong></div><div><span>Por decidir</span><strong class="${porDec.length ? 'mal-t' : 'ok-t'}">${porDec.length}</strong></div></div>
+      ${d.eliminado_en ? `<div class="aviso amb"><p><b>Archivo eliminado</b> por ${esc(d.eliminado_por)} el ${fechaHora(d.eliminado_en)} · solo se puede consultar.</p></div>` : ''}
       ${d.avisos.map(a => `<div class="aviso amb"><p>${esc(a)}</p></div>`).join('')}
 
     </section>
@@ -232,14 +238,49 @@ function pintarDetalle() {
     ${d.proyectos.length ? `<section class="card"><h2 style="font-size:20px">Excel de carga por proyecto</h2>
       <p class="sub" style="margin:4px 0 10px">Cada proyecto se importa por separado en IngeMAX.${porDec.length ? ` <b class="mal-t">Decide los ${porDec.length} pago${porDec.length === 1 ? '' : 's'} pendientes antes de generar.</b>` : ''}</p>
       <div class="proys">${d.proyectos.map(g => `<div class="proy"><div><b>${esc(g.nombre || 'Proyecto ' + g.proyecto_imx)}</b>
-        <span class="sub">${g.pagos} pago${g.pagos === 1 ? '' : 's'} · ${pesos(g.valor)} · intereses ${pesos(g.interes)}${g.generado_en ? ` · <span class="ok-t">generado por ${esc(g.generado_por)} ${fechaHora(g.generado_en)}</span>` : ''}</span></div>
-        <button class="btn ${g.generado_en ? 'sec' : ''} peq" type="button" data-excel="${g.proyecto_imx}" ${porDec.length || UI.ocupado ? 'disabled' : ''}>${g.generado_en ? 'Generar de nuevo' : 'Generar Excel'}</button></div>`).join('')}</div>
-      ${d.proyectos.some(g => g.generado_en) ? '<p class="sub" style="margin:10px 0 0">Si cambias algo después de generar, vuelve a generar el Excel de ese proyecto.</p>' : ''}</section>` : ''}
+        <span class="sub">${g.pagos} pago${g.pagos === 1 ? '' : 's'} · ${pesos(g.valor)} · intereses ${pesos(g.interes)}${g.generado_en ? ` · <span class="ok-t">${g.version ? `versión ${g.version} ` : 'Excel '}generado por ${esc(g.generado_por)} ${fechaHora(g.generado_en)}</span>` : ''}</span>
+        ${g.cambio_desde_generacion ? '<span class="pend">Cambió después de la última versión: genera una nueva antes de cargar en IngeMAX.</span>' : ''}</div>
+        ${editable ? `<button class="btn ${g.generado_en && !g.cambio_desde_generacion ? 'sec' : ''} peq" type="button" data-excel="${g.proyecto_imx}" ${porDec.length || UI.ocupado ? 'disabled' : ''}>${g.generado_en ? 'Generar versión nueva' : 'Generar Excel'}</button>` : ''}</div>`).join('')}</div></section>` : ''}
+    <section class="card"><div class="cab-d"><h2 style="font-size:20px">Historial</h2>
+      ${UI.bitacora ? '' : '<button class="txt-btn" data-act="bitacora" type="button">Ver bitácora completa</button>'}</div>
+      ${d.generaciones.length ? `<p class="sub" style="margin:6px 0 8px">Excel generados: cada versión se guarda tal como se descargó.</p>
+        <div class="proys">${d.generaciones.map(g => `<div class="proy"><div><b>${esc(g.proyecto || 'Proyecto ' + g.proyecto_imx)} · versión ${g.version}</b>
+          <span class="sub">${fechaHora(g.fecha)} · ${esc(g.usuario)} · ${g.pagos} pago${g.pagos === 1 ? '' : 's'} · ${pesos(g.total)} · intereses ${pesos(g.intereses)}</span></div>
+          <button class="btn sec peq" type="button" data-gen="${g.id}">Descargar esta versión</button></div>`).join('')}</div>` : '<p class="sub" style="margin:6px 0 0">Todavía no se ha generado ningún Excel de este archivo.</p>'}
+      ${UI.bitacora ? `<ol class="bitacora">${UI.bitacora.map(e => `<li><span class="sub">${fechaHora(e.fecha)} · ${esc(e.usuario)}</span>${textoEvento(e)}</li>`).join('')}</ol>` : ''}
+    </section>
     <div class="pie"><div class="res">Se cargarán <b>${d.incluidos} pago${d.incluidos === 1 ? '' : 's'}</b> por <b>${pesos(d.valor_incluido)}</b> (intereses ${pesos(d.interes_incluido)})${d.omitidos ? ` · ${d.omitidos} omitido${d.omitidos === 1 ? '' : 's'}` : ''}${porDec.length ? ` · <b class="mal-t">faltan ${porDec.length} por decidir</b>` : ''}.</div>
-      ${UI.borrar ? `<span>¿Eliminar este archivo y sus pagos de Replantea?</span><button class="btn peq" style="background:var(--sobre)" data-act="borrar-si" type="button">Eliminar</button><button class="btn sec peq" data-act="borrar-no" type="button">Cancelar</button>`
-      : `${d.generado_en ? '' : '<button class="txt-btn rojo" data-act="borrar" type="button">Eliminar archivo</button>'}
-      <button class="btn sec" data-act="validar" type="button" ${UI.ocupado ? 'disabled' : ''}>Volver a validar con IngeMAX</button>`}</div>
+      ${UI.borrar ? `<span>¿Eliminar este archivo? Se oculta de la lista y queda en la bitácora.</span><button class="btn peq" style="background:var(--sobre)" data-act="borrar-si" type="button">Eliminar</button><button class="btn sec peq" data-act="borrar-no" type="button">Cancelar</button>`
+      : editable ? `${d.generaciones.length ? '' : '<button class="txt-btn rojo" data-act="borrar" type="button">Eliminar archivo</button>'}
+      <button class="btn sec" data-act="validar" type="button" ${UI.ocupado ? 'disabled' : ''}>Volver a validar con IngeMAX</button>` : ''}</div>
   </div>`;
+}
+
+const DEC = { incluir: 'Incluir', omitir: 'Omitir', pendiente: 'Por decidir' };
+function textoEvento(e) {
+  const d = e.detalle || {}, p = e.pago;
+  const pago = p ? `Encargo …${esc(p.encargo.slice(-4))} (${esc(p.nombre)}, ${pesos(p.valor)}): ` : '';
+  switch (e.accion) {
+    case 'subir': return `Subió el archivo: ${d.pagos} pago${d.pagos === 1 ? '' : 's'} por ${pesos(Number(d.total))}${d.subido_de_nuevo ? ' (confirmó subirlo de nuevo)' : ''}.`;
+    case 'validar': return `Validó con IngeMAX: ${d.decisiones_cambiadas} decisión${d.decisiones_cambiadas === 1 ? '' : 'es'} cambiaron; ${d.por_decidir} por decidir.`;
+    case 'decision': return `${pago}${DEC[e.antes] || e.antes} → <b>${DEC[e.despues] || e.despues}</b>${d.alertas_aceptadas && d.alertas_aceptadas.length ? ' (aceptó las alertas)' : ''}.`;
+    case 'interes': return `${pago}intereses ${pesos(Number(e.antes))} → <b>${pesos(Number(e.despues))}</b>${d.sugerido != null ? ` (sugerido ${pesos(Number(d.sugerido))})` : ''}.`;
+    case 'negocio': return `${pago}eligió el negocio #${esc(e.despues)}.`;
+    case 'concepto': return `Código ${esc(d.codigo)} (${esc(d.transaccion)}): concepto ${e.antes ? `«${esc(e.antes)}» → ` : ''}<b>«${esc(e.despues)}»</b>.`;
+    case 'generar': return `Generó el Excel de <b>${esc(d.proyecto)}</b>, versión ${d.version}: ${d.pagos} pago${d.pagos === 1 ? '' : 's'} por ${pesos(Number(d.total))}.`;
+    case 'descargar': return `Descargó la versión ${d.version} del Excel de ${esc(d.proyecto)}.`;
+    case 'eliminar': return 'Eliminó el archivo.';
+    default: return esc(e.accion_texto);
+  }
+}
+
+async function descargar(url) {
+  const r = await fetch(url, { credentials: 'same-origin' });
+  if (!r.ok) { let m = `Error ${r.status}`; try { m = (await r.json()).detail || m; } catch (e) { /* sin cuerpo */ } throw Object.assign(new Error(m), { status: r.status }); }
+  const nombre = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'pagos.xlsx';
+  const href = URL.createObjectURL(await r.blob());
+  const a = document.createElement('a'); a.href = href; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 2000);
 }
 
 /* ═══════════ ACCIONES ═══════════ */
@@ -261,7 +302,7 @@ async function subir(archivo, confirmar) {
 
 async function cambiar(id, datos) {
   if (UI.ocupado) return; UI.ocupado = true;
-  try { UI.det = await API.patch('/recaudos/pagos/' + id, datos); pintarDetalle(); actualizarLista(); }
+  try { UI.det = await API.patch('/recaudos/pagos/' + id, datos); if (UI.bitacora) UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`); pintarDetalle(); actualizarLista(); }
   catch (e) { mostrarError(e); pintarDetalle(); }
   finally { UI.ocupado = false; }
 }
@@ -275,21 +316,17 @@ function actualizarLista() {
 async function descargarExcel(proyecto) {
   UI.ocupado = true; pintarDetalle();
   try {
-    const r = await fetch(`/api/recaudos/archivos/${UI.sel}/excel?proyecto=${proyecto}`, { credentials: 'same-origin' });
-    if (!r.ok) { let m = `Error ${r.status}`; try { m = (await r.json()).detail || m; } catch (e) { /* sin cuerpo */ } throw Object.assign(new Error(m), { status: r.status }); }
-    const nombre = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'pagos.xlsx';
-    const url = URL.createObjectURL(await r.blob());
-    const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    toast('Excel de carga generado.');
+    await descargar(`/api/recaudos/archivos/${UI.sel}/excel?proyecto=${proyecto}`);
+    toast('Excel de carga generado.'); if (UI.bitacora) UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`);
     UI.ocupado = false; await cargar(UI.sel);
   } catch (e) { UI.ocupado = false; pintarDetalle(); mostrarError(e); }
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-sel],[data-act],[data-dec],[data-filtro],[data-sug],[data-guardar-concepto],[data-excel]'); if (!t) return;
+  const t = e.target.closest('[data-sel],[data-act],[data-dec],[data-filtro],[data-sug],[data-guardar-concepto],[data-excel],[data-gen]'); if (!t) return;
   if (t.dataset.excel) return descargarExcel(t.dataset.excel);
-  if (t.dataset.sel) { UI.sel = Number(t.dataset.sel); UI.filtro = 'todos'; UI.borrar = false; render(); return detalle(UI.sel).catch(mostrarError); }
+  if (t.dataset.gen) { try { await descargar(`/api/recaudos/generaciones/${t.dataset.gen}/excel`); toast('Versión descargada.'); if (UI.bitacora) { UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`); pintarDetalle(); } } catch (err) { mostrarError(err); } return; }
+  if (t.dataset.sel) { UI.sel = Number(t.dataset.sel); UI.filtro = 'todos'; UI.borrar = false; UI.bitacora = null; render(); return detalle(UI.sel).catch(mostrarError); }
   if (t.dataset.filtro) { UI.filtro = t.dataset.filtro; return pintarDetalle(); }
   if (t.dataset.dec) return cambiar(t.dataset.id, { decision: t.dataset.dec });
   if (t.dataset.sug) { const p = UI.det.pagos.find(x => x.id == t.dataset.sug); return cambiar(p.id, { interes: p.interes_sugerido }); }
@@ -304,9 +341,11 @@ document.addEventListener('click', async e => {
       finally { UI.ocupado = false; pintarDetalle(); }
       return;
     case 'borrar': UI.borrar = true; return pintarDetalle();
+    case 'bitacora': try { UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`); pintarDetalle(); } catch (err) { mostrarError(err); } return;
+    case 'ver-eliminados': UI.eliminados = !UI.eliminados; UI.sel = null; UI.bitacora = null; return cargar().catch(mostrarError);
     case 'borrar-no': UI.borrar = false; return pintarDetalle();
     case 'borrar-si':
-      try { await API.delete('/recaudos/archivos/' + UI.sel); UI.borrar = false; UI.sel = null; toast('Archivo eliminado.'); await cargar(); }
+      try { await API.delete('/recaudos/archivos/' + UI.sel); UI.borrar = false; UI.sel = null; UI.bitacora = null; toast('Archivo eliminado. Queda en «Ver archivos eliminados».'); await cargar(); }
       catch (err) { mostrarError(err); }
       return;
   }
