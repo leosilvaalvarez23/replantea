@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recaudos de fiducia · Viviendas y Proyectos</title>
+<link rel="icon" type="image/svg+xml" href="/app/img/icono-vyp.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fondo:#EBF0F2;--papel:#FFFFFF;--tinta:#17262E;--pizarra:#174250;--gris:#898E91;--gris-suave:#C9D1D5;--linea:#D5DDE1;
+  --ahorro:#2F7D32;--ahorro-fondo:#E4F1E3;--sobre:#8E2450;--sobre-fondo:#F6E4EC;--ambar:#8A5A00;--ambar-fondo:#FBF0D5;
+  --radio-g:18px;--radio-m:10px;--radio-p:6px;
+  --f-texto:'Onest',system-ui,sans-serif;--f-marca:'Barlow Condensed','Arial Narrow',sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:400 15px/1.5 var(--f-texto);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--pizarra);outline-offset:2px;border-radius:var(--radio-p)}
+a{color:var(--pizarra)}
+h1,h2,h3{margin:0}
+h1{font:700 32px/1.1 var(--f-marca);color:var(--pizarra);letter-spacing:.01em}
+h2{font:700 24px/1.1 var(--f-marca);color:var(--pizarra);letter-spacing:.01em}
+.top{background:var(--papel);border-bottom:1px solid var(--linea)}
+.top .in{max-width:1320px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:32px}
+.logo{height:42px;display:block}
+.nav{display:flex;gap:4px}
+.nav a{padding:8px 14px;border-radius:var(--radio-m);text-decoration:none;font-weight:500;color:#41545D}
+.nav a[aria-current=page]{background:var(--fondo);color:var(--pizarra)}
+.top .user{margin-left:auto;font-size:14px;color:#52646C}
+main{max-width:1320px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.cab p{margin:6px 0 0;color:#41545D}
+.btn{min-height:44px;padding:0 20px;border-radius:var(--radio-m);border:0;background:var(--pizarra);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover:not(:disabled){background:#0F3340}
+.btn:disabled{background:var(--gris-suave);color:#5B6B72;cursor:not-allowed}
+.btn.sec{background:var(--papel);color:var(--pizarra);border:2px solid var(--pizarra)}
+.btn.sec:hover:not(:disabled){background:var(--fondo)}
+.btn.peq{min-height:34px;padding:0 12px;font-size:14px}
+.txt-btn{background:none;border:0;padding:6px 4px;color:var(--pizarra);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.txt-btn.rojo{color:var(--sobre)}
+.card{background:var(--papel);border-radius:var(--radio-g);padding:22px}
+.sub{display:block;font-size:13px;color:#52646C}
+/* Subida */
+.subida{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.subida label.zona{flex:1;min-width:260px;display:flex;align-items:center;gap:12px;border:2px dashed var(--gris-suave);border-radius:var(--radio-m);padding:14px 16px;cursor:pointer;background:#F8FAFB}
+.subida label.zona:hover,.subida label.zona.sobre{border-color:var(--pizarra)}
+.subida input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.subida .ico{width:36px;height:36px;border-radius:50%;background:var(--fondo);display:grid;place-items:center;flex:none;color:var(--pizarra)}
+.pregunta{margin-top:14px;border-radius:var(--radio-m);background:var(--ambar-fondo);color:#5E3C00;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.pregunta p{margin:0;flex:1;min-width:240px}
+/* Maestro / detalle */
+.maestro{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lista button{width:100%;text-align:left;background:var(--papel);border:1.5px solid transparent;border-radius:var(--radio-m);padding:12px 14px;cursor:pointer;display:grid;gap:2px}
+.lista button:hover{border-color:var(--gris-suave)}
+.lista button[aria-current=true]{border-color:var(--pizarra);box-shadow:inset 0 0 0 1px var(--pizarra)}
+.lista b{font-weight:600;overflow-wrap:anywhere}
+.lista .fila{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.lista .fila>span{white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:var(--fondo);font-weight:500;font-size:13px;white-space:nowrap}
+.punto{width:9px;height:9px;border-radius:50%;background:#C58A12}.punto.ok{background:var(--ahorro)}.punto.gen{background:var(--pizarra)}
+.pila{display:grid;gap:16px;min-width:0}
+.pila>*,#detalle{min-width:0}
+.cab-d{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.cifras{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px}
+.cifras div{display:grid}
+.cifras span{font-size:13px;color:#52646C}
+.cifras strong{font-size:20px;font-weight:600}
+.ok-t{color:var(--ahorro)}.mal-t{color:var(--sobre)}
+.aviso{border-radius:var(--radio-m);padding:10px 14px;font-size:14px;margin-top:12px}
+.aviso p{margin:0}
+.aviso.amb{background:var(--ambar-fondo);color:#5E3C00}.aviso.ok{background:var(--ahorro-fondo);color:#1D5A20}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--linea);margin-bottom:6px}
+.tabs button{background:none;border:0;padding:8px 12px;margin-bottom:-2px;border-bottom:3px solid transparent;color:#41545D;font-weight:500;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--pizarra);border-bottom-color:var(--pizarra);font-weight:600}
+.tabs .n{color:#52646C;font-weight:400;margin-left:4px}
+.tabla-cont{overflow-x:auto}
+.tabla{width:100%;border-collapse:collapse;font-size:13.5px;min-width:740px}
+.tabla th{text-align:left;font-size:12.5px;font-weight:500;color:#52646C;padding:6px 6px;border-bottom:2px solid var(--pizarra);white-space:nowrap}
+.tabla td{padding:9px 6px;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabla .der{text-align:right}
+.tabla tr.omit td{color:#7A8A91}
+.tabla tr.omit .valor{text-decoration:line-through}
+.tabla tr.tiene-al td{border-bottom:0}
+.tabla tr.al td{padding-top:0;padding-bottom:12px}
+.enc{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.inp-int{width:92px;text-align:right;padding:5px 8px;border:1.5px solid var(--linea);border-radius:var(--radio-p);background:#F8FAFB}
+.inp-int:focus{border-color:var(--pizarra);background:#fff}
+.inp-int:disabled{background:none;border-color:transparent}
+.sug{font-size:12px;color:#52646C;white-space:nowrap}
+.seg{display:inline-flex;border:1.5px solid var(--gris-suave);border-radius:var(--radio-m);overflow:hidden}
+.seg button{background:var(--papel);border:0;padding:5px 10px;font-size:13px;font-weight:500;cursor:pointer;color:#41545D}
+.seg button+button{border-left:1.5px solid var(--gris-suave)}
+.seg button[aria-pressed=true].inc{background:var(--ahorro-fondo);color:#1D5A20}
+.seg button[aria-pressed=true].omi{background:#E6EAEC;color:#3B4A51}
+.seg button:disabled{cursor:not-allowed;opacity:.45}
+.pend{font-size:12px;font-weight:600;color:#8A5A00;display:block;margin-top:4px}
+.alertas{display:grid;gap:6px}
+.alerta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:var(--radio-p);padding:7px 10px;font-size:13.5px;background:var(--ambar-fondo);color:#5E3C00}
+.alerta.info{background:#EEF2F4;color:#41545D}
+.alerta .txt{flex:1;min-width:220px}
+.alerta select,.alerta input{padding:4px 8px;border:1.5px solid var(--gris-suave);border-radius:var(--radio-p);background:#fff;font-size:13.5px}
+.proys{display:grid;gap:8px}
+.proy{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 14px;border:1.5px solid var(--linea);border-radius:var(--radio-m)}
+.pie{position:sticky;bottom:0;background:var(--papel);border-radius:var(--radio-g);padding:14px 22px;box-shadow:0 -2px 0 var(--linea);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pie .res{flex:1;min-width:240px;font-size:14px;color:#41545D}
+.pie .res b{color:var(--tinta)}
+.vacio{padding:40px 16px;text-align:center;color:#52646C}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 18px;border-radius:var(--radio-m);font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+@media(max-width:1000px){.maestro{grid-template-columns:minmax(0,1fr)}.top .in{gap:16px;padding:10px 16px}main{padding:20px 16px 48px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in" id="cab"></div></header>
+<main id="app"><p class="vacio">Cargando…</p></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/app/motor.js"></script>
+<script src="/app/api.js"></script>
+<script>
+/* ═══════════ ESTADO ═══════════ */
+const UI = { lista: [], sel: null, det: null, filtro: 'todos', ocupado: false, subiendo: false, repetido: null, borrar: false };
+const pesos = v => '$ ' + num(v);
+const fechaHora = s => new Date(s).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const bloquea = p => p.alertas.some(a => a.bloquea);
+
+function mostrarError(e) {
+  if (e.status === 401) { location.replace('/app/login.html?next=' + encodeURIComponent(location.pathname)); return; }
+  toast(e.message);
+}
+
+/* ═══════════ LISTA ═══════════ */
+async function cargar(sel) {
+  UI.lista = await API.get('/recaudos/archivos');
+  UI.sel = sel || (UI.lista.find(a => a.id === UI.sel) ? UI.sel : (UI.lista[0] && UI.lista[0].id)) || null;
+  render();
+  if (UI.sel) await detalle(UI.sel);
+}
+
+function estadoArchivo(a) {
+  const P = a.proyectos || [], gen = P.filter(g => g.generado_en).length;
+  if (P.length && gen === P.length) return { t: P.length > 1 ? `${gen} Excel generados` : 'Excel generado', c: 'gen' };
+  if (gen) return { t: `Excel ${gen} de ${P.length}`, c: 'gen' };
+  if (a.por_decidir) return { t: `${a.por_decidir} por decidir`, c: '' };
+  return { t: 'Listo para generar', c: 'ok' };
+}
+
+function render() {
+  const subida = `<section class="card">
+    <div class="subida">
+      <label class="zona" id="zona" for="archivo"><span class="ico" aria-hidden="true">⇪</span>
+        <span><b>${UI.subiendo ? 'Leyendo y validando con IngeMAX…' : 'Elige el archivo de la fiducia'}</b>
+        <span class="sub">Alianza: el Excel de movimientos · Davivienda: el .zip o el TXT 2x63_Mov_Monetario</span></span></label>
+      <input type="file" id="archivo" accept=".xlsx,.zip,.txt" ${UI.subiendo ? 'disabled' : ''}>
+    </div>
+    ${UI.repetido ? `<div class="pregunta" role="alert"><p>${esc(UI.repetido.mensaje)}</p>
+      <button class="btn peq" data-act="subir-igual" type="button">Subirlo de nuevo</button>
+      <button class="btn sec peq" data-act="no-subir" type="button">Cancelar</button></div>` : ''}
+  </section>`;
+  const lista = UI.lista.length ? `<div class="maestro">
+    <ul class="lista" aria-label="Archivos subidos">${UI.lista.map(a => { const e = estadoArchivo(a); return `<li><button type="button" data-sel="${a.id}" aria-current="${a.id === UI.sel}">
+      <span class="fila"><b>${esc(a.fiducia_nombre)}</b><span>${fmtM(a.total_leido)}</span></span><span class="sub">Pagos del ${a.fecha_archivo ? dmy(a.fecha_archivo) : '—'}</span>
+      <span class="sub">${a.pagos} pago${a.pagos === 1 ? '' : 's'} · ${esc(a.proyecto_fiducia || '')}</span>
+      <span class="sub">Subido ${fechaHora(a.subido_en)}</span><span style="margin-top:4px"><span class="chip"><span class="punto ${e.c}"></span>${e.t}</span></span></button></li>`; }).join('')}</ul>
+    <div id="detalle"></div></div>`
+    : `<div class="card vacio"><p>Todavía no se ha subido ningún archivo de fiducia.</p></div>`;
+  $('#app').innerHTML = `<div class="cab"><div><h1>Recaudos de fiducia</h1><p>Sube el archivo de pagos, revisa cada pago con su negocio y genera el Excel para cargar en IngeMAX.</p></div></div>${subida}${lista}`;
+}
+
+/* ═══════════ DETALLE ═══════════ */
+async function detalle(id) {
+  const d = await API.get('/recaudos/archivos/' + id);
+  if (UI.sel !== id) return;
+  UI.det = d;
+  pintarDetalle();
+}
+
+function filaPago(p, editable) {
+  const omit = p.decision === 'omitir';
+  const negocio = p.id_venta ? `<b>${esc(p.inmueble || 'Negocio ' + p.id_venta)}</b><span class="sub">${esc(p.proyecto_nombre)} · #${p.id_venta}</span>` : '<span class="sub">Sin negocio</span>';
+  const interes = p.id_venta ? `<input class="inp-int" data-int="${p.id}" inputmode="numeric" value="${num(p.interes)}" aria-label="Intereses del pago de ${esc(p.nombre)}" ${editable && !omit ? '' : 'disabled'}>
+      ${p.interes_sugerido !== null && p.interes_editado ? `<span class="sug">Sugerido ${num(p.interes_sugerido)} · <button class="txt-btn" style="font-size:12px;padding:0" data-sug="${p.id}" type="button">usar</button></span>` : p.interes_sugerido === null ? '<span class="sug">Sin sugerencia</span>' : ''}` : '—';
+  const dec = `<div class="seg" role="group" aria-label="Decisión"><button class="inc" type="button" data-dec="incluir" data-id="${p.id}" aria-pressed="${p.decision === 'incluir'}" ${!editable || !p.puede_incluir ? 'disabled' : ''}>Incluir</button><button class="omi" type="button" data-dec="omitir" data-id="${p.id}" aria-pressed="${omit}" ${editable ? '' : 'disabled'}>Omitir</button></div>${p.decision === 'pendiente' ? '<span class="pend">Por decidir</span>' : ''}`;
+  const tieneAl = p.alertas.length > 0;
+  let html = `<tr class="${omit ? 'omit' : ''} ${tieneAl ? 'tiene-al' : ''}">
+    <td><span class="enc">${esc(p.encargo)}</span><span class="sub">${esc(p.nombre)}</span></td>
+    <td>${negocio}</td>
+    <td>${dmy(p.fecha)}<span class="sub">${esc(p.comprobante)}</span></td>
+    <td class="der valor">${num(p.valor)}</td>
+    <td class="der">${interes}</td>
+    <td class="der">${p.id_venta ? num(p.capital) : '—'}</td>
+    <td>${esc(p.concepto || '—')}<span class="sub">${esc(p.codigo)} ${esc(p.transaccion)}</span></td>
+    <td>${dec}</td></tr>`;
+  if (tieneAl) html += `<tr class="al"><td colspan="8"><div class="alertas">${p.alertas.map(a => {
+    let accion = '';
+    if (editable && a.codigo === 'varios_negocios') accion = `<select data-neg="${p.id}" aria-label="Negocio"><option value="">Elige el negocio…</option>${p.opciones.map(o => `<option value="${o.proyecto_imx}:${o.id_venta}">${esc(o.proyecto)} · ${esc(o.inmueble)} · #${o.id_venta} (${esc(o.estado)})</option>`).join('')}</select>`;
+    if (editable && a.codigo === 'sin_concepto') accion = `<input data-concepto="${p.id}" list="conceptos" placeholder="Concepto" aria-label="Concepto"><button class="btn peq" type="button" data-guardar-concepto="${p.id}">Guardar</button>`;
+    return `<div class="alerta ${a.bloquea ? '' : 'info'}"><span class="txt">${esc(a.texto)}</span>${accion}</div>`;
+  }).join('')}</div></td></tr>`;
+  return html;
+}
+
+function pintarDetalle() {
+  const d = UI.det, cont = $('#detalle'); if (!d || !cont) return;
+  const editable = true;
+  const conAl = d.pagos.filter(p => p.alertas.length);
+  const porDec = d.pagos.filter(p => p.decision === 'pendiente');
+  const vis = UI.filtro === 'pend' ? porDec : UI.filtro === 'alertas' ? conAl : d.pagos;
+  const cuadre = d.total_archivo === null ? '<span class="sub">El archivo no trae total</span>' : d.cuadra ? '<span class="ok-t">✓ Cuadra con el archivo</span>' : `<span class="mal-t">No cuadra: el archivo dice ${pesos(d.total_archivo)}</span>`;
+  const conceptos = [...new Set(d.pagos.map(p => p.concepto).filter(Boolean).concat(['Aporte Apto', 'Incremento Apto']))];
+  cont.innerHTML = `<div class="pila">
+    <section class="card"><div class="cab-d"><div><h2>${esc(d.fiducia_nombre)} · ${d.fecha_archivo ? fLarga(d.fecha_archivo) : ''}</h2>
+      <span class="sub">${esc(d.nombre)} · Proyecto fiducia ${esc(d.proyecto_fiducia || '—')} · Subido por ${esc(d.subido_por)} ${fechaHora(d.subido_en)}</span></div>
+      ${(() => { const e = estadoArchivo(d); return `<span class="chip"><span class="punto ${e.c}"></span>${e.t}</span>`; })()}</div>
+      <div class="cifras"><div><span>Pagos</span><strong>${d.pagos.length}</strong></div><div><span>Total leído</span><strong>${pesos(d.total_leido)}</strong>${cuadre}</div>
+        <div><span>Intereses incluidos</span><strong>${pesos(d.interes_incluido)}</strong></div><div><span>Por decidir</span><strong class="${porDec.length ? 'mal-t' : 'ok-t'}">${porDec.length}</strong></div></div>
+      ${d.avisos.map(a => `<div class="aviso amb"><p>${esc(a)}</p></div>`).join('')}
+
+    </section>
+    <section class="card">
+      <div class="tabs" role="tablist" aria-label="Filtro"><button role="tab" type="button" data-filtro="todos" aria-selected="${UI.filtro === 'todos'}">Todos<span class="n">${d.pagos.length}</span></button><button role="tab" type="button" data-filtro="pend" aria-selected="${UI.filtro === 'pend'}">Por decidir<span class="n">${porDec.length}</span></button><button role="tab" type="button" data-filtro="alertas" aria-selected="${UI.filtro === 'alertas'}">Con alertas<span class="n">${conAl.length}</span></button></div>
+      ${vis.length ? `<div class="tabla-cont"><table class="tabla"><thead><tr><th>Encargo · cliente</th><th>Negocio en IngeMAX</th><th>Fecha · comprobante</th><th class="der">Valor</th><th class="der">Intereses</th><th class="der">Capital</th><th>Concepto</th><th>Decisión</th></tr></thead>
+        <tbody>${vis.map(p => filaPago(p, editable)).join('')}</tbody></table></div>` : `<p class="vacio">${UI.filtro === 'pend' ? 'No hay pagos por decidir.' : 'Ningún pago tiene alertas.'}</p>`}
+      <datalist id="conceptos">${conceptos.map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <p class="sub" style="margin:12px 0 0">Los intereses son una sugerencia con la tasa de atraso y los días de gracia del proyecto; corrígelos si hace falta. En el Excel, un pago con intereses sale en dos líneas con el mismo comprobante: capital e «Intereses».</p>
+    </section>
+    ${d.proyectos.length ? `<section class="card"><h2 style="font-size:20px">Excel de carga por proyecto</h2>
+      <p class="sub" style="margin:4px 0 10px">Cada proyecto se importa por separado en IngeMAX.${porDec.length ? ` <b class="mal-t">Decide los ${porDec.length} pago${porDec.length === 1 ? '' : 's'} pendientes antes de generar.</b>` : ''}</p>
+      <div class="proys">${d.proyectos.map(g => `<div class="proy"><div><b>${esc(g.nombre || 'Proyecto ' + g.proyecto_imx)}</b>
+        <span class="sub">${g.pagos} pago${g.pagos === 1 ? '' : 's'} · ${pesos(g.valor)} · intereses ${pesos(g.interes)}${g.generado_en ? ` · <span class="ok-t">generado por ${esc(g.generado_por)} ${fechaHora(g.generado_en)}</span>` : ''}</span></div>
+        <button class="btn ${g.generado_en ? 'sec' : ''} peq" type="button" data-excel="${g.proyecto_imx}" ${porDec.length || UI.ocupado ? 'disabled' : ''}>${g.generado_en ? 'Generar de nuevo' : 'Generar Excel'}</button></div>`).join('')}</div>
+      ${d.proyectos.some(g => g.generado_en) ? '<p class="sub" style="margin:10px 0 0">Si cambias algo después de generar, vuelve a generar el Excel de ese proyecto.</p>' : ''}</section>` : ''}
+    <div class="pie"><div class="res">Se cargarán <b>${d.incluidos} pago${d.incluidos === 1 ? '' : 's'}</b> por <b>${pesos(d.valor_incluido)}</b> (intereses ${pesos(d.interes_incluido)})${d.omitidos ? ` · ${d.omitidos} omitido${d.omitidos === 1 ? '' : 's'}` : ''}${porDec.length ? ` · <b class="mal-t">faltan ${porDec.length} por decidir</b>` : ''}.</div>
+      ${UI.borrar ? `<span>¿Eliminar este archivo y sus pagos de Replantea?</span><button class="btn peq" style="background:var(--sobre)" data-act="borrar-si" type="button">Eliminar</button><button class="btn sec peq" data-act="borrar-no" type="button">Cancelar</button>`
+      : `${d.generado_en ? '' : '<button class="txt-btn rojo" data-act="borrar" type="button">Eliminar archivo</button>'}
+      <button class="btn sec" data-act="validar" type="button" ${UI.ocupado ? 'disabled' : ''}>Volver a validar con IngeMAX</button>`}</div>
+  </div>`;
+}
+
+/* ═══════════ ACCIONES ═══════════ */
+async function subir(archivo, confirmar) {
+  UI.subiendo = true; UI.repetido = null; render();
+  const fd = new FormData(); fd.append('archivo', archivo); fd.append('confirmar', confirmar ? 'true' : 'false');
+  try {
+    const d = await API.subir('/recaudos/archivos', fd);
+    UI.subiendo = false; UI.filtro = d.por_decidir ? 'pend' : 'todos';
+    toast(`Archivo leído: ${d.pagos.length} pago${d.pagos.length === 1 ? '' : 's'}.`);
+    await cargar(d.id);
+  } catch (e) {
+    UI.subiendo = false;
+    if (e.status === 409 && e.datos && e.datos.archivo_id) { UI.repetido = { mensaje: e.message, archivo }; render(); if (UI.sel) await detalle(UI.sel); return; }
+    render(); if (UI.sel) await detalle(UI.sel);
+    mostrarError(e);
+  }
+}
+
+async function cambiar(id, datos) {
+  if (UI.ocupado) return; UI.ocupado = true;
+  try { UI.det = await API.patch('/recaudos/pagos/' + id, datos); pintarDetalle(); actualizarLista(); }
+  catch (e) { mostrarError(e); pintarDetalle(); }
+  finally { UI.ocupado = false; }
+}
+
+function actualizarLista() {
+  const i = UI.lista.findIndex(a => a.id === UI.det.id);
+  if (i >= 0) { const { pagos, ...resto } = UI.det; UI.lista[i] = { ...resto, pagos: pagos.length }; }
+  const det = $('#detalle'); render(); $('#detalle').replaceWith(det);
+}
+
+async function descargarExcel(proyecto) {
+  UI.ocupado = true; pintarDetalle();
+  try {
+    const r = await fetch(`/api/recaudos/archivos/${UI.sel}/excel?proyecto=${proyecto}`, { credentials: 'same-origin' });
+    if (!r.ok) { let m = `Error ${r.status}`; try { m = (await r.json()).detail || m; } catch (e) { /* sin cuerpo */ } throw Object.assign(new Error(m), { status: r.status }); }
+    const nombre = ((r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'pagos.xlsx';
+    const url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a'); a.href = url; a.download = nombre; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    toast('Excel de carga generado.');
+    UI.ocupado = false; await cargar(UI.sel);
+  } catch (e) { UI.ocupado = false; pintarDetalle(); mostrarError(e); }
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-sel],[data-act],[data-dec],[data-filtro],[data-sug],[data-guardar-concepto],[data-excel]'); if (!t) return;
+  if (t.dataset.excel) return descargarExcel(t.dataset.excel);
+  if (t.dataset.sel) { UI.sel = Number(t.dataset.sel); UI.filtro = 'todos'; UI.borrar = false; render(); return detalle(UI.sel).catch(mostrarError); }
+  if (t.dataset.filtro) { UI.filtro = t.dataset.filtro; return pintarDetalle(); }
+  if (t.dataset.dec) return cambiar(t.dataset.id, { decision: t.dataset.dec });
+  if (t.dataset.sug) { const p = UI.det.pagos.find(x => x.id == t.dataset.sug); return cambiar(p.id, { interes: p.interes_sugerido }); }
+  if (t.dataset.guardarConcepto) { const i = document.querySelector(`[data-concepto="${t.dataset.guardarConcepto}"]`); if (!i.value.trim()) return i.focus(); return cambiar(t.dataset.guardarConcepto, { concepto: i.value.trim() }); }
+  switch (t.dataset.act) {
+    case 'subir-igual': return subir(UI.repetido.archivo, true);
+    case 'no-subir': UI.repetido = null; render(); return UI.sel && detalle(UI.sel).catch(mostrarError);
+    case 'validar':
+      UI.ocupado = true; pintarDetalle();
+      try { UI.det = await API.post(`/recaudos/archivos/${UI.sel}/validar`); toast('Validado de nuevo con IngeMAX.'); actualizarLista(); }
+      catch (err) { mostrarError(err); }
+      finally { UI.ocupado = false; pintarDetalle(); }
+      return;
+    case 'borrar': UI.borrar = true; return pintarDetalle();
+    case 'borrar-no': UI.borrar = false; return pintarDetalle();
+    case 'borrar-si':
+      try { await API.delete('/recaudos/archivos/' + UI.sel); UI.borrar = false; UI.sel = null; toast('Archivo eliminado.'); await cargar(); }
+      catch (err) { mostrarError(err); }
+      return;
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'archivo' && e.target.files[0]) return subir(e.target.files[0], false);
+  if (e.target.dataset.neg) { const [pid, vid] = e.target.value.split(':').map(Number); if (vid) cambiar(e.target.dataset.neg, { proyecto_imx: pid, id_venta: vid }); }
+  if (e.target.dataset.int) {
+    const id = e.target.dataset.int, p = UI.det.pagos.find(x => x.id == id), v = Math.round(parseNum(e.target.value));
+    if (v < 0 || v > p.valor) { toast('El interés debe estar entre 0 y el valor del pago.'); e.target.value = num(p.interes); return; }
+    if (v !== Math.round(p.interes)) cambiar(id, { interes: v });
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset && e.target.dataset.int) e.target.blur(); });
+['dragover', 'dragleave', 'drop'].forEach(ev => document.addEventListener(ev, e => {
+  const z = e.target.closest && e.target.closest('#zona'); if (!z) return;
+  e.preventDefault(); z.classList.toggle('sobre', ev === 'dragover');
+  if (ev === 'drop' && e.dataTransfer.files[0] && !UI.subiendo) subir(e.dataTransfer.files[0], false);
+}));
+
+(async () => {
+  const u = await exigirSesion(['gerente']);
+  if (!u) return;
+  pintarCabecera(u, '/app/recaudos.html');
+  await cargar();
+})().catch(mostrarError);
+</script>
+</body>
+</html>

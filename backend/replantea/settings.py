@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "usuarios",
     "proyectos",
     "solicitudes",
+    "recaudos",
     # Portal de clientes
     "empresas",
     "ingemax",

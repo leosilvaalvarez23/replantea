@@ -7,7 +7,8 @@ const API = (() => {
   async function pedir(metodo, url, cuerpo) {
     const cab = { 'Accept': 'application/json' };
     let body;
-    if (cuerpo !== undefined) { cab['Content-Type'] = 'application/json'; body = JSON.stringify(cuerpo); }
+    if (cuerpo instanceof FormData) body = cuerpo;                     // subida de archivos
+    else if (cuerpo !== undefined) { cab['Content-Type'] = 'application/json'; body = JSON.stringify(cuerpo); }
     if (metodo !== 'GET') {
       let t = cookie('csrftoken');
       if (!t) { await fetch('/api/auth/csrf', { credentials: 'same-origin' }); t = cookie('csrftoken'); }
@@ -23,6 +24,7 @@ const API = (() => {
       const err = new Error(typeof d === 'string' ? d : (r.status === 422 ? 'Hay datos inválidos en la solicitud.' : `Error ${r.status}`));
       err.status = r.status;
       err.errores = (datos && datos.errores) || [];
+      err.datos = datos;
       throw err;
     }
     return datos;
@@ -32,6 +34,7 @@ const API = (() => {
     post: (u, b) => pedir('POST', u, b === undefined ? {} : b),
     patch: (u, b) => pedir('PATCH', u, b),
     delete: u => pedir('DELETE', u),
+    subir: (u, formData) => pedir('POST', u, formData),
   };
 })();
 
@@ -39,6 +42,7 @@ const ROLES = { administrador: 'Administrador', gerente: 'Gerente', asesor: 'Ase
 const NAV = [
   { href: '/app/asesor.html', t: 'Solicitudes', roles: ['asesor', 'gerente', 'administrador'] },
   { href: '/app/aprobaciones.html', t: 'Aprobaciones', roles: ['gerente', 'administrador'] },
+  { href: '/app/recaudos.html', t: 'Recaudos', roles: ['gerente', 'administrador'] },
   { href: '/app/proyectos.html', t: 'Proyectos', roles: ['gerente', 'administrador'] },
   { href: '/app/usuarios.html', t: 'Usuarios', roles: ['administrador'] },
 ];

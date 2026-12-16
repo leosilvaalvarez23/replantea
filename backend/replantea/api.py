@@ -12,6 +12,8 @@ solo_admin = AuthRol("administrador")
 from solicitudes.api import comprador as comprador_router
 from solicitudes.api import router as solicitudes_router
 from solicitudes.servicios import ErrorNegocio
+from recaudos.api import router as recaudos_router
+from recaudos.servicios import ErrorRecaudo
 
 api = NinjaAPI(title="Replantea API", version="0.3.0", docs_url="/docs")
 
@@ -26,6 +28,12 @@ def _error_negocio(request, exc: ErrorNegocio):
 
 api.add_router("/solicitudes", solicitudes_router)
 api.add_router("/comprador", comprador_router)
+api.add_router("/recaudos", recaudos_router)
+
+
+@api.exception_handler(ErrorRecaudo)
+def _error_recaudo(request, exc: ErrorRecaudo):
+    return api.create_response(request, {"detail": exc.mensaje, **exc.extra}, status=exc.status)
 
 
 # ---------------------------------------------------------------------------

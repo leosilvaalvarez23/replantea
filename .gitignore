@@ -17,3 +17,6 @@ build/
 Imagenes/Firma*.png
 *.xlsx
 Revision_Plantilla_Excel_VyP.pdf
+
+# Archivos de fiducias: datos personales de compradores (Ley 1581)
+Fiducia/
