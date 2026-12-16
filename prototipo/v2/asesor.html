@@ -203,7 +203,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ════════ DETALLE DE LA SOLICITUD (rediseño) ════════ */
-main{max-width:1280px}
+main{max-width:1280px;grid-template-columns:minmax(0,1fr)}
 .top .in{max-width:1280px}
 .ico{width:20px;height:20px;flex:none}
 .ico.mini{width:14px;height:14px}
@@ -233,26 +233,6 @@ nav.migas a:hover{text-decoration:underline}
 .flujo li.actual .bola{background:var(--pizarra);border-color:var(--pizarra);box-shadow:0 0 0 4px var(--tenue)}
 .flujo li.devuelta{color:var(--sobre)}
 .flujo li.devuelta .bola{background:var(--sobre);border-color:var(--sobre)}
-/* indicadores */
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.kpi{display:flex;gap:14px;align-items:flex-start;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio-g);padding:18px 20px;min-width:0}
-.kpi-ico{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--tenue);color:var(--pizarra);flex:none}
-.kpi-ico .ico{width:22px;height:22px}
-.kpi-txt{display:grid;gap:2px;min-width:0;flex:1}
-.kpi .et{font-size:13.5px;color:#4A5961}
-.kpi .val{font:800 23px/1.25 var(--f-marca);color:var(--tinta);letter-spacing:-.01em}
-.kpi .sub{font-size:13px;color:var(--gris)}
-.kpi .val.ahorro,.kpi .ahorro{color:var(--ahorro)}.kpi .val.sobre,.kpi .sobre{color:var(--sobre)}
-.kpi.k-malo .kpi-ico{background:var(--sobre-fondo);color:var(--sobre)}
-.kpi.k-bueno{background:var(--ahorro-fondo);border-color:#CFE7D7}.kpi.k-bueno .kpi-ico{background:#fff;color:var(--ahorro)}
-#k-res.k-malo{background:var(--sobre-fondo);border-color:#F2D2D2}#k-res.k-malo .kpi-ico{background:#fff}
-.barra{height:7px;border-radius:99px;background:var(--fondo);overflow:hidden;margin-top:6px}
-.barra span{display:block;height:100%;background:var(--ahorro);border-radius:99px}
-/* franjas de alerta */
-.franjas{display:grid;gap:8px}
-.franja{display:flex;align-items:center;gap:10px;background:var(--ambar-fondo);color:#5E4300;border:1px solid #F3E2B3;border-radius:var(--radio-m);padding:9px 14px;font-size:14px}
-.franja p{margin:0}
-.franja.mala{background:var(--sobre-fondo);color:#7A2424;border-color:#F2D2D2}
 /* grilla 12 columnas */
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 .c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}
@@ -286,15 +266,6 @@ nav.migas a:hover{text-decoration:underline}
 .g-tip span b{margin-left:auto}
 .g-tip .sw-l{width:12px}
 .g-tip .ahorro{color:#8FE0B0}.g-tip .sobre{color:#FFB4B4}
-.g-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
-.g-kpi{display:flex;align-items:center;gap:12px;border:1px solid var(--linea);border-radius:var(--radio-m);padding:10px 14px;min-width:0}
-.g-kpi .ico{color:var(--azul);width:22px;height:22px}
-.g-kpi span{display:block;font-size:12.5px;color:var(--gris)}
-.g-kpi b{font:800 17px var(--f-marca);color:var(--tinta)}
-.g-kpi.bueno{background:var(--ahorro-fondo);border-color:#CFE7D7}.g-kpi.bueno .ico{color:var(--ahorro)}
-.g-kpi.malo{background:var(--sobre-fondo);border-color:#F2D2D2}.g-kpi.malo .ico{color:var(--sobre)}
-.g-kpi b span{display:inline;font-size:inherit}
-.g-kpi b .ahorro{color:var(--ahorro)}.g-kpi b .sobre{color:var(--sobre)}
 /* panel de estado */
 .panel-est .est-caja{display:flex;gap:12px;align-items:flex-start;background:var(--fondo);border-radius:var(--radio-m);padding:14px}
 .est-caja .ico{width:24px;height:24px;color:var(--pizarra);margin-top:1px}
@@ -338,7 +309,7 @@ nav.migas a:hover{text-decoration:underline}
 .comp2 .del:hover{background:var(--sobre-fondo)}
 .comp2 .add{background:var(--pizarra);color:#fff;border:0;width:26px;height:26px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer}
 .comp2 .plan-inp{min-height:32px;font-size:13.5px;padding:0 6px;width:100%}
-#plan-banner .aviso,#eval-res .aviso{margin-top:10px}
+#plan-banner .aviso{margin-top:10px}
 .fila-aviso{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 /* liquidación */
 .chip-int{font:700 13.5px var(--f-marca);padding:6px 12px;border-radius:8px}
@@ -358,11 +329,8 @@ nav.migas a:hover{text-decoration:underline}
 .h3{font:700 15px var(--f-marca);color:var(--pizarra);margin:0 0 6px}
 .tabla.mini{font-size:13.5px}
 /* responsive */
-@media(max-width:1100px){.c8,.c4,.c5,.c6,.c7{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1100px){.c8,.c4,.c5,.c6,.c7{grid-column:span 12}}
 @media(max-width:700px){
-  .kpis{grid-template-columns:1fr}
-  .g-kpis{grid-template-columns:1fr}
-  .g-cont{overflow-x:auto}.g-svg{min-width:560px}
   .flujo{flex-direction:column;gap:2px;width:100%}
   .flujo li{display:grid;grid-template-columns:24px auto 1fr;align-items:center;gap:10px;width:auto;text-align:left;padding:4px 0}
   .flujo li::after{display:none}
@@ -372,6 +340,85 @@ nav.migas a:hover{text-decoration:underline}
   .top .in{flex-wrap:wrap}
   .nav{order:3;width:100%;overflow-x:auto}
 }
+
+/* ── Rediseño 2: la modelación manda ── */
+.resumen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio-g)}
+.rs{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;min-width:0;border-left:1px solid var(--linea)}
+.rs:first-child{border-left:0}
+.rs>.ico{width:20px;height:20px;color:var(--azul);margin-top:2px}
+.rs>div{display:grid;gap:1px;min-width:0}
+.rs .et{font-size:12px;color:var(--gris)}
+.rs b{font:800 16.5px/1.25 var(--f-marca);color:var(--tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs small{font-size:12px;color:var(--gris);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rs.malo>.ico,.rs.malo b{color:var(--sobre)}
+.rs .ahorro{color:var(--ahorro)}.rs .sobre{color:var(--sobre)}
+.mini-barra{display:inline-block;width:44px;height:5px;border-radius:9px;background:var(--fondo);overflow:hidden}
+.mini-barra i{display:block;height:100%;background:var(--ahorro)}
+.avisos{display:flex;flex-wrap:wrap;gap:8px}
+.chip-av{display:inline-flex;align-items:center;gap:8px;font-size:13px;padding:6px 12px;border-radius:8px;background:var(--ambar-fondo);color:#5E4300}
+.chip-av .ico{width:16px;height:16px}
+.chip-av.malo{background:var(--sobre-fondo);color:#7A2424}
+.principal{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.principal>*{min-width:0}
+.lateral{align-self:stretch;display:flex;flex-direction:column;gap:12px}
+.lateral .card{padding:16px 18px}
+.lateral .card-cab{margin-bottom:10px}
+.lateral h2{font-size:16px}
+.res-card{border:2px solid var(--pizarra);position:sticky;top:12px;z-index:3;box-shadow:0 6px 20px rgba(18,62,75,.10)}
+.res-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.res-cab h2{display:flex;align-items:center;gap:8px;margin:0;font-size:15px}
+.res-cab h2 .ico{color:var(--azul)}
+.calc{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.calc.on{background:#E6F2F7;color:var(--azul)}
+.calc.on::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;border:2px solid var(--azul);border-top-color:transparent;animation:gira .8s linear infinite;vertical-align:-1px}
+.calc.ok{background:var(--ahorro-fondo);color:var(--ahorro)}
+.calc.err{background:var(--sobre-fondo);color:var(--sobre)}
+.res-val{font:800 28px/1.15 var(--f-marca);color:var(--tinta);letter-spacing:-.01em;transition:opacity .15s}
+.res-val.ahorro{color:var(--ahorro)}.res-val.sobre{color:var(--sobre)}.res-val.tenue{opacity:.45}
+.res-sub{margin:2px 0 10px;font-size:13px;color:var(--gris)}
+.res-vacio{margin:8px 0 2px;font-size:14px;color:var(--gris)}
+.res-lin{margin:0;display:grid;gap:5px;font-size:13px}
+.res-lin div{display:flex;justify-content:space-between;gap:10px}
+.res-lin div.sep{border-top:1px solid var(--linea);padding-top:7px;margin-top:3px}
+.res-lin dt{color:#4A5961}
+.res-lin dd{margin:0;font-weight:600;color:var(--tinta);text-align:right}
+.res-lin .ahorro{color:var(--ahorro)}.res-lin .sobre{color:var(--sobre)}
+.graf-card .nota{margin-top:4px}
+.modelo .card-cab{align-items:baseline}
+.modelo .comp2{font-size:14.5px}
+.res-barra{display:none}
+@media(max-width:1100px){
+  .principal{grid-template-columns:minmax(0,1fr)}
+  .res-card{position:static}
+  .resumen{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rs:nth-child(4){border-left:0}
+  .rs:nth-child(n+4){border-top:1px solid var(--linea)}
+  .res-barra{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:40;padding:12px 16px;border-radius:12px;background:var(--pizarra2);color:#fff;font:600 15px var(--f-marca);text-align:center;box-shadow:0 8px 24px rgba(18,62,75,.3)}
+  .res-barra.ahorro b{color:#8FE0B0}.res-barra.sobre b{color:#FFB4B4}
+  main{padding-bottom:80px}
+}
+@media(max-width:700px){
+  .resumen{grid-template-columns:1fr 1fr}
+  .rs:nth-child(n){border-left:0;border-top:1px solid var(--linea)}
+  .rs:nth-child(-n+2){border-top:0}
+  .rs:nth-child(even){border-left:1px solid var(--linea)}
+  .rs{padding:10px 12px}
+  .rs>.ico{display:none}
+  .rs b{font-size:14.5px;white-space:normal;overflow:visible}
+  .comp2:has(.plan-inp){min-width:560px}
+  .modelo .card-cab .nota{display:none}
+}
+
+/* pestañas inferiores: liquidación / gráfica */
+.tabs-inf{display:flex;gap:4px;flex-wrap:wrap}
+.tabs-inf button{display:inline-flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid transparent;padding:6px 10px 8px;font:700 16px var(--f-marca);color:var(--gris);cursor:pointer}
+.tabs-inf button .ico{color:currentColor}
+.tabs-inf button small{font:400 12.5px var(--f-texto);color:var(--gris)}
+.tabs-inf button[aria-selected=true]{color:var(--pizarra);border-bottom-color:var(--azul)}
+.tabs-inf button[aria-selected=true] .ico{color:var(--azul)}
+.tabs-inf button:hover{color:var(--pizarra)}
+.inferior [hidden]{display:none!important}
+@media(max-width:700px){.inferior .g-cont{overflow-x:auto}.inferior .g-svg{min-width:620px}.tabs-inf button small{display:none}}
 </style>
 </head>
 <body>
@@ -586,17 +633,56 @@ async function buscarNegocios() {
 }
 
 /* ═══════════ PLAN EDITABLE (borrador) ═══════════ */
-function _evalResHTML(res, creditoOrig = 0) {
-  if (!res) return '';
-  if (res.errores && res.errores.length) return `<div class="aviso err"><p>${res.errores.map(esc).join('<br>')}</p></div>`;
-  const aj = res.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
-  let html = tipo === 'ahorro'
-    ? `<div class="aviso ok"><p>El comprador ahorra <b>${fmt(-aj)}</b>.${res.requiere_aprobacion ? ' Gerencia debe aprobarlo antes de enviarlo al comprador.' : ''}</p></div>`
-    : tipo === 'sobre' ? `<div class="aviso mora"><p>El comprador paga <b>${fmt(aj)} de más</b>.</p></div>`
-    : `<div class="aviso ok"><p>Sin cambio en el valor total.</p></div>`;
-  if (creditoOrig > 0 && Math.abs(res.nuevo_credito - creditoOrig) > 1)
-    html += `<div class="aviso cred" style="margin-top:8px"><p>El crédito pasa de <b>${fmt(creditoOrig)}</b> a <b>${fmt(res.nuevo_credito)}</b>. Informar al banco.</p></div>`;
-  return html;
+/* Resultado vigente: en borrador, la última evaluación del servidor; si no, el guardado */
+function resultadoActual(d) {
+  if (d.estado_ui !== 'borrador') return d.resultado || null;
+  return UI.PL.resultado || (UI.PL.sucio ? null : d.resultado) || null;
+}
+
+function resultadoHTML(d) {
+  const borr = d.estado_ui === 'borrador', res = resultadoActual(d), an = d.analisis;
+  const calc = borr && UI.PL.calculando;
+  const estadoCalc = !borr ? '' : calc ? '<span class="calc on" role="status">Calculando…</span>'
+    : UI.PL.errorCalc ? '<span class="calc err" role="status">Sin conexión</span>'
+    : res && (res.errores || []).length ? '<span class="calc err" role="status">Revisar</span>'
+    : res ? '<span class="calc ok" role="status">✓ Al día</span>' : '';
+  const cab = `<div class="res-cab"><h2>${ico('balanza')}Resultado de la propuesta</h2>${estadoCalc}</div>`;
+  if (borr && !UI.PL.items.length) return cab + '<p class="res-vacio">Agrega al menos una cuota para calcular el resultado.</p>';
+  if (res && (res.errores || []).length) return cab + `<div class="aviso err"><p>${res.errores.map(esc).join('<br>')}</p></div>`;
+  if (!res) return cab + `<p class="res-vacio">${calc ? 'Calculando los intereses del plan…' : 'Sin cálculo todavía.'}</p>`;
+  const aj = Math.round(res.ajuste), tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
+  const pct = d.valor_venta ? (Math.abs(aj) / d.valor_venta * 100).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : '0';
+  const anticipos = Math.round(res.anticipos || 0), plan = Math.round((res.ajuste_calculado ?? aj) - anticipos);
+  const totAct = an.saldo + an.credito;
+  const nuevoCred = res.nuevo_credito ?? an.credito;
+  const sg = v => Math.abs(v) < 1 ? '$ 0' : signo(v);
+  const cls = v => v <= -1 ? 'ahorro' : v >= 1 ? 'sobre' : '';
+  return cab + `
+    <div class="res-val ${tipo}${calc ? ' tenue' : ''}">${tipo === 'ahorro' ? `Ahorra ${fmt(-aj)}` : tipo === 'sobre' ? `Paga ${fmt(aj)} más` : 'Sin cambio'}</div>
+    <p class="res-sub">${tipo === 'ahorro' ? 'Descuento financiero' : tipo === 'sobre' ? 'Cargo financiero' : 'Sin descuento ni cargo'}${tipo ? ` · ${pct} % de la venta` : ''}</p>
+    <dl class="res-lin">
+      <div><dt>Intereses del nuevo plan</dt><dd class="${cls(plan)}">${sg(plan)}</dd></div>
+      ${anticipos ? `<div><dt>Anticipos ya pagados</dt><dd class="${cls(anticipos)}">${sg(anticipos)}</dd></div>` : ''}
+      ${res.topado ? `<div><dt>Tope del proyecto</dt><dd>Se aplica ${fmt(res.tope)}</dd></div>` : ''}
+      <div class="sep"><dt>Total plan actual</dt><dd>${fmt(totAct)}</dd></div>
+      <div><dt>Total propuesta</dt><dd>${fmt(totAct + aj)}</dd></div>
+      ${an.credito > 0 ? `<div><dt>Crédito</dt><dd>${Math.abs(nuevoCred - an.credito) > 1 ? `${fmt(an.credito)} → <b class="${nuevoCred < an.credito ? 'ahorro' : 'sobre'}">${fmt(nuevoCred)}</b>` : fmt(an.credito)}</dd></div>` : ''}
+      <div><dt>Umbral de gerencia</dt><dd>${fmt(d.umbral)}${res.requiere_aprobacion ? ' · <b>requiere aprobación</b>' : ''}</dd></div>
+    </dl>`;
+}
+
+function pintarResultado(d) {
+  if (!d) return;
+  const el = document.getElementById('res-panel');
+  if (el) el.innerHTML = resultadoHTML(d);
+  const barra = document.getElementById('res-barra');
+  if (barra) {
+    const res = resultadoActual(d);
+    const aj = res && !(res.errores || []).length ? Math.round(res.ajuste) : null;
+    barra.className = 'res-barra' + (aj === null ? '' : aj <= -1 ? ' ahorro' : aj >= 1 ? ' sobre' : '');
+    barra.innerHTML = UI.PL.calculando ? 'Calculando…' : aj === null ? (res ? 'Revisa la propuesta' : 'Sin cálculo') : aj <= -1 ? `Ahorra <b>${fmt(-aj)}</b>` : aj >= 1 ? `Paga <b>${fmt(aj)}</b> más` : 'Sin cambio';
+  }
+  pintarGrafica(d);
 }
 
 function _actualizarTotalBorrador(d) {
@@ -609,7 +695,7 @@ function _actualizarTotalBorrador(d) {
   const total = document.getElementById('plan-total-prop');
   if (total) total.textContent = num(c.totPropTotal);
   const kc = document.getElementById('k-cred');
-  if (kc) kc.innerHTML = Math.abs(c.nuevoCred - an.credito) > 1 ? `Con la propuesta: <b class="${c.nuevoCred < an.credito ? 'ahorro' : 'sobre'}">${fmt(c.nuevoCred)}</b>` : (an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : 'Sin fecha de escrituración');
+  if (kc) kc.innerHTML = credResumen(an, c.nuevoCred);
   // marcar en vivo las filas modificadas de la propuesta
   document.querySelectorAll('.comp2 tbody tr').forEach(tr => {
     const inp = tr.querySelector('input[data-pk=valor]'); if (!inp) return;
@@ -618,35 +704,31 @@ function _actualizarTotalBorrador(d) {
     const mod = !l || l.fecha !== p.fecha || Math.round(l.valor) !== Math.round(Number(p.valor) || 0);
     tr.querySelectorAll('td.pro').forEach((td, k) => { if (k < 2) td.classList.toggle('mod', mod); });
   });
-  pintarGrafica(d);
-}
-
-function actualizarResultado(res) {
-  const d = UI.det, el = document.getElementById('k-res'); if (!d || !el || !res || (res.errores || []).length) return;
-  const aj = res.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
-  const pct = d.valor_venta ? (Math.abs(aj) / d.valor_venta * 100).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : '0';
-  el.className = 'kpi ' + (tipo === 'ahorro' ? 'k-bueno' : tipo === 'sobre' ? 'k-malo' : '');
-  el.querySelector('.val').className = 'val ' + tipo;
-  el.querySelector('.val').textContent = tipo === 'ahorro' ? `Ahorra ${fmt(-aj)}` : tipo === 'sobre' ? `Paga ${fmt(aj)} más` : 'Sin cambio';
-  el.querySelector('.sub').textContent = `${tipo ? pct + ' % de la venta · ' : ''}Umbral de gerencia ${fmt(d.umbral)}`;
+  pintarResultado(d);
 }
 
 let _evalTimer;
-async function evalPlan() {
-  const id = idActual(); if (!id || !UI.PL.items.length) return;
+/* Recalcula los intereses en el servidor cada vez que cambia el plan (con 400 ms de espera para no saturar) */
+function evalPlan() {
+  const id = idActual(); if (!id) return;
   const req = ++UI.PL.evalReq;
   clearTimeout(_evalTimer);
+  UI.PL.sucio = true; UI.PL.errorCalc = false;
+  if (!UI.PL.items.length) { UI.PL.resultado = null; UI.PL.calculando = false; pintarResultado(UI.det); return; }
+  UI.PL.calculando = true; pintarResultado(UI.det);
   _evalTimer = setTimeout(async () => {
     try {
       const res = await API.post(`/solicitudes/${id}/evaluar`, { propuesta: UI.PL.items });
       if (req !== UI.PL.evalReq) return;
       UI.PL.resultado = res;
-      const el = document.getElementById('eval-res');
-      if (el) el.innerHTML = _evalResHTML(res, UI.PL.creditoOrig || 0);
-      actualizarResultado(res);
-      if (UI.det) pintarGrafica(UI.det);
-    } catch (_) { /* fallo silencioso en eval en tiempo real */ }
-  }, 500);
+    } catch (e) {
+      if (req !== UI.PL.evalReq) return;
+      if (e.status === 401) return mostrarError(e);
+      UI.PL.errorCalc = true;
+    }
+    UI.PL.calculando = false;
+    _actualizarTotalBorrador(UI.det);
+  }, 400);
 }
 
 async function guardarPlan() {
@@ -656,7 +738,7 @@ async function guardarPlan() {
     const d = await API.patch(`/solicitudes/${id}/plan`, { propuesta: UI.PL.items });
     toast('Plan guardado.');
     UI.PL.items = JSON.parse(JSON.stringify(d.propuesta));
-    UI.PL.resultado = null;
+    UI.PL.resultado = null; UI.PL.sucio = false;
     pintarDetalle(d);
   } catch (e) { if (e.status === 401) return mostrarError(e); toast(e.message); if (UI.det) pintarDetalle(UI.det); }
   finally { UI.ocupado = false; }
@@ -713,7 +795,7 @@ const dmyCorto = s => { const [y, m, dd] = s.split('-'); return `${dd}/${m}/${y}
 
 async function vistaDetalle(id) {
   const d = await API.get('/solicitudes/' + id);
-  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; UI.PL.resultado = null; evalPlan(); }
+  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; UI.PL.resultado = null; UI.PL.sucio = false; UI.PL.calculando = false; UI.PL.errorCalc = false; }
   UI.devolviendo = false; UI.textoDev = '';
   pintarDetalle(d);
 }
@@ -726,11 +808,18 @@ function cifrasPlan(d) {
     const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
     const dif = totProp > 0 ? Math.round(an.saldo - totProp) : null;
     const excedente = dif !== null ? Math.max(0, -dif) : 0;
-    const nuevoCred = Math.max(0, an.credito - excedente);
+    // Crédito: el oficial del servidor (incluye descuento o cargo) cuando el cálculo está al día
+    const res = UI.PL.resultado, alDia = res && !UI.PL.calculando && !(res.errores || []).length;
+    const nuevoCred = alDia ? res.nuevo_credito : Math.max(0, an.credito - excedente);
     return { items: pl, totProp, dif, excedente, nuevoCred, totActual: an.saldo + an.credito, totPropTotal: totProp + nuevoCred };
   }
   const totProp = d.resultado ? d.resultado.tot_prop : d.propuesta.reduce((s, x) => s + x.valor, 0);
   return { items: d.propuesta, totProp, dif: null, excedente: 0, nuevoCred: d.nuevo_credito, totActual: an.saldo + an.credito, totPropTotal: totProp + d.nuevo_credito };
+}
+
+function credResumen(an, nuevoCred) {
+  if (Math.abs(nuevoCred - an.credito) > 1) return `Con la propuesta: <b class="${nuevoCred < an.credito ? 'ahorro' : 'sobre'}">${fmt(nuevoCred)}</b>`;
+  return an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : '<span class="rojo">Sin fecha de escrituración</span>';
 }
 
 /* ── Gráfica acumulada: plan actual vs propuesta (cuota inicial) ── */
@@ -755,7 +844,7 @@ const abrev = v => v >= 1e6 ? '$' + (v / 1e6).toLocaleString('es-CO', { maximumF
 
 function graficaSVG(puntos) {
   if (puntos.length < 1) return '<p class="vacio">No hay pagos para graficar.</p>';
-  const W = 760, H = 270, L = 64, R = 18, T = 16, B = 34;
+  const W = 900, H = 260, L = 64, R = 16, T = 18, B = 30;
   const t = s => Date.parse(s + 'T12:00:00Z');
   const t0 = Math.min(t(puntos[0].f), t(CORTE)), t1 = Math.max(t(puntos[puntos.length - 1].f), t(CORTE));
   const span = Math.max(t1 - t0, 86400000);
@@ -769,13 +858,13 @@ function graficaSVG(puntos) {
   // etiquetas de meses (máx. ~9)
   const d0 = new Date(t0), d1 = new Date(t1);
   const meses = (d1.getUTCFullYear() - d0.getUTCFullYear()) * 12 + d1.getUTCMonth() - d0.getUTCMonth() + 1;
-  const cada = Math.max(1, Math.ceil(meses / 9));
+  const cada = Math.max(1, Math.ceil(meses / 12));
   let ejeX = '';
   for (let i = 0; i < meses; i += cada) {
     const m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + i, 1));
     const iso = m.toISOString().slice(0, 10);
     if (t(iso) < t0 - 1) continue;
-    ejeX += `<text x="${x(iso)}" y="${H - 10}" class="g-x">${mesCorto(iso.slice(0, 7) + '-01')}</text>`;
+    ejeX += `<text x="${x(iso)}" y="${H - 8}" class="g-x">${mesCorto(iso.slice(0, 7) + '-01')}</text>`;
   }
   const linea = k => puntos.map((p, i) => `${i ? 'L' : 'M'}${x(p.f).toFixed(1)},${y(p[k]).toFixed(1)}`).join('');
   const area = `${linea('pro')}L${x(puntos[puntos.length - 1].f).toFixed(1)},${y(0)}L${x(puntos[0].f).toFixed(1)},${y(0)}Z`;
@@ -804,17 +893,6 @@ function pintarGrafica(d) {
   const puntos = datosGrafica(d, c.items);
   UI.graf = puntos;
   const g = document.getElementById('graf'); if (g) g.innerHTML = graficaSVG(puntos);
-  const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
-  function set0() { set('g-tot-act', fmt(c.totActual)); set('g-tot-pro', '…'); set('g-dif', '…'); }
-  // Diferencia = resultado financiero oficial (descuento o cargo) calculado por el servidor
-  const res = d.estado_ui === 'borrador' ? UI.PL.resultado : null;
-  const aj = d.estado_ui === 'borrador' ? (res && !(res.errores || []).length ? res.ajuste : null) : d.ajuste;
-  if (aj === null) { set0(); return; }
-  const dif = Math.round(aj);
-  set('g-tot-act', fmt(c.totActual));
-  set('g-tot-pro', fmt(c.totActual + dif));
-  set('g-dif', `<span class="${dif >= 1 ? 'sobre' : dif <= -1 ? 'ahorro' : ''}">${Math.abs(dif) < 1 ? '$ 0' : signo(dif)}</span>`);
-  const kd = document.getElementById('g-kpi-dif'); if (kd) kd.className = 'g-kpi' + (dif >= 1 ? ' malo' : dif <= -1 ? ' bueno' : '');
 }
 
 /* Tooltip de la gráfica: fecha, acumulado de cada plan y diferencia */
@@ -952,7 +1030,7 @@ function comparativoHTML(d, c) {
       ${fC ? `<td class="pro">${dmy(fC)}</td><td class="pro der${cambia ? ' mod' : ''}" id="plan-cred-val">${num(c.nuevoCred)}</td>` : `<td class="pro" colspan="2"><span class="rojo">⚠ Sin fecha de escrituración</span></td>`}
       ${edit ? '<td class="pro x"></td>' : ''}</tr>`;
   }
-  const banner = edit ? `<div id="plan-banner">${bannerPlan(d, c)}</div><div id="eval-res">${UI.PL.resultado ? _evalResHTML(UI.PL.resultado, UI.PL.creditoOrig || 0) : ''}</div>` : '';
+  const banner = edit ? `<div id="plan-banner">${bannerPlan(d, c)}</div>` : '';
   return `<div class="comp-scroll"><table class="comp2">
       <colgroup><col style="width:${edit ? 19 : 22}%"><col style="width:${edit ? 19 : 22}%"><col${edit ? ' style="width:31%"' : ''}><col>${edit ? '<col style="width:34px">' : ''}</colgroup>
       <thead><tr><th colspan="2" class="act cab-act">Plan actual</th><th colspan="${edit ? 3 : 2}" class="pro cab-pro">Propuesta</th></tr>
@@ -966,7 +1044,7 @@ function comparativoHTML(d, c) {
 function bannerPlan(d, c) {
   if (c.dif === null) return '';
   if (c.dif > 0) return `<div class="aviso cred fila-aviso"><p><b>Falta ${fmt(c.dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec chico" data-act="aplicar-ultima" type="button">Aplicar a última cuota</button></div>`;
-  if (c.dif < -1) return `<div class="aviso cred"><p><b>Excedente ${fmt(c.excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(c.nuevoCred)}. Informar al banco.</p></div>`;
+  if (c.dif < -1) return `<div class="aviso cred"><p><b>Excedente ${fmt(c.excedente)}</b> sobre la cuota inicial: se descuenta del crédito, que queda en ${fmt(c.nuevoCred)}. Informar al banco.</p></div>`;
   return '<div class="aviso ok"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>';
 }
 
@@ -994,9 +1072,6 @@ function liquidacionHTML(r) {
 function pintarDetalle(d) {
   UI.det = d;
   const an = d.analisis, r = d.resultado, c = cifrasPlan(d);
-  const aj = (d.estado_ui === 'borrador' && UI.PL.resultado && !(UI.PL.resultado.errores || []).length) ? UI.PL.resultado.ajuste : d.ajuste;
-  const tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
-
   /* flujo de aprobación */
   const hechos = new Set(d.eventos.map(e => e.t));
   const pasos = PASOS.filter(([k]) => k !== 'aprobada' || hechos.has('aprobada') || d.requiere_aprobacion);
@@ -1010,30 +1085,24 @@ function pintarDetalle(d) {
     return `<li class="${cls}" title="${t}"${cls === 'actual' ? ' aria-current="step"' : ''}><span class="bola">${cls === 'hecho' ? ico('chulo') : ''}</span><span class="et">${CORTO[k]}</span><small>${e ? dmy(e.fecha) : '&nbsp;'}</small></li>`;
   }).join('')}</ol>`;
 
-  /* indicadores */
+  /* franja compacta de indicadores */
   const ci = an.pagado + an.saldo, pct = ci > 0 ? Math.round(an.pagado / ci * 100) : 0;
   const atraso = an.vencido + an.mora, nPend = an.pendiente.filter(p => !p.vencida).length;
-  const cambiaCred = an.credito > 0 && Math.abs(c.nuevoCred - an.credito) > 1;
-  const kpi = (icono, et, val, sub, extra = '', cls = '') => `<div class="kpi ${cls}"><span class="kpi-ico">${ico(icono)}</span><div class="kpi-txt"><span class="et">${et}</span><span class="val">${val}</span>${sub ? `<span class="sub">${sub}</span>` : ''}${extra}</div></div>`;
-  const resTxt6 = tipo === 'ahorro' ? `Ahorra ${fmt(-aj)}` : tipo === 'sobre' ? `Paga ${fmt(aj)} más` : 'Sin cambio';
-  const pctVenta = d.valor_venta ? (Math.abs(aj) / d.valor_venta * 100).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : '0';
-  const inds = `<div class="kpis">
-    ${kpi('casa', 'Valor de venta', fmt(d.valor_venta), `Negocio ${d.id_venta}`)}
-    ${kpi('ok', 'Pagado de la cuota inicial', fmt(an.pagado), `${pct} % de ${fmt(ci)}`, `<div class="barra"><span style="width:${Math.min(100, pct)}%"></span></div>`)}
-    ${kpi('monedas', 'Saldo de la cuota inicial', fmt(an.saldo), `${nPend} cuota${nPend === 1 ? '' : 's'} por vencer${an.fecha_limite ? ` · Límite: ${dmy(an.fecha_limite)}` : ''}`)}
-    ${kpi('alerta', 'Vencido + mora', atraso > 0 ? `<span class="sobre">${fmt(atraso)}</span>` : 'Al día', `Capital ${fmt(an.vencido)} · Mora <span class="${an.mora > 0 ? 'sobre' : ''}">${fmt(an.mora)}</span>`, '', atraso > 0 ? 'k-malo' : '')}
-    ${kpi('banco', 'Crédito hipotecario', an.credito > 0 ? fmt(an.credito) : '—', an.credito > 0 ? `<span id="k-cred">${cambiaCred ? `Con la propuesta: <b class="${c.nuevoCred < an.credito ? 'ahorro' : 'sobre'}">${fmt(c.nuevoCred)}</b>` : (an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : 'Sin fecha de escrituración')}</span>` : '')}
-    <div class="kpi ${tipo === 'ahorro' ? 'k-bueno' : tipo === 'sobre' ? 'k-malo' : ''}" id="k-res"><span class="kpi-ico">${ico('barras')}</span><div class="kpi-txt"><span class="et">Resultado de la propuesta</span><span class="val ${tipo}">${resTxt6}</span><span class="sub">${tipo ? `${pctVenta} % de la venta · ` : ''}Umbral de gerencia ${fmt(d.umbral)}</span></div></div>
-  </div>`;
-
-  /* alertas */
-  const alertas = [
-    an.vencido > 0 && `<div class="franja mala">${ico('alerta')}<p><b>${fmt(an.vencido)} vencidos</b> (en rojo en el comparativo) se pagan en la primera cuota de la propuesta.${an.mora > 0 ? ` Mora causada ${fmt(an.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>`,
-    d.estado_ui !== 'borrador' && cambiaCred && `<div class="franja">${ico('info')}<p>El crédito pasa de <b>${fmt(an.credito)}</b> a <b>${fmt(c.nuevoCred)}</b>. El comprador debe informar al banco.</p></div>`,
-    an.credito > 0 && !an.fecha_credito && `<div class="franja mala">${ico('alerta')}<p><b>Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>`,
+  const item = (icono, et, val, sub, cls = '') => `<div class="rs ${cls}">${ico(icono)}<div><span class="et">${et}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+  const resumen = `<section class="resumen" aria-label="Resumen del negocio">
+    ${item('casa', 'Valor de venta', fmt(d.valor_venta))}
+    ${item('ok', 'Pagado cuota inicial', fmt(an.pagado), `<span class="mini-barra"><i style="width:${Math.min(100, pct)}%"></i></span>${pct} % de ${fmtM(ci)}`)}
+    ${item('monedas', 'Saldo cuota inicial', fmt(an.saldo), `${nPend} cuota${nPend === 1 ? '' : 's'} por vencer${an.fecha_limite ? ` · límite ${dmy(an.fecha_limite)}` : ''}`)}
+    ${item('alerta', 'Vencido + mora', atraso > 0 ? fmt(atraso) : 'Al día', atraso > 0 ? `Capital ${fmtM(an.vencido)} · mora ${fmtM(an.mora)}` : 'Sin cuotas vencidas', atraso > 0 ? 'malo' : '')}
+    ${item('banco', 'Crédito hipotecario', an.credito > 0 ? fmt(an.credito) : '—', an.credito > 0 ? `<span id="k-cred">${credResumen(an, c.nuevoCred)}</span>` : '', an.credito > 0 && !an.fecha_credito ? 'malo' : '')}
+  </section>`;
+  const avisos = [
+    an.vencido > 0 && `<span class="chip-av malo">${ico('alerta')}${fmt(an.vencido)} vencidos (en rojo) se pagan en la primera cuota de la propuesta${an.mora > 0 ? `; la mora de ${fmt(an.mora)} la liquida IngeMAX aparte` : ''}.</span>`,
+    an.credito > 0 && !an.fecha_credito && `<span class="chip-av malo">${ico('alerta')}Falta la fecha de escrituración en IngeMAX: los intereses no se pueden calcular bien.</span>`,
   ].filter(Boolean).join('');
 
   const liq = liquidacionHTML(r);
+  const borr = d.estado_ui === 'borrador';
 
   $('#app').innerHTML = `
   <nav class="migas" aria-label="Ruta"><a href="#/">Solicitudes</a>${ico('flecha', 'mini')}<span>${esc(d.inmueble || 'Venta ' + d.id_venta)}</span></nav>
@@ -1042,41 +1111,46 @@ function pintarDetalle(d) {
       <h1>${esc(d.inmueble || 'Venta ' + d.id_venta)} · ${esc(d.comprador.nombre)}</h1>
       <div class="meta">
         <span>${ico('edificio')}${esc(d.proyecto.nombre)}</span><span>${ico('etiqueta')}Negocio ${d.id_venta}</span>
-        <span>${ico('persona')}Comprador: ${esc(d.comprador.nombre)}</span><span>${ico('documento')}Documento: ${esc(d.comprador.documento)}</span>
+        <span>${ico('documento')}${esc(d.comprador.documento)}</span>
         ${d.comprador.correo ? `<span>${ico('correo')}${esc(d.comprador.correo)}</span>` : ''}<span>${ico('persona')}Asesor: ${esc(d.asesor)}</span>
       </div>
     </div>
     ${flujo}
   </header>
-  ${inds}
-  ${alertas ? `<div class="franjas">${alertas}</div>` : ''}
-  <div class="g12">
-    <section class="card c8">
-      <div class="card-cab"><h2>${ico('barras')}Comparativo del plan de pagos <small>(acumulado)</small></h2>
-        <ul class="g-ley"><li><span class="sw-l act"></span>Plan actual</li><li><span class="sw-l pro"></span>Propuesta</li></ul></div>
-      <div class="g-cont"><div id="graf"></div><div class="g-tip" id="g-tip" hidden></div></div>
-      <p class="nota">La gráfica muestra la cuota inicial: lo ya pagado más lo pendiente según cada plan. Los totales incluyen el crédito hipotecario; la diferencia es el descuento o cargo financiero de la propuesta.</p>
-      <div class="g-kpis">
-        <div class="g-kpi">${ico('calendario')}<div><span>Total plan actual</span><b id="g-tot-act"></b></div></div>
-        <div class="g-kpi">${ico('monedas')}<div><span>Total propuesta</span><b id="g-tot-pro"></b></div></div>
-        <div class="g-kpi" id="g-kpi-dif">${ico('balanza')}<div><span>Diferencia</span><b id="g-dif"></b></div></div>
-      </div>
-    </section>
-    <section class="card c4 panel-est">
-      <div class="card-cab"><h2>${ico('bandera')}Estado de la solicitud</h2></div>
-      ${panelEstado(d)}
-      <button class="txt-btn hist" data-act="historial" type="button">${ico('reloj')} Ver historial de la solicitud</button>
-    </section>
-    <section class="card ${d.estado_ui === 'borrador' ? 'c6' : 'c5'}">
-      <div class="card-cab"><h2>${ico('calendario')}Comparativo de cuotas</h2></div>
+  ${resumen}
+  ${avisos ? `<div class="avisos">${avisos}</div>` : ''}
+  <div class="principal">
+    <section class="card modelo">
+      <div class="card-cab"><h2>${ico('calendario')}${borr ? 'Modela el plan de pagos' : 'Comparativo de cuotas'}</h2>
+        ${borr ? '<span class="nota" style="margin:0">Edita fechas y valores de la propuesta; los intereses se recalculan con cada cambio.</span>' : ''}</div>
       ${comparativoHTML(d, c)}
     </section>
-    <section class="card ${d.estado_ui === 'borrador' ? 'c6' : 'c7'}">
-      <div class="card-cab"><h2>${ico('monedas')}Liquidación del saldo <small>(hasta hoy)</small></h2>${liq.total || ''}</div>
-      ${liq.tabla || liq}
-    </section>
-  </div>`;
-  pintarGrafica(d);
+    <aside class="lateral">
+      <section class="card res-card" id="res-panel" aria-live="polite"></section>
+      <section class="card panel-est">
+        <div class="card-cab"><h2>${ico('bandera')}Estado de la solicitud</h2></div>
+        ${panelEstado(d)}
+        <button class="txt-btn hist" data-act="historial" type="button">${ico('reloj')} Ver historial de la solicitud</button>
+      </section>
+    </aside>
+  </div>
+  <section class="card inferior">
+    <div class="card-cab">
+      <div class="tabs-inf" role="tablist" aria-label="Detalle">
+        <button type="button" role="tab" data-tabinf="liq" aria-selected="${UI.tabInf !== 'graf'}">${ico('monedas')}Liquidación del saldo <small>(hasta hoy)</small></button>
+        <button type="button" role="tab" data-tabinf="graf" aria-selected="${UI.tabInf === 'graf'}">${ico('barras')}Gráfica de pagos <small>(acumulado)</small></button>
+      </div>
+      <span class="tab-extra" data-solo="liq" ${UI.tabInf === 'graf' ? 'hidden' : ''}>${liq.total || ''}</span>
+      <ul class="g-ley" data-solo="graf" ${UI.tabInf === 'graf' ? '' : 'hidden'}><li><span class="sw-l act"></span>Plan actual</li><li><span class="sw-l pro"></span>Propuesta</li></ul>
+    </div>
+    <div role="tabpanel" data-solo="liq" ${UI.tabInf === 'graf' ? 'hidden' : ''}>${liq.tabla || liq}</div>
+    <div role="tabpanel" data-solo="graf" ${UI.tabInf === 'graf' ? '' : 'hidden'}>
+      <div class="g-cont"><div id="graf"></div><div class="g-tip" id="g-tip" hidden></div></div>
+      <p class="nota">Cuota inicial: lo ya pagado más lo pendiente según cada plan. Se actualiza mientras modelas.</p>
+    </div>
+  </section>
+  ${borr ? '<div id="res-barra" class="res-barra" aria-hidden="true"></div>' : ''}`;
+  pintarResultado(d);
 }
 
 /* ═══════════ ACCIONES ═══════════ */
@@ -1095,6 +1169,13 @@ async function sobreSolicitud(ruta, mensaje) {
 }
 
 document.addEventListener('click', async e => {
+  const tb = e.target.closest('[data-tabinf]');
+  if (tb) {
+    UI.tabInf = tb.dataset.tabinf;
+    document.querySelectorAll('[data-tabinf]').forEach(b => b.setAttribute('aria-selected', String(b === tb)));
+    document.querySelectorAll('[data-solo]').forEach(el => { el.hidden = el.dataset.solo !== UI.tabInf; });
+    return;
+  }
   const t = e.target.closest('[data-act],[data-f],[data-sel],[data-copia],tbody tr[data-id]'); if (!t) return;
   if (t.tagName === 'BUTTON' && CON_CARGA.has(t.dataset.act) && !UI.ocupado) { t.classList.add('cargando'); t.setAttribute('aria-busy', 'true'); }
   if (t.dataset.f) { UI.filtro = t.dataset.f; return vistaBandeja().catch(mostrarError); }
@@ -1146,12 +1227,13 @@ document.addEventListener('click', async e => {
       }
       pl.push({ fecha, valor: 0, concepto: '', abono: false, fijo: false });
       pintarDetalle(UI.det);
+      evalPlan();
       break; }
     case 'del-fila': {
       const pi = Number(t.dataset.pi);
       UI.PL.items.splice(pi, 1);
-      evalPlan();
       pintarDetalle(UI.det);
+      evalPlan();
       break; }
     case 'aplicar-ultima': {
       const pl = UI.PL.items;
@@ -1159,8 +1241,8 @@ document.addEventListener('click', async e => {
       const totAct = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
       const dif = Math.round(UI.det.analisis.saldo - totAct);
       pl[pl.length - 1].valor = Math.max(0, Math.round(pl[pl.length - 1].valor + dif));
-      evalPlan();
       pintarDetalle(UI.det);
+      evalPlan();
       break; }
     case 'restablecer': {
       const pend   = UI.det.analisis.pendiente || [];
@@ -1186,8 +1268,9 @@ document.addEventListener('click', async e => {
         items = [{fecha: hoy, valor: Math.round(sumaV + mora), concepto: vencs[0]?.concepto || 'Recursos Propios', abono: false, fijo: false}];
       }
       UI.PL.items     = items;
-      UI.PL.resultado = null;   // VPN se calcula cuando el asesor edite o guarde
+      UI.PL.resultado = null;
       pintarDetalle(UI.det);
+      evalPlan();
       break; }
     case 'enviar_comprador': sobreSolicitud('enviar_comprador', 'Link enviado al comprador.'); break;
     case 'historial': abrirHistorial(); break;
@@ -1241,8 +1324,8 @@ document.addEventListener('input', e => {
     } else {
       UI.PL.items[pi][pk] = e.target.value;
     }
-    _actualizarTotalBorrador(UI.det);
     evalPlan();
+    _actualizarTotalBorrador(UI.det);
   }
 });
 document.addEventListener('change', e => { if (e.target.id === 'proy') { UI.nueva.proyecto = Number(e.target.value); UI.nueva.sel = null; UI.nueva.res = []; buscarNegocios(); } });
