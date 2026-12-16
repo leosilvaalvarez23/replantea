@@ -5,7 +5,6 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.mail import send_mail
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils.timezone import now
@@ -47,18 +46,14 @@ def _envios_en_ultima_hora(empresa, documento: str) -> int:
 
 
 def _enviar_codigo(correo: str, nombre: str, codigo: str, empresa):
-    asunto = f"Tu código de ingreso — {empresa.nombre}"
-    cuerpo = (
-        f"Hola{' ' + nombre if nombre else ''},\n\n"
-        f"Tu código de ingreso al portal es:\n\n    {codigo}\n\n"
-        f"Válido por {settings.CODIGO_MINUTOS_VIGENCIA} minutos. "
-        f"No lo compartas con nadie.\n\n{empresa.nombre}"
-    )
     from correo.envio import en_segundo_plano
+    from correo.mensajes import codigo_portal
+
+    mensaje = codigo_portal(correo, nombre, codigo, empresa, settings.CODIGO_MINUTOS_VIGENCIA)
 
     def enviar():
         try:
-            send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [correo], fail_silently=True)
+            mensaje.send(fail_silently=True)
         except Exception as e:
             log.error("Error al enviar código [%s]: %s", empresa.dominio, e)
 

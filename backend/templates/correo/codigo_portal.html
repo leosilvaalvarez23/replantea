@@ -1,0 +1,7 @@
+{% extends "correo/base.html" %}
+{% block contenido %}
+<h1 style="margin:0 0 12px 0;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:28px;font-weight:bold;color:#1f2a30;">Hola{% if nombre %} {{ nombre }}{% endif %},</h1>
+<p style="margin:0;">Usa este código para ingresar al portal de clientes de {{ marca.nombre }} y consultar el estado de cuenta de tu inmueble.</p>
+{% include "correo/_codigo.html" %}
+<p style="margin:0;color:#5b6870;font-size:14px;">Escríbelo en la pantalla donde lo pediste. Si vence, puedes pedir uno nuevo.</p>
+{% endblock %}

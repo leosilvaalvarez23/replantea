@@ -35,6 +35,9 @@ class BrevoEmailBackend(BaseEmailBackend):
                     "subject": msg.subject,
                     "textContent": msg.body,
                 }
+                html = next((c for c, tipo in getattr(msg, "alternatives", []) if tipo == "text/html"), None)
+                if html:
+                    payload["htmlContent"] = html
                 resp = httpx.post(
                     _BREVO_URL,
                     headers={"api-key": api_key, "Content-Type": "application/json"},

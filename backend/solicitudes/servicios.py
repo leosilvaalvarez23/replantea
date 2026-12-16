@@ -18,10 +18,10 @@ import secrets
 from datetime import date, timedelta
 
 from django.conf import settings
-from django.core.mail import send_mail
 from django.db import transaction
 from django.utils import timezone
 
+from correo.mensajes import codigo_firma, empresa_de_replantea
 from engine.analisis import AnalisisNegocio, ResultadoCalculo, analizar, calcular, init_propuesta
 from engine.engine import ConfigProyecto
 
@@ -442,16 +442,11 @@ def generar_codigo(s: Solicitud, propuesta_items: list) -> dict:
     s.save(update_fields=["plan_propuesto", "otp_hash", "otp_vence", "otp_intentos"])
 
     try:
-        send_mail(
-            subject="Tu código para firmar la propuesta de plan de pagos",
-            message=(
-                f"Tu código de verificación es {codigo}.\n\n"
-                f"Vence en {OTP_MINUTOS} minutos. Si no lo pediste, ignora este mensaje."
-            ),
-            from_email=None,
-            recipient_list=[s.comprador_correo],
-            fail_silently=False,
-        )
+        codigo_firma(
+            s.comprador_correo, s.comprador_nombre, codigo, OTP_MINUTOS,
+            proyecto=s.proyecto.nombre if s.proyecto_id else "", inmueble=s.inmueble,
+            empresa=empresa_de_replantea(),
+        ).send(fail_silently=False)
     except Exception:  # SMTP caído, timeout, credencial inválida, error de Brevo…
         logger.exception("No se pudo enviar el código de firma de la solicitud %s", s.pk)
         raise ErrorNegocio(503, "No pudimos enviar el código a tu correo. Intenta de nuevo en unos minutos.")

@@ -1,0 +1,13 @@
+{% extends "correo/base.html" %}
+{% block contenido %}
+<h1 style="margin:0 0 12px 0;font-family:Arial,Helvetica,sans-serif;font-size:22px;line-height:28px;font-weight:bold;color:#1f2a30;">Hola{% if nombre %} {{ nombre }}{% endif %},</h1>
+<p style="margin:0;">Este es tu código para <strong>firmar electrónicamente</strong> la propuesta de nuevo plan de pagos{% if inmueble or proyecto %} de tu inmueble{% endif %}.</p>
+{% if inmueble or proyecto %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:16px 0 0 0;">
+  {% if proyecto %}<tr><td style="padding:2px 14px 2px 0;font-size:13px;color:#5b6870;">Proyecto</td><td style="padding:2px 0;font-size:14px;color:#1f2a30;font-weight:bold;">{{ proyecto }}</td></tr>{% endif %}
+  {% if inmueble %}<tr><td style="padding:2px 14px 2px 0;font-size:13px;color:#5b6870;">Inmueble</td><td style="padding:2px 0;font-size:14px;color:#1f2a30;font-weight:bold;">{{ inmueble }}</td></tr>{% endif %}
+</table>
+{% endif %}
+{% include "correo/_codigo.html" %}
+<p style="margin:0;color:#5b6870;font-size:14px;">Al escribir este código en la pantalla de la propuesta, aceptas la firma electrónica del plan que revisaste. Tu asesor recibirá la propuesta firmada.</p>
+{% endblock %}

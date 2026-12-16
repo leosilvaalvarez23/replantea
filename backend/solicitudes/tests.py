@@ -341,7 +341,7 @@ class CompradorTest(BaseTest):
     def test_si_el_correo_falla_responde_503_con_mensaje_claro(self):
         sid, token = self.preparar()
         p = self.client.get(f"/api/comprador/{token}").json()["propuesta"]
-        with mock.patch.object(sv, "send_mail", side_effect=TimeoutError("smtp")), \
+        with mock.patch("django.core.mail.EmailMessage.send", side_effect=TimeoutError("smtp")), \
                 self.assertLogs("solicitudes.servicios", level="ERROR"):
             r = self.client.post(f"/api/comprador/{token}/codigo", {"propuesta": p}, content_type="application/json")
         self.assertEqual(r.status_code, 503)
