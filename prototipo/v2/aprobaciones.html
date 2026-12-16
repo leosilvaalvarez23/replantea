@@ -79,6 +79,8 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .tabla thead tr:first-child th{font:700 18px/1.2 var(--f-marca);color:var(--pizarra);border-bottom:0;padding-bottom:6px}
 .tabla .venc{color:var(--sobre);font-weight:500}
 .tabla tfoot td{font-weight:600;border-bottom:0}
+.tabla.liq th,.tabla.liq td{padding:5px 8px}.tabla.liq th{padding-bottom:8px}
+.tabla.liq thead tr:first-child th{font:500 13px/1.5 var(--f-texto);color:#52646C;border-bottom:2px solid var(--pizarra);padding-bottom:8px}
 .aviso{border-radius:var(--radio-m);padding:12px 14px;font-size:14px;margin-top:12px}
 .aviso p{margin:0}
 .aviso.mora{background:var(--sobre-fondo);color:#5A1735}.aviso.cred{background:var(--ambar-fondo);color:var(--ambar)}
@@ -115,7 +117,7 @@ const dia = iso => (iso || '').slice(0, 10);
 const pctTxt = v => (v * 100).toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
 const hace = iso => { const d = Math.round((Date.parse(CORTE + 'T12:00:00Z') - Date.parse(dia(iso) + 'T12:00:00Z')) / 86400000); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
 const adaptar = an => ({ recaudo: an.recaudo, pend: an.pendiente, credito: an.credito, fechaCredito: an.fecha_credito });
-const RESUELTAS = new Set(['devuelta', 'por_cargar', 'cargada', 'verificada']);
+const RESUELTAS = new Set(['devuelta', 'por_enviar', 'enviada', 'vencida', 'rechazada_comprador', 'por_cargar', 'cargada', 'verificada']);
 
 function mostrarError(e) {
   if (e.status === 401) { location.replace('/app/login.html?next=' + encodeURIComponent(location.pathname)); return; }
@@ -123,9 +125,10 @@ function mostrarError(e) {
 }
 
 /* ═══════════ LISTA ═══════════ */
-const pendientes = () => UI.lista.filter(s => s.estado_ui === 'por_aprobar').sort((a, b) => (a.firmada_en || '').localeCompare(b.firmada_en || ''));
-// Resueltas: las que necesitaban aprobación y ya tienen una decisión (aprobada o devuelta)
-const resueltas = () => UI.lista.filter(s => s.requiere_aprobacion && s.firmada_en && RESUELTAS.has(s.estado_ui)).sort((a, b) => (b.firmada_en || '').localeCompare(a.firmada_en || ''));
+const pendientes = () => UI.lista.filter(s => s.estado_ui === 'por_aprobar').sort((a, b) => (a.creada_en || '').localeCompare(b.creada_en || ''));
+// Resueltas: las que necesitaban aprobación y ya tienen una decisión (aprobada o devuelta).
+// Gerencia decide antes de la firma del comprador, así que no se exige firmada_en.
+const resueltas = () => UI.lista.filter(s => s.requiere_aprobacion && RESUELTAS.has(s.estado_ui)).sort((a, b) => (b.creada_en || '').localeCompare(a.creada_en || ''));
 const visibles = () => UI.tab === 'pendiente' ? pendientes() : resueltas();
 
 async function cargar() {
@@ -142,7 +145,7 @@ function render() {
   $('#app').innerHTML = `
   <div class="cab"><h1>Aprobaciones</h1><p>${frase}</p></div>
   <div class="tabs" role="tablist" aria-label="Estado"><button role="tab" aria-selected="${UI.tab === 'pendiente'}" data-tab="pendiente" type="button">Pendientes<span class="n">${pend}</span></button><button role="tab" aria-selected="${UI.tab === 'resuelta'}" data-tab="resuelta" type="button">Resueltas<span class="n">${res}</span></button></div>
-  ${L.length ? `<div class="maestro"><ul class="lista" aria-label="Propuestas">${L.map(s => `<li><button type="button" data-sel="${s.id}" aria-current="${s.id === UI.sel}"><span class="fila"><b>${esc(s.inmueble || 'Venta ' + s.id_venta)}</b><span class="${s.ajuste < 0 ? 'ahorro' : 'sobre'}">${fmt(Math.abs(s.ajuste))}</span></span><span class="sub">${esc(s.comprador.nombre)} · ${esc(s.proyecto.nombre)}</span><span class="sub">Firmada ${hace(s.firmada_en)}</span></button></li>`).join('')}</ul>
+  ${L.length ? `<div class="maestro"><ul class="lista" aria-label="Propuestas">${L.map(s => `<li><button type="button" data-sel="${s.id}" aria-current="${s.id === UI.sel}"><span class="fila"><b>${esc(s.inmueble || 'Venta ' + s.id_venta)}</b>${s.ajuste <= -1 ? `<span class="ahorro">−${fmt(-s.ajuste)}</span>` : s.ajuste >= 1 ? `<span class="sobre">+${fmt(s.ajuste)}</span>` : '<span class="sub">Sin cambio</span>'}</span><span class="sub">${esc(s.comprador.nombre)} · ${esc(s.proyecto.nombre)}</span><span class="sub">${s.firmada_en ? `Firmada ${hace(s.firmada_en)}` : `Creada ${hace(s.creada_en)}`}</span></button></li>`).join('')}</ul>
     <div id="detalle"></div></div>`
   : `<div class="card vacio"><p>${UI.tab === 'pendiente' ? 'No hay propuestas por aprobar.' : 'Todavía no has resuelto ninguna propuesta.'}</p></div>`}`;
 }
@@ -152,7 +155,7 @@ async function detalle(id) {
   const d = await API.get('/solicitudes/' + id);
   if (UI.sel !== id || !document.getElementById('detalle')) return;
   UI.det = d;
-  const a = adaptar(d.analisis), r = d.resultado, aj = d.ajuste;
+  const a = adaptar(d.analisis), r = d.resultado, aj = d.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
   const izq = [...d.analisis.pendiente].sort((x, y) => x.fecha.localeCompare(y.fecha)), der = [...d.propuesta].sort((x, y) => x.fecha.localeCompare(y.fecha)), v = izq.filter(p => p.vencida).length;
   let filas = '';
   for (let i = 0; i < Math.max(izq.length, v + der.length); i++) {
@@ -180,15 +183,52 @@ async function detalle(id) {
       <span class="chip"><span class="punto ${clase}"></span>${etiqueta}</span></div>
       ${estado}
       <div class="motivo" style="margin-top:14px"><b>Por qué necesita tu aprobación</b>
-        <div class="cifras"><div><span>Descuento propuesto</span><strong>${fmt(-aj)}</strong></div><div><span>Equivale a</span><strong>${pctTxt(Math.abs(aj) / d.valor_venta)} de la venta</strong></div><div><span>Umbral del proyecto</span><strong>${pctTxt(umbralPct)} (${fmt(d.umbral)})</strong></div></div>
+        <p style="margin:4px 0 0;font-size:14px">${tipo === 'ahorro' && -aj > d.umbral ? `El descuento supera el umbral del proyecto.` : tipo === 'sobre' ? `La propuesta tiene un cargo financiero para el comprador: debes revisarla antes de que la firme.` : tipo === 'ahorro' ? `Las propuestas de los asesores pasan por gerencia antes de llegar al comprador.` : `La propuesta no cambia el valor total; las propuestas de los asesores pasan por gerencia antes de llegar al comprador.`}</p>
+        <div class="cifras"><div><span>${tipo === 'sobre' ? 'Cargo financiero' : tipo === 'ahorro' ? 'Descuento propuesto' : 'Resultado'}</span><strong class="${tipo}">${tipo ? fmt(Math.abs(aj)) : 'Sin cambio'}</strong></div><div><span>Equivale a</span><strong>${pctTxt(Math.abs(aj) / d.valor_venta)} de la venta</strong></div><div><span>Umbral del proyecto</span><strong>${pctTxt(umbralPct)} (${fmt(d.umbral)})</strong></div></div>
         ${r.topado ? `<p style="margin:10px 0 0;font-size:14px">El descuento calculado supera el tope y se limita a ${fmt(r.tope)}.</p>` : ''}</div></section>
-    <section class="card linea"><div class="fila-res"><span>El comprador ahorra</span><span class="cifra ahorro">${fmt(Math.abs(aj))}</span></div>
+    <section class="card linea"><div class="fila-res">${tipo === 'ahorro' ? `<span>El comprador ahorra</span><span class="cifra ahorro">${fmt(-aj)}</span>` : tipo === 'sobre' ? `<span>Cargo financiero para el comprador</span><span class="cifra sobre">${fmt(aj)}</span>` : `<span>Resultado</span><span class="cifra">Sin cambio</span>`}</div>
       ${lineaSVG(a, { propuesta: d.propuesta })}
       <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></section>
     <section class="card"><table class="tabla"><thead><tr><th colspan="2">Plan actual</th><th colspan="2" class="lado">Propuesta</th></tr><tr><th>Fecha</th><th class="der">Valor</th><th class="lado">Fecha</th><th class="der">Valor</th></tr></thead><tbody>${filas}</tbody>
       <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(r.tot_prop + d.nuevo_credito)}</td></tr></tfoot></table>
       ${d.analisis.vencido > 0 ? `<div class="aviso mora"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) se pagan en la primera cuota de la propuesta.</p></div>` : ''}
       ${r.excedente > 0 ? `<div class="aviso cred"><p><b>El crédito pasa de ${fmt(d.valor_credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>` : ''}</section>
+    ${r && r.tabla_hist && r.tabla_hist.length ? (() => {
+      const hist = r.tabla_hist;
+      const totalH = hist.reduce((s, f) => s + f.H, 0);
+      const signoH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
+      const colorH = v => v > 0 ? 'color:var(--sobre)' : v < 0 ? 'color:var(--ahorro)' : '';
+      return `<section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap">
+          <h2 style="margin:0">Liquidación del Saldo <span style="font-weight:400;font-size:14px;color:#52646C">(hasta hoy)</span></h2>
+          <span style="font-weight:600;${colorH(totalH)}">Interés neto: ${signoH(totalH)}</span>
+        </div>
+        <table class="tabla liq" style="font-size:13px"><thead>
+          <tr><th>Fecha</th><th></th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo capital</th></tr>
+        </thead><tbody>${hist.map(f => {
+          const tipo = f.D > 0 && !f.F
+            ? `<span style="font-size:11px;color:#52646C">↓ Cuota</span>`
+            : f.F > 0 && !f.D
+            ? `<span style="font-size:11px;color:var(--ahorro)">↑ Pago</span>`
+            : `<span style="font-size:11px;color:#52646C">↕</span>`;
+          return `<tr style="line-height:1.3">
+            <td>${dmy(f.fecha)}</td>
+            <td>${tipo}</td>
+            <td class="der">${f.D ? num(f.D) : '—'}</td>
+            <td class="der">${f.F ? num(f.F) : '—'}</td>
+            <td class="der" style="color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
+            <td class="der" style="${colorH(f.H)}">${signoH(f.H)}</td>
+            <td class="der" style="${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
+          </tr>`;
+        }).join('')}</tbody>
+        <tfoot><tr>
+          <td colspan="5">Total interés</td>
+          <td class="der" style="${colorH(totalH)}">${signoH(totalH)}</td>
+          <td></td>
+        </tr></tfoot>
+        </table>
+      </section>`;
+    })() : ''}
     ${d.firma ? `<section class="card"><h2>Firma del comprador</h2><dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div><div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono" title="${esc(d.firma.hash)}">${esc(d.firma.hash.slice(0, 16))}…</dd></div></dl></section>` : ''}
     ${decision}</div>`;
   if (UI.devolviendo && UI.foco) { const t = document.getElementById('com'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } UI.foco = false; }

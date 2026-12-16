@@ -71,6 +71,52 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .punto.cargada{background:#C58A12}.punto.verificada{background:var(--ahorro)}.punto.vencida{background:var(--sobre)}
 .punto.por_enviar{background:var(--ahorro);box-shadow:0 0 0 3px #2F7D3233}.punto.rechazada_comprador{background:var(--sobre)}
 .vacio{padding:40px 16px;text-align:center;color:#52646C}
+.tareas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tarea{display:grid;gap:2px;text-align:left;background:var(--papel);border:2px solid transparent;border-radius:var(--radio-g);padding:14px 16px;cursor:pointer;color:#7D8C93}
+.tarea:hover{border-color:var(--linea)}
+.tarea.sel{border-color:var(--pizarra)}
+.tarea-n{font:700 32px/1 var(--f-marca)}
+.tarea-t{font-weight:600;font-size:14.5px}
+.tarea.con{color:var(--tinta)}
+.tarea.con .tarea-n{color:var(--pizarra)}
+.tabla td.urgente{color:var(--sobre);font-weight:500}
+.chip.filtro{border:1.5px solid var(--pizarra);color:var(--pizarra);padding:2px 4px 2px 12px}
+.chip.filtro .modal-x{font-size:18px;color:var(--pizarra)}
+/* indicadores del detalle */
+.inds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ind{background:var(--papel);border-radius:var(--radio-g);padding:16px 18px;display:grid;gap:2px;align-content:start}
+.ind .et{font-size:13px;color:#52646C}
+.ind .val{font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1.25}
+.ind .val.ahorro{color:var(--ahorro)}.ind .val.sobre{color:var(--sobre)}
+.ind .sub.ambar{color:var(--ambar);font-weight:500}
+.barra{height:6px;border-radius:99px;background:var(--fondo);overflow:hidden;margin-top:6px}
+.barra span{display:block;height:100%;background:var(--pizarra);border-radius:99px}
+.alertas{display:grid;gap:8px}
+/* avance horizontal */
+.cab-det{flex-wrap:nowrap;align-items:flex-start}
+.cab-info{flex:1 1 0;min-width:0}
+.pasos-h{display:flex;flex:none;margin:6px 0 0;padding:0;list-style:none;max-width:100%;overflow-x:auto}
+@media(max-width:1000px){.cab-det{flex-wrap:wrap}}
+.pasos-h li{position:relative;min-width:78px;padding-top:20px;text-align:center;font-size:12.5px;color:#7D8C93}
+.pasos-h li::before{content:"";position:absolute;top:2px;left:50%;transform:translateX(-50%);width:12px;height:12px;border-radius:50%;border:2px solid var(--gris-suave);background:var(--papel);z-index:1}
+.pasos-h li::after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--linea)}
+.pasos-h li:first-child::after{display:none}
+.pasos-h li.hecho{color:var(--tinta)}
+.pasos-h li.hecho::before{background:var(--pizarra);border-color:var(--pizarra)}
+.pasos-h li.hecho::after,.pasos-h li.actual::after,.pasos-h li.devuelta::after{background:var(--pizarra)}
+.pasos-h li.actual{color:var(--pizarra);font-weight:600}
+.pasos-h li.actual::before{border-color:var(--pizarra);border-width:3px}
+.pasos-h li.devuelta{color:var(--sobre);font-weight:600}
+.pasos-h li.devuelta::before{background:var(--sobre);border-color:var(--sobre)}
+.pasos-h .p-et{display:block;white-space:nowrap}
+.pasos-h small{display:block;font-size:11.5px;font-weight:400;color:#7D8C93}
+.ficha{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:14px;color:#41545D}
+.ficha b{font-weight:500;color:var(--tinta)}
+.subtabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--linea);margin:-4px 0 16px}
+.subtabs button{background:none;border:0;padding:8px 12px;margin-bottom:-2px;border-bottom:3px solid transparent;color:#41545D;font-weight:500;cursor:pointer}
+.subtabs button[aria-selected=true]{color:var(--pizarra);border-bottom-color:var(--pizarra);font-weight:600}
+.subtabs .n{color:#52646C;font-weight:400;margin-left:4px}
+@media(max-width:760px){.inds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* detalle */
 .migas{font-size:14px}
@@ -169,7 +215,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 <script>
 /* ═══════════ ESTADO ═══════════ */
 const UI = {
-  filtro: 'todas', q: '', lista: [], proyectos: [],
+  filtro: null, q: '', lista: [], proyectos: [], tab: 'propuesta', tabDe: null,
   nueva: { proyecto: null, q: '', sel: null, correo: '', res: [], estado: 'ocioso', error: '' },
   verif: {},
   PL: { items: [], resultado: null, evalReq: 0 },
@@ -190,25 +236,51 @@ const ESTADOS = {
   anulada: 'Anulada',
   vencida: 'Link vencido',
 };
-const FILTROS = [
-  ['todas', 'Todas'], ['borrador', 'Borrador'], ['por_aprobar', 'Por aprobar'],
-  ['por_enviar', 'Por enviar'], ['enviada', 'Enviadas'], ['por_cargar', 'Por cargar'],
-  ['cargada', 'Por verificar'], ['verificada', 'Verificadas'],
-  ['devuelta', 'Devueltas'], ['rechazada_comprador', 'Rechazadas'], ['vencida', 'Vencidas'],
+/* Pestañas: agrupan los estados según quién debe actuar */
+const esGerencia = () => USUARIO && USUARIO.rol !== 'asesor';
+const GRUPOS = {
+  me_toca: () => new Set(['borrador', 'por_enviar', 'por_cargar', 'cargada', 'devuelta', 'rechazada_comprador', 'vencida', ...(esGerencia() ? ['por_aprobar'] : [])]),
+  esperando: () => new Set(['enviada', ...(esGerencia() ? [] : ['por_aprobar'])]),
+  cerradas: () => new Set(['verificada', 'anulada']),
+};
+const PESTANAS = [['me_toca', 'Me toca'], ['esperando', 'Esperando a otros'], ['cerradas', 'Cerradas'], ['todas', 'Todas']];
+/* Tarjetas de tareas: atajos a un filtro puntual */
+const TARJETAS = [
+  ['por_enviar', 'Por enviar', 'al comprador'],
+  ['por_cargar', 'Por cargar', 'en IngeMAX'],
+  ['cargada', 'Por verificar', 'contra IngeMAX'],
+  ['atencion', 'Devueltas o rechazadas', 'revisar y reabrir'],
+  ['vence', 'Links por vencer', 'en 3 días o menos'],
 ];
-const SIEMPRE = new Set(['todas', 'borrador', 'por_aprobar', 'por_enviar', 'enviada', 'por_cargar', 'cargada', 'verificada']);
+const FILTRO_TXT = { por_enviar: 'Por enviar al comprador', por_cargar: 'Por cargar en IngeMAX', cargada: 'Por verificar', atencion: 'Devueltas o rechazadas', vence: 'Links por vencer', por_aprobar: 'Por aprobar' };
+/* Orden de urgencia en la tabla (menor = primero) */
+const PRIORIDAD = { devuelta: 1, rechazada_comprador: 1, vencida: 2, por_cargar: 3, cargada: 4, por_enviar: 5, por_aprobar: 6, borrador: 7, enviada: 8, verificada: 9, anulada: 10 };
 
 const dia = iso => (iso || '').slice(0, 10);
 const diasPara = iso => Math.round((Date.parse(dia(iso) + 'T12:00:00Z') - Date.parse(CORTE + 'T12:00:00Z')) / 86400000);
 const resTxt = aj => aj <= -1 ? `<span class="ahorro">Ahorra ${fmt(-aj)}</span>` : aj >= 1 ? `<span class="sobre">Paga ${fmt(aj)} de más</span>` : 'Sin cambio';
-function detalleEstado(s) {
-  if (s.estado_ui === 'enviada' && s.vence_en) { const d = diasPara(s.vence_en); return d <= 0 ? 'Vence hoy' : `Vence en ${d} día${d === 1 ? '' : 's'}`; }
-  if (s.estado_ui === 'borrador') return 'Sin enviar';
-  if (s.estado_ui === 'por_aprobar') return 'Gerencia';
-  if (s.estado_ui === 'por_enviar') return 'Aprobada';
-  if (s.estado_ui === 'devuelta') return 'Revisa el comentario';
-  if (s.estado_ui === 'rechazada_comprador') return 'Comprador rechazó';
-  return '';
+const porVencer = s => s.estado_ui === 'enviada' && s.vence_en && diasPara(s.vence_en) <= 3;
+function enFiltro(s, f) {
+  if (f === 'todas') return true;
+  if (GRUPOS[f]) return GRUPOS[f]().has(s.estado_ui);
+  if (f === 'atencion') return s.estado_ui === 'devuelta' || s.estado_ui === 'rechazada_comprador';
+  if (f === 'vence') return porVencer(s);
+  return s.estado_ui === f;
+}
+function queSigue(s) {
+  switch (s.estado_ui) {
+    case 'borrador': return 'Ajustar el plan y enviar';
+    case 'por_aprobar': return esGerencia() ? 'Aprobar o devolver' : 'Gerencia revisa la propuesta';
+    case 'por_enviar': return 'Enviar el link al comprador';
+    case 'enviada': { if (!s.vence_en) return 'El comprador revisa y firma'; const d = diasPara(s.vence_en); return `El comprador firma · ${d <= 0 ? 'vence hoy' : `vence en ${d} día${d === 1 ? '' : 's'}`}`; }
+    case 'por_cargar': return 'Cargar el plan en IngeMAX';
+    case 'cargada': return 'Verificar contra IngeMAX';
+    case 'devuelta': return 'Leer el comentario de gerencia y reabrir';
+    case 'rechazada_comprador': return 'Leer la observación del comprador y reabrir';
+    case 'vencida': return 'Reabrir como borrador';
+    case 'verificada': return 'Nada: solicitud cerrada';
+    default: return '—';
+  }
 }
 const adaptar = an => ({ recaudo: an.recaudo, pend: an.pendiente, credito: an.credito, fechaCredito: an.fecha_credito });
 const correoValido = c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
@@ -221,31 +293,32 @@ function mostrarError(e) {
 /* ═══════════ BANDEJA ═══════════ */
 async function vistaBandeja() {
   UI.lista = await API.get('/solicitudes');
-  const cuenta = f => f === 'todas' ? UI.lista.length : UI.lista.filter(s => s.estado_ui === f).length;
-  const porCargar = cuenta('por_cargar'), porVer = cuenta('cargada'), dev = cuenta('devuelta'), porEnv = cuenta('por_enviar');
-  const partes = [
-    porEnv && `${porEnv} por enviar al comprador`,
-    porCargar && `${porCargar} por cargar en IngeMAX`,
-    porVer && `${porVer} por verificar`,
-    dev && `${dev} devuelta${dev === 1 ? '' : 's'} por gerencia`,
-  ].filter(Boolean);
-  const frase = partes.length ? 'Tienes ' + partes.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.' : 'No tienes tareas pendientes.';
+  const cuenta = f => UI.lista.filter(s => enFiltro(s, f)).length;
+  if (!UI.filtro) UI.filtro = cuenta('me_toca') ? 'me_toca' : 'todas';
+  const pendientes = cuenta('me_toca');
+  const frase = pendientes ? `Tienes ${pendientes} solicitud${pendientes === 1 ? '' : 'es'} en las que debes actuar.` : 'No tienes tareas pendientes.';
+  const tarjetas = (esGerencia() ? [['por_aprobar', 'Por aprobar', 'decisión de gerencia'], ...TARJETAS] : TARJETAS);
   const q = UI.q.trim().toLowerCase();
-  const lista = UI.lista.filter(s => (UI.filtro === 'todas' || s.estado_ui === UI.filtro) &&
-    (!q || [s.inmueble, s.comprador.nombre, s.comprador.documento, s.proyecto.nombre, String(s.id_venta)].join(' ').toLowerCase().includes(q)));
+  const lista = UI.lista.filter(s => enFiltro(s, UI.filtro) &&
+    (!q || [s.inmueble, s.comprador.nombre, s.comprador.documento, s.proyecto.nombre, String(s.id_venta)].join(' ').toLowerCase().includes(q)))
+    .sort((x, y) => (PRIORIDAD[x.estado_ui] || 99) - (PRIORIDAD[y.estado_ui] || 99) || (y.creada_en || '').localeCompare(x.creada_en || ''));
   const filas = lista.map(s => `<tr data-id="${s.id}" tabindex="0">
-    <td><a class="t-link" href="#/s/${s.id}">${esc(s.inmueble || 'Venta ' + s.id_venta)}</a><span class="sub">${esc(s.proyecto.nombre)}</span></td>
+    <td><a class="t-link" href="#/s/${s.id}">${esc(s.inmueble || 'Venta ' + s.id_venta)}</a><span class="sub">${esc(s.proyecto.nombre)} · Negocio ${s.id_venta}</span></td>
     <td>${esc(s.comprador.nombre)}<span class="sub">${esc(s.comprador.documento)}</span></td>
-    <td class="der">${resTxt(s.ajuste)}</td>
-    <td><span class="estado"><span class="punto ${s.estado_ui}"></span><span>${ESTADOS[s.estado_ui] || s.estado_ui}<span class="sub">${esc(detalleEstado(s))}</span></span></span></td>
-    <td class="der"><span class="sub">Venta ${s.id_venta}</span></td></tr>`).join('');
+    <td><span class="estado"><span class="punto ${s.estado_ui}"></span><span>${ESTADOS[s.estado_ui] || s.estado_ui}<span class="sub">Creada ${dmy(dia(s.creada_en))}</span></span></span></td>
+    <td class="${porVencer(s) || s.estado_ui === 'devuelta' || s.estado_ui === 'rechazada_comprador' ? 'urgente' : ''}">${esc(queSigue(s))}</td>
+    <td class="der">${resTxt(s.ajuste)}</td></tr>`).join('');
+  const esPestana = PESTANAS.some(([k]) => k === UI.filtro);
   $('#app').innerHTML = `
   <div class="cab"><div><h1>Solicitudes</h1><p>${frase}</p></div><button class="btn" data-act="nueva" type="button">Nueva solicitud</button></div>
-  <div class="tabs" role="tablist" aria-label="Filtrar por estado">${FILTROS.filter(([k]) => SIEMPRE.has(k) || cuenta(k) > 0).map(([k, t]) =>
+  <div class="tareas">${tarjetas.map(([k, t, s]) => { const n = cuenta(k); return `<button class="tarea${n ? ' con' : ''}${UI.filtro === k ? ' sel' : ''}" data-f="${k}" type="button" aria-pressed="${UI.filtro === k}">
+    <span class="tarea-n">${n}</span><span class="tarea-t">${t}</span><span class="sub">${s}</span></button>`; }).join('')}</div>
+  <div class="tabs" role="tablist" aria-label="Filtrar solicitudes">${PESTANAS.map(([k, t]) =>
     `<button role="tab" aria-selected="${UI.filtro === k}" data-f="${k}" type="button">${t}<span class="n">${cuenta(k)}</span></button>`).join('')}</div>
-  <div class="buscar"><label class="sr" for="q">Buscar</label><input id="q" type="search" placeholder="Buscar por inmueble, comprador o documento" value="${esc(UI.q)}"></div>
-  ${lista.length ? `<table class="tabla"><thead><tr><th scope="col">Inmueble</th><th scope="col">Comprador</th><th scope="col" class="der">Resultado de la propuesta</th><th scope="col">Estado</th><th scope="col"><span class="sr">Venta</span></th></tr></thead><tbody>${filas}</tbody></table>`
-    : `<div class="card vacio"><p>${UI.lista.length ? 'No hay solicitudes con ese filtro.' : 'Todavía no hay solicitudes. Crea la primera con «Nueva solicitud».'}</p>${UI.lista.length ? '<button class="txt-btn" data-act="limpiar" type="button">Ver todas</button>' : ''}</div>`}`;
+  <div class="buscar"><label class="sr" for="q">Buscar</label><input id="q" type="search" placeholder="Buscar por inmueble, comprador, documento o negocio" value="${esc(UI.q)}">
+    ${esPestana ? '' : `<span class="chip filtro">Filtro: ${esc(FILTRO_TXT[UI.filtro] || UI.filtro)}<button class="modal-x" data-act="limpiar" type="button" aria-label="Quitar filtro">×</button></span>`}</div>
+  ${lista.length ? `<table class="tabla"><thead><tr><th scope="col">Inmueble</th><th scope="col">Comprador</th><th scope="col">Estado</th><th scope="col">Qué sigue</th><th scope="col" class="der">Resultado de la propuesta</th></tr></thead><tbody>${filas}</tbody></table>`
+    : `<div class="card vacio"><p>${UI.lista.length ? (UI.filtro === 'me_toca' && !q ? 'No tienes nada pendiente. Revisa «Esperando a otros» o crea una nueva solicitud.' : 'No hay solicitudes con ese filtro.') : 'Todavía no hay solicitudes. Crea la primera con «Nueva solicitud».'}</p>${UI.lista.length ? '<button class="txt-btn" data-act="limpiar" type="button">Ver todas</button>' : ''}</div>`}`;
   if (UI.enfocarQ) { const q2 = $('#q'); q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); UI.enfocarQ = false; }
 }
 
@@ -439,12 +512,16 @@ function pintarDetalle(d) {
   const hechos = new Set(d.eventos.map(e => e.t));
   const pasos = PASOS.filter(([k]) => k !== 'aprobada' || hechos.has('aprobada') || d.requiere_aprobacion);
   const sig = pasos.find(([k]) => !hechos.has(k));
-  const tiempoHTML = pasos.map(([k, t]) => {
+  /* Avance horizontal (va en el encabezado) */
+  const CORTO = { creada: 'Creada', enviada: 'Enviada', aprobada: 'Aprobada', firmada: 'Firmada', cargada: 'Cargada', verificada: 'Verificada' };
+  const devuelta = d.eventos.find(x => x.t === 'devuelta');
+  const avanceHTML = `<ol class="pasos-h" aria-label="Avance de la solicitud">${pasos.map(([k, t]) => {
+    if (k === 'aprobada' && devuelta && !hechos.has('aprobada'))
+      return `<li class="devuelta" title="Devuelta por gerencia"><span class="p-et">Devuelta</span><small>${dmy(devuelta.fecha)}</small></li>`;
     const e = d.eventos.find(x => x.t === k);
     const cls = hechos.has(k) ? 'hecho' : (sig && sig[0] === k ? 'actual' : '');
-    return `<li class="${cls}">${t}${e ? `<small>${fLarga(e.fecha)}</small>` : ''}</li>`;
-  }).join('') +
-  (hechos.has('devuelta') ? `<li class="actual">Devuelta por gerencia<small>${fLarga(d.eventos.find(x => x.t === 'devuelta').fecha)}</small></li>` : '');
+    return `<li class="${cls}" title="${t}"${cls === 'actual' ? ' aria-current="step"' : ''}><span class="p-et">${CORTO[k] || t}</span><small>${e ? dmy(e.fecha) : '&nbsp;'}</small></li>`;
+  }).join('')}</ol>`;
 
   const url = d.link ? location.origin + d.link : '';
   let accion = '', tablaSeccion = '';
@@ -480,7 +557,7 @@ function pintarDetalle(d) {
         : `<td class="lado" colspan="3" style="color:var(--sobre);font-size:13px;padding:8px 6px">⚠ Sin fecha de escrituración</td>`}</tr>`;
     }
     const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado, UI.PL.creditoOrig || 0) : '';
-    tablaSeccion = `<section class="card">
+    tablaSeccion = `
       <table class="tabla comp" style="table-layout:fixed"><colgroup><col style="width:82px"><col style="width:90px"><col style="width:116px"><col style="width:116px"><col style="width:32px"></colgroup>
         <thead><tr><th colspan="2">Plan actual</th><th colspan="3" class="lado">Propuesta</th></tr>
         <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th><th></th></tr></thead>
@@ -493,10 +570,7 @@ function pintarDetalle(d) {
         : dif < -1
           ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
           : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}</div>
-      ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:10px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) van en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
-      ${d.analisis.credito > 0 && !d.analisis.fecha_credito ? `<div class="aviso err" style="margin-top:10px"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>` : ''}
-      <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>
-    </section>`;
+      <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>`;
     accion = `<h2>Ajusta el plan</h2><p>El comprador solo revisa y firma; no puede editar.</p>
       <div class="btns">
         <button class="btn sec" data-act="guardar-plan" type="button" ${UI.ocupado ? 'disabled' : ''}>Guardar borrador</button>
@@ -523,16 +597,12 @@ function pintarDetalle(d) {
       const fCred = d.analisis.fecha_credito;
       filas += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado">${fCred ? dmy(fCred) : '<span style="color:var(--sobre)">Sin fecha</span>'}</td><td class="der">${num(d.nuevo_credito)}</td></tr>`;
     }
-    tablaSeccion = `<section class="card"><table class="tabla comp">
+    tablaSeccion = `<table class="tabla comp">
         <thead><tr><th colspan="2">Plan actual</th><th colspan="2" class="lado">Propuesta</th></tr>
         <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th></tr></thead>
         <tbody>${filas}</tbody>
         <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(r.tot_prop + d.nuevo_credito)}</td></tr></tfoot>
-      </table>
-      ${d.analisis.vencido > 0 ? `<div class="aviso mora" style="margin-top:14px"><p><b>${fmt(d.analisis.vencido)} vencidos</b> (en rojo) se pagan en la primera cuota de la propuesta.${d.analisis.mora > 0 ? ` Mora causada ${fmt(d.analisis.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>` : ''}
-      ${d.analisis.credito > 0 && Math.abs(d.nuevo_credito - d.analisis.credito) > 1 ? `<div class="aviso cred" style="margin-top:10px"><p><b>El crédito pasa de ${fmt(d.analisis.credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>` : ''}
-      ${d.analisis.credito > 0 && !d.analisis.fecha_credito ? `<div class="aviso err" style="margin-top:10px"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>` : ''}
-    </section>`;
+      </table>`;
 
     switch (d.estado_ui) {
       case 'por_aprobar':
@@ -576,58 +646,110 @@ function pintarDetalle(d) {
     }
   }
 
-  const firma = d.firma ? `<section class="card"><h2>Firma del comprador</h2><dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div><div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono" title="${esc(d.firma.hash)}">${esc(d.firma.hash.slice(0, 16))}…</dd></div></dl></section>` : '';
+  /* ── firma ── */
+  const firmaHTML = d.firma ? `<dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div>${d.firma.documento ? `<div><dt>Documento</dt><dd>${esc(d.firma.documento)}</dd></div>` : ''}<div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono" title="${esc(d.firma.hash)}">${esc(d.firma.hash)}</dd></div></dl>` : '';
 
+  /* ── liquidación ── */
+  const hist = r && r.tabla_hist && r.tabla_hist.length ? r.tabla_hist : null;
+  const liqHTML = hist ? (() => {
+    const totalH = hist.reduce((s, f) => s + f.H, 0);
+    const signoH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
+    const colorH = v => v > 0 ? 'color:var(--sobre)' : v < 0 ? 'color:var(--ahorro)' : '';
+    return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap">
+        <h2 style="margin:0">Liquidación del Saldo <span style="font-weight:400;font-size:14px;color:#52646C">(hasta hoy)</span></h2>
+        <span style="font-weight:600;${colorH(totalH)}">Interés neto: ${signoH(totalH)}</span>
+      </div>
+      <table class="tabla" style="font-size:13px"><thead>
+        <tr><th>Fecha</th><th></th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo capital</th></tr>
+      </thead><tbody>${hist.map(f => {
+        const tipo = f.D > 0 && !f.F
+          ? `<span style="font-size:11px;color:#52646C">↓ Cuota</span>`
+          : f.F > 0 && !f.D
+          ? `<span style="font-size:11px;color:var(--ahorro)">↑ Pago</span>`
+          : `<span style="font-size:11px;color:#52646C">↕</span>`;
+        return `<tr style="line-height:1.3">
+          <td style="padding:5px 8px">${dmy(f.fecha)}</td>
+          <td style="padding:5px 4px">${tipo}</td>
+          <td class="der" style="padding:5px 8px">${f.D ? num(f.D) : '—'}</td>
+          <td class="der" style="padding:5px 8px">${f.F ? num(f.F) : '—'}</td>
+          <td class="der" style="padding:5px 8px;color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
+          <td class="der" style="padding:5px 8px;${colorH(f.H)}">${signoH(f.H)}</td>
+          <td class="der" style="padding:5px 8px;${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
+        </tr>`;
+      }).join('')}</tbody>
+      <tfoot><tr>
+        <td colspan="5" style="font-weight:600;padding:6px 8px">Total interés</td>
+        <td class="der" style="font-weight:600;padding:6px 8px;${colorH(totalH)}">${signoH(totalH)}</td>
+        <td></td>
+      </tr></tfoot>
+      </table></section>`;
+  })() : '';
+
+  /* ── pagos realizados (recaudo de IngeMAX) ── */
+  const pagos = [...(d.analisis.recaudo || [])].sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
+  const pagosHTML = pagos.length ? `<table class="tabla" style="font-size:14px"><thead><tr><th>Fecha</th><th>Concepto</th><th class="der">Valor</th></tr></thead>
+      <tbody>${pagos.map(p => `<tr><td>${p.fecha ? dmy(p.fecha) : '—'}</td><td>${esc(p.concepto || '—')}</td><td class="der">${num(p.valor)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="2" style="font-weight:600">Total pagado</td><td class="der" style="font-weight:600">${num(d.analisis.pagado)}</td></tr></tfoot></table>`
+    : '<p class="vacio">IngeMAX no registra pagos de cuota inicial para este negocio.</p>';
+
+  /* ── pestañas del contenido ── */
+  if (UI.tabDe !== d.id) { UI.tab = 'propuesta'; UI.tabDe = d.id; }
+  const tabs = [
+    ['propuesta', 'Propuesta'],
+    ['pagos', 'Pagos realizados', pagos.length],
+    d.firma && ['firma', 'Firma'],
+  ].filter(Boolean);
+  if (!tabs.some(([k]) => k === UI.tab)) UI.tab = 'propuesta';
+  const panel = {
+    propuesta: `<div class="linea" style="margin-bottom:18px">${lineaSVG(a, { propuesta: d.propuesta })}
+        <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></div>
+      ${tablaSeccion}`,
+    pagos: pagosHTML,
+    firma: firmaHTML,
+  }[UI.tab];
+
+  /* ── indicadores ── */
+  const an = d.analisis;
+  const ci = an.pagado + an.saldo;
+  const pct = ci > 0 ? Math.round(an.pagado / ci * 100) : 0;
+  const atraso = an.vencido + an.mora;
+  // En borrador el cambio de crédito lo muestra en vivo el aviso de la propuesta
+  const cambiaCred = d.estado_ui !== 'borrador' && an.credito > 0 && Math.abs(d.nuevo_credito - an.credito) > 1;
+  const nPend = an.pendiente.filter(p => !p.vencida).length;
+  const inds = `<div class="inds">
+    <div class="ind"><span class="et">Valor de venta</span><span class="val">${fmt(d.valor_venta)}</span></div>
+    <div class="ind"><span class="et">Pagado de la cuota inicial</span><span class="val">${fmt(an.pagado)}</span><span class="sub">${pct} % de ${fmt(ci)}</span><div class="barra"><span style="width:${Math.min(100, pct)}%"></span></div></div>
+    <div class="ind"><span class="et">Saldo de la cuota inicial</span><span class="val">${fmt(an.saldo)}</span><span class="sub">${nPend} cuota${nPend === 1 ? '' : 's'} por vencer${an.fecha_limite ? ` · límite ${dmy(an.fecha_limite)}` : ''}</span></div>
+    <div class="ind"><span class="et">Vencido + mora</span><span class="val${atraso > 0 ? ' sobre' : ''}">${atraso > 0 ? fmt(atraso) : 'Al día'}</span>${atraso > 0 ? `<span class="sub">Capital ${fmt(an.vencido)} · mora ${fmt(an.mora)}</span>` : ''}</div>
+    <div class="ind"><span class="et">Crédito hipotecario</span><span class="val">${an.credito > 0 ? fmt(an.credito) : '—'}</span>${cambiaCred ? `<span class="sub ambar">Con la propuesta: ${fmt(d.nuevo_credito)}</span>` : an.credito > 0 ? `<span class="sub">${an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : 'Sin fecha de escrituración'}</span>` : ''}</div>
+    <div class="ind"><span class="et">Resultado de la propuesta</span><span class="val${tipo ? ' ' + tipo : ''}">${tipo === 'ahorro' ? 'Ahorra ' + fmt(-aj) : tipo === 'sobre' ? 'Paga ' + fmt(aj) + ' más' : 'Sin cambio'}</span><span class="sub">${d.estado_ui === 'borrador' ? 'Según el plan guardado · ' : ''}umbral de gerencia ${fmt(d.umbral)}</span></div>
+  </div>`;
+
+  /* ── alertas del negocio (una sola vez, arriba) ── */
+  const alertas = [
+    an.vencido > 0 && `<div class="aviso mora"><p><b>${fmt(an.vencido)} vencidos</b> (en rojo en la propuesta) se pagan en la primera cuota de la propuesta.${an.mora > 0 ? ` Mora causada ${fmt(an.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>`,
+    cambiaCred && `<div class="aviso cred"><p><b>El crédito pasa de ${fmt(an.credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>`,
+    an.credito > 0 && !an.fecha_credito && `<div class="aviso err"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>`,
+  ].filter(Boolean).join('');
 
   UI.det = d;
   $('#app').innerHTML = `
   <p class="migas"><a href="#/">← Solicitudes</a></p>
-  <div class="cab"><div><h1>${esc(d.inmueble || 'Venta ' + d.id_venta)} · ${esc(d.comprador.nombre)}</h1><p>${esc(d.proyecto.nombre)} · Venta ${fmtM(d.valor_venta)} · Negocio ${d.id_venta}</p></div>
-    <span class="chip"><span class="punto ${d.estado_ui}"></span>${ESTADOS[d.estado_ui] || d.estado_ui}</span></div>
+  <div class="cab cab-det"><div class="cab-info"><span class="sub">${esc(d.proyecto.nombre)} · Negocio ${d.id_venta}</span>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(d.inmueble || 'Venta ' + d.id_venta)}</h1><span class="chip"><span class="punto ${d.estado_ui}"></span>${ESTADOS[d.estado_ui] || d.estado_ui}</span></div>
+    <div class="ficha"><span>Comprador <b>${esc(d.comprador.nombre)}</b></span><span>Documento <b>${esc(d.comprador.documento)}</b></span>${d.comprador.correo ? `<span>Correo <b>${esc(d.comprador.correo)}</b></span>` : ''}<span>Asesor <b>${esc(d.asesor)}</b></span></div></div>
+    ${avanceHTML}</div>
+  ${inds}
+  ${alertas ? `<div class="alertas">${alertas}</div>` : ''}
   <div class="cols"><div class="pila">
-    <section class="card linea"><div style="margin-bottom:10px"><span class="sub">Saldo cuota inicial</span><div class="fila-res" style="margin-bottom:0"><span class="cifra">${fmt(d.analisis.saldo)}</span>${tipo ? `<span class="${tipo}" style="font-size:15px;font-weight:600;padding-top:6px">${tipo === 'ahorro' ? '↓ Ahorra ' + fmt(-aj) : '↑ Paga ' + fmt(aj) + ' de más'}</span>` : ''}</div></div>
-      ${lineaSVG(a, { propuesta: d.propuesta })}
-      <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></section>
-    ${tablaSeccion}
-    ${r && r.tabla_hist && r.tabla_hist.length ? (() => {
-      const totalH = r.tabla_hist.reduce((s, f) => s + f.H, 0);
-      const signoH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
-      const colorH = v => v > 0 ? 'color:var(--sobre)' : v < 0 ? 'color:var(--ahorro)' : '';
-      return `<section class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-          <h2 style="margin:0">Liquidación de saldo <span style="font-weight:400;font-size:14px;color:#52646C">(hasta hoy)</span></h2>
-          <span style="font-weight:600;${colorH(totalH)}">Interés neto: ${signoH(totalH)}</span>
-        </div>
-        <table class="tabla" style="font-size:13px"><thead>
-          <tr><th>Fecha</th><th></th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo capital</th></tr>
-        </thead><tbody>${r.tabla_hist.map(f => {
-          const tipo = f.D > 0 && !f.F
-            ? `<span style="font-size:11px;color:#52646C">↓ Cuota</span>`
-            : f.F > 0 && !f.D
-            ? `<span style="font-size:11px;color:var(--ahorro)">↑ Pago</span>`
-            : `<span style="font-size:11px;color:#52646C">↕</span>`;
-          return `<tr style="line-height:1.3">
-            <td style="padding:5px 8px">${dmy(f.fecha)}</td>
-            <td style="padding:5px 4px">${tipo}</td>
-            <td class="der" style="padding:5px 8px">${f.D ? num(f.D) : '—'}</td>
-            <td class="der" style="padding:5px 8px">${f.F ? num(f.F) : '—'}</td>
-            <td class="der" style="padding:5px 8px;color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
-            <td class="der" style="padding:5px 8px;${colorH(f.H)}">${signoH(f.H)}</td>
-            <td class="der" style="padding:5px 8px;${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
-          </tr>`;
-        }).join('')}</tbody>
-        <tfoot><tr>
-          <td colspan="5" style="font-weight:600;padding:6px 8px">Total interés</td>
-          <td class="der" style="font-weight:600;padding:6px 8px;${colorH(totalH)}">${signoH(totalH)}</td>
-          <td></td>
-        </tr></tfoot>
-        </table>
-      </section>`;
-    })() : ''}
+    <section class="card">
+      <div class="subtabs" role="tablist" aria-label="Información de la solicitud">${tabs.map(([k, t, n]) =>
+        `<button role="tab" aria-selected="${UI.tab === k}" data-tab="${k}" type="button">${t}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>
+      <div role="tabpanel">${panel}</div>
+    </section>
+    ${liqHTML}
   </div><div class="pila">
     <section class="card accion">${accion}</section>
-    <section class="card"><h2>Avance</h2><ol class="tiempo">${tiempoHTML}</ol></section>
-    ${firma}
   </div></div>`;
 }
 
@@ -644,7 +766,8 @@ async function sobreSolicitud(ruta, mensaje) {
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-act],[data-f],[data-sel],[data-copia],tbody tr[data-id]'); if (!t) return;
+  const t = e.target.closest('[data-act],[data-f],[data-tab],[data-sel],[data-copia],tbody tr[data-id]'); if (!t) return;
+  if (t.dataset.tab) { UI.tab = t.dataset.tab; if (UI.det) pintarDetalle(UI.det); return; }
   if (t.dataset.f) { UI.filtro = t.dataset.f; return vistaBandeja().catch(mostrarError); }
   if (t.dataset.sel) { return abrirModal(Number(t.dataset.sel)); }
   if (t.dataset.act === 'cerrar-modal') { cerrarModal(); return; }
