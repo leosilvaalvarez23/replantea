@@ -16,6 +16,9 @@ services:
       - IMX_CACHE_MINUTOS=${IMX_CACHE_MINUTOS:-5}
       - OTP_MOSTRAR=${OTP_MOSTRAR:-0}
       - DATABASE_URL=postgresql://replantea:${DB_PASSWORD}@db:5432/replantea
+      - REDIS_URL=redis://redis:6379/0
+      - WEB_WORKERS=${WEB_WORKERS:-3}
+      - WEB_THREADS=${WEB_THREADS:-6}
       - BREVO_API_KEY=${BREVO_API_KEY:-}
       - EMAIL_FROM=${EMAIL_FROM:-no-responder@portal.local}
       - EMAIL_FROM_NAME=${EMAIL_FROM_NAME:-Portal de Clientes}
@@ -29,6 +32,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
     networks:
       - internal
@@ -50,6 +55,15 @@ services:
     networks:
       - internal
 
+  # Caché compartida por los procesos de Django (sin disco: si se reinicia, se reconstruye)
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb",
+              "--maxmemory-policy", "allkeys-lru"]
+    restart: unless-stopped
+    networks:
+      - internal
+
   caddy:
     image: caddy:2-alpine
     ports:
@@ -61,6 +75,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
       - media_data:/srv/media:ro
+      - ./prototipo/v2:/srv/app:ro
     depends_on:
       - api
     restart: unless-stopped

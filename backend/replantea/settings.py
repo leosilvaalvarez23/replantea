@@ -90,6 +90,10 @@ if _db_url.startswith("postgresql"):
             "PASSWORD": _u.password,
             "HOST": _u.hostname,
             "PORT": _u.port or 5432,
+            # Conexiones persistentes: cada hilo reutiliza la suya (antes, una nueva por petición
+            # agotaba las 100 conexiones de PostgreSQL con carga alta)
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 else:
@@ -101,12 +105,22 @@ else:
     }
 
 # --- Caché en BD (para IngeMAX y rate-limit de OTP) ---
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "cache_portal",
+# Con REDIS_URL (servidor) la caché va en Redis, compartida por todos los procesos;
+# sin ella (desarrollo y pruebas), en la base de datos.
+if os.environ.get("REDIS_URL"):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": os.environ["REDIS_URL"],
+        }
     }
-}
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "cache_portal",
+        }
+    }
 # Minutos que se guardan en caché las respuestas de IngeMAX por cliente
 IMX_CACHE_MINUTOS = int(os.environ.get("IMX_CACHE_MINUTOS", "5"))
 
