@@ -7,14 +7,15 @@
 <link rel="icon" type="image/svg+xml" href="/app/img/icono-vyp.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --fondo:#EBF0F2;--papel:#FFFFFF;--tinta:#17262E;--pizarra:#174250;--gris:#898E91;--gris-suave:#C9D1D5;--linea:#D5DDE1;
-  --pagado:#A7B4BA;--propuesta:#3E87AA;--credito:#6F8794;
-  --ahorro:#2F7D32;--ahorro-fondo:#E4F1E3;--sobre:#8E2450;--sobre-fondo:#F6E4EC;--ambar:#8A5A00;--ambar-fondo:#FBF0D5;
-  --radio-g:18px;--radio-m:10px;--radio-p:6px;
-  --f-texto:'Onest',system-ui,sans-serif;--f-marca:'Barlow Condensed','Arial Narrow',sans-serif;
+  /* Paleta compartida con el portal de clientes */
+  --fondo:#F3F6F8;--papel:#FFFFFF;--tinta:#24323A;--pizarra:#23404D;--pizarra2:#123E4B;--azul:#367E98;--gris:#78858D;--gris-suave:#C5CFD4;--linea:#DCE4E8;
+  --pagado:#AAB7BE;--propuesta:#17617A;--actual:#AAB7BE;--credito:#6F8794;--tenue:#E8F0F3;--pro-fondo:#EEF6FA;
+  --ahorro:#198754;--ahorro-fondo:#EAF5EE;--sobre:#C94343;--sobre-fondo:#FCEEEE;--ambar:#8A5A00;--ambar-fondo:#FFF4D6;
+  --radio-g:12px;--radio-m:10px;--radio-p:6px;
+  --f-texto:'Inter',system-ui,sans-serif;--f-marca:'Manrope','Inter',sans-serif;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:400 15px/1.5 var(--f-texto);font-variant-numeric:tabular-nums}
@@ -22,8 +23,8 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--pizarra);outline-offset:2px;border-radius:var(--radio-p)}
 a{color:var(--pizarra)}
 h1,h2,h3{margin:0}
-h1{font:700 32px/1.1 var(--f-marca);color:var(--pizarra);letter-spacing:.01em}
-h2{font:700 22px/1.1 var(--f-marca);color:var(--pizarra);letter-spacing:.01em}
+h1{font:800 28px/1.15 var(--f-marca);color:var(--pizarra);letter-spacing:-.01em}
+h2{font:700 18px/1.2 var(--f-marca);color:var(--pizarra)}
 
 /* barra superior */
 .top{background:var(--papel);border-bottom:1px solid var(--linea)}
@@ -31,7 +32,7 @@ h2{font:700 22px/1.1 var(--f-marca);color:var(--pizarra);letter-spacing:.01em}
 .logo{height:42px;display:block}
 .nav{display:flex;gap:4px}
 .nav a{padding:8px 14px;border-radius:var(--radio-m);text-decoration:none;font-weight:500;color:#41545D}
-.nav a[aria-current=page]{background:var(--fondo);color:var(--pizarra)}
+.nav a[aria-current=page]{background:var(--tenue);color:var(--pizarra);font-weight:600}
 .top .user{margin-left:auto;font-size:14px;color:#52646C}
 .demo{background:var(--ambar-fondo);color:var(--ambar);font-size:13px;text-align:center;padding:6px 12px}
 
@@ -44,7 +45,7 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .btn.sec{background:var(--papel);color:var(--pizarra);border:2px solid var(--pizarra)}
 .btn.sec:hover:not(:disabled){background:var(--fondo)}
 .txt-btn{background:none;border:0;padding:6px 4px;color:var(--pizarra);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.card{background:var(--papel);border-radius:var(--radio-g);padding:22px}
+.card{background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio-g);padding:20px}
 
 /* bandeja */
 .tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--linea)}
@@ -200,6 +201,177 @@ main{max-width:1180px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:1000px){.cols{grid-template-columns:1fr}.top .in{gap:16px;padding:10px 16px}main{padding:20px 16px 48px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ════════ DETALLE DE LA SOLICITUD (rediseño) ════════ */
+main{max-width:1280px}
+.top .in{max-width:1280px}
+.ico{width:20px;height:20px;flex:none}
+.ico.mini{width:14px;height:14px}
+nav.migas{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--gris)}
+nav.migas a{color:var(--tinta);text-decoration:none;font-weight:500}
+nav.migas a:hover{text-decoration:underline}
+.det-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;position:relative;padding-top:10px}
+.det-cab::before{content:"";position:absolute;top:0;left:0;width:56px;height:4px;border-radius:4px;background:var(--ahorro)}
+.det-id{flex:1 1 520px;min-width:0}
+.det-id h1{text-transform:uppercase;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:#3E4E57}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta .ico{width:17px;height:17px;color:var(--gris)}
+/* flujo de aprobación */
+.flujo{display:flex;margin:4px 0 0;padding:0;list-style:none}
+.flujo li{position:relative;width:76px;text-align:center;font-size:12px;color:var(--gris)}
+.flujo li::after{content:"";position:absolute;top:11px;right:50%;width:100%;height:2px;background:var(--linea);z-index:0}
+.flujo li:first-child::after{display:none}
+.flujo .bola{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto 6px;border-radius:50%;border:2px solid var(--gris-suave);background:var(--papel);color:#fff;font-weight:700;font-size:12px}
+.flujo .bola .ico{width:14px;height:14px;stroke-width:2.6}
+.flujo .et{display:block;font-weight:600;white-space:nowrap}
+.flujo small{display:block;font-size:11px;color:var(--gris)}
+.flujo li.hecho{color:var(--tinta)}
+.flujo li.hecho .bola{background:var(--ahorro);border-color:var(--ahorro)}
+.flujo li.hecho::after,.flujo li.actual::after,.flujo li.devuelta::after{background:var(--ahorro)}
+.flujo li.actual{color:var(--pizarra)}
+.flujo li.actual .bola{background:var(--pizarra);border-color:var(--pizarra);box-shadow:0 0 0 4px var(--tenue)}
+.flujo li.devuelta{color:var(--sobre)}
+.flujo li.devuelta .bola{background:var(--sobre);border-color:var(--sobre)}
+/* indicadores */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.kpi{display:flex;gap:14px;align-items:flex-start;background:var(--papel);border:1px solid var(--linea);border-radius:var(--radio-g);padding:18px 20px;min-width:0}
+.kpi-ico{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--tenue);color:var(--pizarra);flex:none}
+.kpi-ico .ico{width:22px;height:22px}
+.kpi-txt{display:grid;gap:2px;min-width:0;flex:1}
+.kpi .et{font-size:13.5px;color:#4A5961}
+.kpi .val{font:800 23px/1.25 var(--f-marca);color:var(--tinta);letter-spacing:-.01em}
+.kpi .sub{font-size:13px;color:var(--gris)}
+.kpi .val.ahorro,.kpi .ahorro{color:var(--ahorro)}.kpi .val.sobre,.kpi .sobre{color:var(--sobre)}
+.kpi.k-malo .kpi-ico{background:var(--sobre-fondo);color:var(--sobre)}
+.kpi.k-bueno{background:var(--ahorro-fondo);border-color:#CFE7D7}.kpi.k-bueno .kpi-ico{background:#fff;color:var(--ahorro)}
+#k-res.k-malo{background:var(--sobre-fondo);border-color:#F2D2D2}#k-res.k-malo .kpi-ico{background:#fff}
+.barra{height:7px;border-radius:99px;background:var(--fondo);overflow:hidden;margin-top:6px}
+.barra span{display:block;height:100%;background:var(--ahorro);border-radius:99px}
+/* franjas de alerta */
+.franjas{display:grid;gap:8px}
+.franja{display:flex;align-items:center;gap:10px;background:var(--ambar-fondo);color:#5E4300;border:1px solid #F3E2B3;border-radius:var(--radio-m);padding:9px 14px;font-size:14px}
+.franja p{margin:0}
+.franja.mala{background:var(--sobre-fondo);color:#7A2424;border-color:#F2D2D2}
+/* grilla 12 columnas */
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}
+.card-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.card-cab h2{display:flex;align-items:center;gap:8px;margin:0}
+.card-cab h2 .ico{color:var(--azul)}
+.card-cab h2 small{font:400 13px var(--f-texto);color:var(--gris)}
+.nota{font-size:12.5px;color:var(--gris);margin:8px 0 0}
+/* gráfica */
+.g-ley{display:flex;gap:16px;margin:0;padding:0;list-style:none;font-size:13px;color:#4A5961}
+.g-ley li{display:flex;align-items:center;gap:6px}
+.sw-l{display:inline-block;width:18px;height:3px;border-radius:2px;position:relative;vertical-align:middle}
+.sw-l::after{content:"";position:absolute;left:5px;top:-3px;width:8px;height:8px;border-radius:50%;background:inherit}
+.sw-l.act{background:var(--actual)}.sw-l.pro{background:var(--propuesta)}
+.g-cont{position:relative}
+.g-svg{width:100%;height:auto;display:block;max-height:290px}
+.g-grid{stroke:#E9EEF1;stroke-width:1}
+.g-y{font:11px var(--f-texto);fill:var(--gris);text-anchor:end}
+.g-x{font:11px var(--f-texto);fill:var(--gris);text-anchor:middle}
+.g-hoy{stroke:var(--tinta);stroke-width:1;stroke-dasharray:4 3;opacity:.5}
+.g-hoy-t{font:600 11px var(--f-texto);fill:var(--tinta);text-anchor:middle}
+.g-area{fill:var(--propuesta);opacity:.08}
+.g-l{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.g-l.act{stroke:var(--actual)}.g-l.pro{stroke:var(--propuesta)}
+.g-p{stroke:#fff;stroke-width:1.5}.g-p.act{fill:var(--actual)}.g-p.pro{fill:var(--propuesta)}
+.g-banda{fill:transparent;cursor:crosshair}
+.g-cursor{stroke:var(--azul);stroke-width:1;opacity:.6}
+.g-tip{position:absolute;z-index:5;display:grid;gap:3px;min-width:210px;background:var(--pizarra2);color:#fff;border-radius:8px;padding:10px 12px;font-size:12.5px;pointer-events:none;box-shadow:0 6px 18px rgba(18,62,75,.25)}
+.g-tip[hidden]{display:none}
+.g-tip span{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.g-tip span b{margin-left:auto}
+.g-tip .sw-l{width:12px}
+.g-tip .ahorro{color:#8FE0B0}.g-tip .sobre{color:#FFB4B4}
+.g-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.g-kpi{display:flex;align-items:center;gap:12px;border:1px solid var(--linea);border-radius:var(--radio-m);padding:10px 14px;min-width:0}
+.g-kpi .ico{color:var(--azul);width:22px;height:22px}
+.g-kpi span{display:block;font-size:12.5px;color:var(--gris)}
+.g-kpi b{font:800 17px var(--f-marca);color:var(--tinta)}
+.g-kpi.bueno{background:var(--ahorro-fondo);border-color:#CFE7D7}.g-kpi.bueno .ico{color:var(--ahorro)}
+.g-kpi.malo{background:var(--sobre-fondo);border-color:#F2D2D2}.g-kpi.malo .ico{color:var(--sobre)}
+.g-kpi b span{display:inline;font-size:inherit}
+.g-kpi b .ahorro{color:var(--ahorro)}.g-kpi b .sobre{color:var(--sobre)}
+/* panel de estado */
+.panel-est .est-caja{display:flex;gap:12px;align-items:flex-start;background:var(--fondo);border-radius:var(--radio-m);padding:14px}
+.est-caja .ico{width:24px;height:24px;color:var(--pizarra);margin-top:1px}
+.est-caja b{font:700 15px var(--f-marca);color:var(--tinta)}
+.est-caja p{margin:4px 0 0;font-size:13.5px;color:#4A5961}
+.est-caja.info{background:#E6F2F7}.est-caja.info .ico{color:var(--azul)}
+.est-caja.ok{background:var(--ahorro-fondo)}.est-caja.ok .ico{color:var(--ahorro)}
+.est-caja.malo{background:var(--sobre-fondo)}.est-caja.malo .ico{color:var(--sobre)}
+.panel-est .acciones{display:grid;gap:10px;margin-top:16px}
+.panel-est .acciones .btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.panel-est .links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--linea)}
+.panel-est .link-box{margin-top:14px}
+.panel-est .campo textarea{width:100%;padding:10px 12px;border:1.5px solid var(--linea);border-radius:var(--radio-m);background:#F8FAFB;font:inherit;resize:vertical}
+.txt-btn.rojo,.rojo{color:var(--sobre)}
+.txt-btn.hist{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding-left:0}
+.txt-btn.hist .ico{width:18px;height:18px}
+.btn.cargando{position:relative;color:transparent!important;pointer-events:none}
+.btn.cargando::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;animation:gira .8s linear infinite}
+.btn.sec.cargando::after{border-color:rgba(35,64,77,.25);border-top-color:var(--pizarra)}
+@keyframes gira{to{transform:rotate(360deg)}}
+.btn.chico{min-height:34px;padding:0 14px;font-size:13px}
+/* comparativo de cuotas */
+.comp-scroll{overflow-x:auto}
+.comp2{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;table-layout:fixed;min-width:430px}
+.comp2 th,.comp2 td{padding:8px 10px;border-bottom:1px solid var(--linea);text-align:left}
+.comp2 .der{text-align:right}
+.comp2 thead th{font-size:12.5px;font-weight:500;color:var(--gris)}
+.comp2 th.cab-act,.comp2 th.cab-pro{font:700 14px var(--f-marca);color:var(--tinta);border-radius:8px 8px 0 0;border-bottom:0}
+.comp2 .act{background:#F7F9FA}
+.comp2 .pro{background:var(--pro-fondo)}
+.comp2 th.cab-pro{background:#DCEEF5}
+.comp2 th.cab-act{background:#E9EEF1}
+.comp2 td.act+td.pro,.comp2 th.act+th.pro{border-left:6px solid var(--papel)}
+.comp2 .venc{color:var(--sobre);font-weight:500}
+.comp2 td.mod{color:var(--pizarra2);font-weight:600}
+.comp2 td.mod .plan-inp{border-color:#9CC8D9;background:#fff}
+.comp2 tr.cred td{color:#4A5961}
+.comp2 tfoot td{font:800 14.5px var(--f-marca);color:var(--tinta);border-bottom:0}
+.comp2 .x{text-align:center;padding:4px}
+.comp2 .del{background:none;border:0;color:var(--sobre);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:6px}
+.comp2 .del:hover{background:var(--sobre-fondo)}
+.comp2 .add{background:var(--pizarra);color:#fff;border:0;width:26px;height:26px;border-radius:50%;font-size:17px;line-height:1;cursor:pointer}
+.comp2 .plan-inp{min-height:32px;font-size:13.5px;padding:0 6px;width:100%}
+#plan-banner .aviso,#eval-res .aviso{margin-top:10px}
+.fila-aviso{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* liquidación */
+.chip-int{font:700 13.5px var(--f-marca);padding:6px 12px;border-radius:8px}
+.chip-int.sobre{background:var(--sobre-fondo);color:var(--sobre)}
+.chip-int.ahorro{background:var(--ahorro-fondo);color:var(--ahorro)}
+.chip-int.neutro{background:var(--fondo);color:var(--gris)}
+.liq-scroll{max-height:460px;overflow:auto;border:1px solid var(--linea);border-radius:var(--radio-m)}
+.liq{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+.liq th{position:sticky;top:0;z-index:1;background:#EDF2F4;color:#4A5961;font-weight:600;font-size:12.5px;text-align:left;padding:10px;border-bottom:1px solid var(--linea)}
+.liq td{padding:8px 10px;border-bottom:1px solid #EDF1F3;white-space:nowrap}
+.liq tbody tr:nth-child(even) td{background:#FAFCFC}
+.liq .der{text-align:right}
+.liq .ahorro{color:var(--ahorro)}.liq .sobre{color:var(--sobre)}.liq .gris{color:var(--gris)}
+.liq tfoot td{position:sticky;bottom:0;background:#fff;font-weight:700;border-top:2px solid var(--linea)}
+/* historial */
+.modal.ancho{max-width:620px;max-height:86vh;overflow:auto}
+.h3{font:700 15px var(--f-marca);color:var(--pizarra);margin:0 0 6px}
+.tabla.mini{font-size:13.5px}
+/* responsive */
+@media(max-width:1100px){.c8,.c4,.c5,.c6,.c7{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+  .kpis{grid-template-columns:1fr}
+  .g-kpis{grid-template-columns:1fr}
+  .g-cont{overflow-x:auto}.g-svg{min-width:560px}
+  .flujo{flex-direction:column;gap:2px;width:100%}
+  .flujo li{display:grid;grid-template-columns:24px auto 1fr;align-items:center;gap:10px;width:auto;text-align:left;padding:4px 0}
+  .flujo li::after{display:none}
+  .flujo .bola{margin:0}
+  .flujo small{text-align:right}
+  .det-id h1{font-size:22px}
+  .top .in{flex-wrap:wrap}
+  .nav{order:3;width:100%;overflow-x:auto}
+}
 </style>
 </head>
 <body>
@@ -391,6 +563,7 @@ function pintarModal() {
 
 function cerrarModal() {
   document.getElementById('modal').hidden = true;
+  document.getElementById('modal-inner').className = 'modal';
   UI.nueva.sel = null;
   UI.nueva.correo = '';
 }
@@ -428,25 +601,34 @@ function _evalResHTML(res, creditoOrig = 0) {
 
 function _actualizarTotalBorrador(d) {
   if (!d || d.estado_ui !== 'borrador') return;
-  const pl = UI.PL.items;
-  const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
-  const dif = totProp > 0 ? Math.round(d.analisis.saldo - totProp) : null;
-  const excedente = dif !== null ? Math.max(0, -dif) : 0;
-  const nuevoCred = Math.max(0, d.analisis.credito - excedente);
+  const c = cifrasPlan(d), an = d.analisis;
   const banner = document.getElementById('plan-banner');
-  if (banner) banner.innerHTML = dif !== null ? (dif > 0
-    ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
-    : dif < -1
-      ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
-      : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : '';
+  if (banner) banner.innerHTML = bannerPlan(d, c);
   const credVal = document.getElementById('plan-cred-val');
-  if (credVal) {
-    credVal.style.fontWeight = excedente > 0 ? '600' : '';
-    credVal.style.color = excedente > 0 ? 'var(--ambar)' : '';
-    credVal.textContent = num(excedente > 0 ? nuevoCred : d.analisis.credito);
-  }
+  if (credVal) { credVal.textContent = num(c.nuevoCred); credVal.classList.toggle('mod', Math.abs(c.nuevoCred - an.credito) > 1); }
   const total = document.getElementById('plan-total-prop');
-  if (total) total.textContent = num(totProp + nuevoCred);
+  if (total) total.textContent = num(c.totPropTotal);
+  const kc = document.getElementById('k-cred');
+  if (kc) kc.innerHTML = Math.abs(c.nuevoCred - an.credito) > 1 ? `Con la propuesta: <b class="${c.nuevoCred < an.credito ? 'ahorro' : 'sobre'}">${fmt(c.nuevoCred)}</b>` : (an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : 'Sin fecha de escrituración');
+  // marcar en vivo las filas modificadas de la propuesta
+  document.querySelectorAll('.comp2 tbody tr').forEach(tr => {
+    const inp = tr.querySelector('input[data-pk=valor]'); if (!inp) return;
+    const pi = Number(inp.dataset.pi), p = c.items[pi];
+    const izq = [...an.pendiente].sort((x, y) => x.fecha.localeCompare(y.fecha)), v = izq.filter(x => x.vencida).length, l = izq[pi + v];
+    const mod = !l || l.fecha !== p.fecha || Math.round(l.valor) !== Math.round(Number(p.valor) || 0);
+    tr.querySelectorAll('td.pro').forEach((td, k) => { if (k < 2) td.classList.toggle('mod', mod); });
+  });
+  pintarGrafica(d);
+}
+
+function actualizarResultado(res) {
+  const d = UI.det, el = document.getElementById('k-res'); if (!d || !el || !res || (res.errores || []).length) return;
+  const aj = res.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
+  const pct = d.valor_venta ? (Math.abs(aj) / d.valor_venta * 100).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : '0';
+  el.className = 'kpi ' + (tipo === 'ahorro' ? 'k-bueno' : tipo === 'sobre' ? 'k-malo' : '');
+  el.querySelector('.val').className = 'val ' + tipo;
+  el.querySelector('.val').textContent = tipo === 'ahorro' ? `Ahorra ${fmt(-aj)}` : tipo === 'sobre' ? `Paga ${fmt(aj)} más` : 'Sin cambio';
+  el.querySelector('.sub').textContent = `${tipo ? pct + ' % de la venta · ' : ''}Umbral de gerencia ${fmt(d.umbral)}`;
 }
 
 let _evalTimer;
@@ -460,7 +642,9 @@ async function evalPlan() {
       if (req !== UI.PL.evalReq) return;
       UI.PL.resultado = res;
       const el = document.getElementById('eval-res');
-      if (el) { const h = _evalResHTML(res, UI.PL.creditoOrig || 0); el.innerHTML = h; el.style.marginTop = h ? '12px' : '0'; }
+      if (el) el.innerHTML = _evalResHTML(res, UI.PL.creditoOrig || 0);
+      actualizarResultado(res);
+      if (UI.det) pintarGrafica(UI.det);
     } catch (_) { /* fallo silencioso en eval en tiempo real */ }
   }, 500);
 }
@@ -474,7 +658,7 @@ async function guardarPlan() {
     UI.PL.items = JSON.parse(JSON.stringify(d.propuesta));
     UI.PL.resultado = null;
     pintarDetalle(d);
-  } catch (e) { if (e.status === 401) return mostrarError(e); toast(e.message); }
+  } catch (e) { if (e.status === 401) return mostrarError(e); toast(e.message); if (UI.det) pintarDetalle(UI.det); }
   finally { UI.ocupado = false; }
 }
 
@@ -486,7 +670,7 @@ async function guardarYEnviar() {
     const d = await API.post(`/solicitudes/${id}/enviar`);
     toast('Enviada.');
     pintarDetalle(d);
-  } catch (e) { if (e.status === 401) return mostrarError(e); toast(e.message); }
+  } catch (e) { if (e.status === 401) return mostrarError(e); toast(e.message); if (UI.det) pintarDetalle(UI.det); }
   finally { UI.ocupado = false; }
 }
 
@@ -499,258 +683,400 @@ const PASOS = [
   ['cargada', 'Cargada en IngeMAX'],
   ['verificada', 'Verificada contra IngeMAX'],
 ];
+const CORTO = { creada: 'Creada', enviada: 'Enviada', aprobada: 'Aprobada', firmada: 'Firmada', cargada: 'Cargada', verificada: 'Verificada' };
+
+/* Iconos de línea (24×24, trazo) */
+const ICO = {
+  casa: 'M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25',
+  ok: 'M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+  monedas: 'M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125',
+  alerta: 'M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z',
+  banco: 'M12 21v-8.25M15.75 21v-8.25M8.25 21v-8.25M3 9l9-6 9 6m-1.5 12V10.332A48.36 48.36 0 0012 9.75c-2.551 0-5.056.2-7.5.582V21M3 21h18M12 6.75h.008v.008H12V6.75z',
+  barras: 'M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z',
+  calendario: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5',
+  bandera: 'M3 3v1.5M3 21v-6m0 0l2.77-.693a9 9 0 016.208.682l.108.054a9 9 0 006.086.71l3.114-.732a48.524 48.524 0 01-.005-10.499l-3.11.732a9 9 0 01-6.085-.711l-.108-.054a9 9 0 00-6.208-.682L3 4.5M3 15V4.5',
+  reloj: 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z',
+  info: 'M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z',
+  balanza: 'M12 3v17.25m0 0c-1.472 0-2.882.265-4.185.75M12 20.25c1.472 0 2.882.265 4.185.75M18.75 4.97A48.416 48.416 0 0012 4.5c-2.291 0-4.545.16-6.75.47m13.5 0c1.01.143 2.01.317 3 .52m-3-.52l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.988 5.988 0 01-2.031.352 5.988 5.988 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L18.75 4.97zm-16.5.52c.99-.203 1.99-.377 3-.52m0 0l2.62 10.726c.122.499-.106 1.028-.589 1.202a5.989 5.989 0 01-2.031.352 5.989 5.989 0 01-2.031-.352c-.483-.174-.711-.703-.59-1.202L5.25 4.97z',
+  edificio: 'M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21',
+  etiqueta: 'M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3zM6 6h.008v.008H6V6z',
+  persona: 'M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z',
+  documento: 'M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z',
+  correo: 'M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75',
+  avion: 'M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5',
+  chulo: 'M4.5 12.75l6 6 9-13.5',
+  flecha: 'M8.25 4.5l7.5 7.5-7.5 7.5',
+};
+const ico = (k, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+const signo = v => (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v)).replace('−', '');
+const dmyCorto = s => { const [y, m, dd] = s.split('-'); return `${dd}/${m}/${y}`; };
 
 async function vistaDetalle(id) {
   const d = await API.get('/solicitudes/' + id);
-  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; evalPlan(); }
+  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; UI.PL.resultado = null; evalPlan(); }
+  UI.devolviendo = false; UI.textoDev = '';
   pintarDetalle(d);
 }
 
-function pintarDetalle(d) {
-  const a = adaptar(d.analisis), r = d.resultado, aj = d.ajuste, tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
+/* Cifras del plan que dependen de la propuesta (en borrador se recalculan en vivo) */
+function cifrasPlan(d) {
+  const an = d.analisis;
+  if (d.estado_ui === 'borrador') {
+    const pl = UI.PL.items;
+    const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
+    const dif = totProp > 0 ? Math.round(an.saldo - totProp) : null;
+    const excedente = dif !== null ? Math.max(0, -dif) : 0;
+    const nuevoCred = Math.max(0, an.credito - excedente);
+    return { items: pl, totProp, dif, excedente, nuevoCred, totActual: an.saldo + an.credito, totPropTotal: totProp + nuevoCred };
+  }
+  const totProp = d.resultado ? d.resultado.tot_prop : d.propuesta.reduce((s, x) => s + x.valor, 0);
+  return { items: d.propuesta, totProp, dif: null, excedente: 0, nuevoCred: d.nuevo_credito, totActual: an.saldo + an.credito, totPropTotal: totProp + d.nuevo_credito };
+}
 
+/* ── Gráfica acumulada: plan actual vs propuesta (cuota inicial) ── */
+function datosGrafica(d, items) {
+  const an = d.analisis;
+  const ev = new Map();   // fecha → {pag, act, pro}
+  const add = (f, k, v) => { if (!f || !(v > 0)) return; const e = ev.get(f) || { pag: 0, act: 0, pro: 0 }; e[k] += v; ev.set(f, e); };
+  (an.recaudo || []).forEach(r => add(r.fecha, 'pag', r.valor));          // lo ya pagado es común a ambos planes
+  (an.pendiente || []).forEach(p => add(p.fecha, 'act', p.valor));        // lo que falta según el plan actual
+  (items || []).forEach(p => add(p.fecha, 'pro', Number(p.valor) || 0));  // lo que falta según la propuesta
+  const fechas = [...ev.keys()].sort();
+  let pag = 0, act = 0, pro = 0;
+  return fechas.map(f => { const e = ev.get(f); pag += e.pag; act += e.act; pro += e.pro; return { f, act: pag + act, pro: pag + pro }; });
+}
+
+function pasoEje(max) {
+  const bruto = max / 5, p = Math.pow(10, Math.floor(Math.log10(bruto || 1)));
+  for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= bruto) return m * p;
+  return 10 * p;
+}
+const abrev = v => v >= 1e6 ? '$' + (v / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' M' : v >= 1e3 ? '$' + Math.round(v / 1e3).toLocaleString('es-CO') + ' mil' : '$' + Math.round(v);
+
+function graficaSVG(puntos) {
+  if (puntos.length < 1) return '<p class="vacio">No hay pagos para graficar.</p>';
+  const W = 760, H = 270, L = 64, R = 18, T = 16, B = 34;
+  const t = s => Date.parse(s + 'T12:00:00Z');
+  const t0 = Math.min(t(puntos[0].f), t(CORTE)), t1 = Math.max(t(puntos[puntos.length - 1].f), t(CORTE));
+  const span = Math.max(t1 - t0, 86400000);
+  const maxV = Math.max(...puntos.map(p => Math.max(p.act, p.pro)), 1);
+  const paso = pasoEje(maxV), techo = Math.ceil(maxV / paso) * paso;
+  const x = s => L + (t(s) - t0) / span * (W - L - R);
+  const y = v => T + (1 - v / techo) * (H - T - B);
+  let grid = '';
+  for (let v = 0; v <= techo + 1; v += paso)
+    grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="g-grid"/><text x="${L - 8}" y="${y(v) + 4}" class="g-y">${v ? abrev(v) : '0'}</text>`;
+  // etiquetas de meses (máx. ~9)
+  const d0 = new Date(t0), d1 = new Date(t1);
+  const meses = (d1.getUTCFullYear() - d0.getUTCFullYear()) * 12 + d1.getUTCMonth() - d0.getUTCMonth() + 1;
+  const cada = Math.max(1, Math.ceil(meses / 9));
+  let ejeX = '';
+  for (let i = 0; i < meses; i += cada) {
+    const m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + i, 1));
+    const iso = m.toISOString().slice(0, 10);
+    if (t(iso) < t0 - 1) continue;
+    ejeX += `<text x="${x(iso)}" y="${H - 10}" class="g-x">${mesCorto(iso.slice(0, 7) + '-01')}</text>`;
+  }
+  const linea = k => puntos.map((p, i) => `${i ? 'L' : 'M'}${x(p.f).toFixed(1)},${y(p[k]).toFixed(1)}`).join('');
+  const area = `${linea('pro')}L${x(puntos[puntos.length - 1].f).toFixed(1)},${y(0)}L${x(puntos[0].f).toFixed(1)},${y(0)}Z`;
+  const pts = k => puntos.map(p => `<circle cx="${x(p.f).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="3" class="g-p ${k}"/>`).join('');
+  const xh = x(CORTE);
+  // bandas invisibles para el tooltip (una por fecha)
+  const xs = puntos.map(p => x(p.f));
+  const bandas = puntos.map((p, i) => {
+    const a = i ? (xs[i - 1] + xs[i]) / 2 : L, b = i < xs.length - 1 ? (xs[i] + xs[i + 1]) / 2 : W - R;
+    return `<rect x="${a.toFixed(1)}" y="${T}" width="${Math.max(1, b - a).toFixed(1)}" height="${H - T - B}" class="g-banda" data-gi="${i}"/>`;
+  }).join('');
+  const ult = puntos[puntos.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" class="g-svg" role="img" aria-label="Pagos acumulados de la cuota inicial: plan actual ${fmt(ult.act)}, propuesta ${fmt(ult.pro)}">
+    ${grid}${ejeX}
+    <line x1="${xh}" x2="${xh}" y1="${T}" y2="${H - B}" class="g-hoy"/><text x="${xh}" y="${T - 4}" class="g-hoy-t">Hoy</text>
+    <path d="${area}" class="g-area"/>
+    <path d="${linea('act')}" class="g-l act"/><path d="${linea('pro')}" class="g-l pro"/>
+    ${pts('act')}${pts('pro')}
+    <line id="g-cursor" x1="0" x2="0" y1="${T}" y2="${H - B}" class="g-cursor" visibility="hidden"/>
+    ${bandas}
+  </svg>`;
+}
+
+function pintarGrafica(d) {
+  const c = cifrasPlan(d);
+  const puntos = datosGrafica(d, c.items);
+  UI.graf = puntos;
+  const g = document.getElementById('graf'); if (g) g.innerHTML = graficaSVG(puntos);
+  const set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+  function set0() { set('g-tot-act', fmt(c.totActual)); set('g-tot-pro', '…'); set('g-dif', '…'); }
+  // Diferencia = resultado financiero oficial (descuento o cargo) calculado por el servidor
+  const res = d.estado_ui === 'borrador' ? UI.PL.resultado : null;
+  const aj = d.estado_ui === 'borrador' ? (res && !(res.errores || []).length ? res.ajuste : null) : d.ajuste;
+  if (aj === null) { set0(); return; }
+  const dif = Math.round(aj);
+  set('g-tot-act', fmt(c.totActual));
+  set('g-tot-pro', fmt(c.totActual + dif));
+  set('g-dif', `<span class="${dif >= 1 ? 'sobre' : dif <= -1 ? 'ahorro' : ''}">${Math.abs(dif) < 1 ? '$ 0' : signo(dif)}</span>`);
+  const kd = document.getElementById('g-kpi-dif'); if (kd) kd.className = 'g-kpi' + (dif >= 1 ? ' malo' : dif <= -1 ? ' bueno' : '');
+}
+
+/* Tooltip de la gráfica: fecha, acumulado de cada plan y diferencia */
+document.addEventListener('mousemove', e => {
+  const tip = document.getElementById('g-tip'); if (!tip) return;
+  const b = e.target.closest && e.target.closest('[data-gi]');
+  const cur = document.getElementById('g-cursor');
+  if (!b || !UI.graf) { tip.hidden = true; if (cur) cur.setAttribute('visibility', 'hidden'); return; }
+  const p = UI.graf[Number(b.dataset.gi)]; if (!p) return;
+  const dif = Math.round(p.pro - p.act);
+  tip.innerHTML = `<b>${fLarga(p.f)}</b><span><i class="sw-l act"></i>Plan actual <b>${fmt(p.act)}</b></span><span><i class="sw-l pro"></i>Propuesta <b>${fmt(p.pro)}</b></span><span>Diferencia <b class="${dif >= 1 ? 'sobre' : dif <= -1 ? 'ahorro' : ''}">${Math.abs(dif) < 1 ? '$ 0' : signo(dif)}</b></span>`;
+  const cont = tip.parentElement.getBoundingClientRect();
+  const svg = b.ownerSVGElement, vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect();
+  const circ = svg.querySelectorAll('circle.g-p.pro')[Number(b.dataset.gi)];
+  const xPx = circ ? (Number(circ.getAttribute('cx')) / vb.width) * sr.width + sr.left - cont.left : e.clientX - cont.left;
+  if (cur && circ) { cur.setAttribute('x1', circ.getAttribute('cx')); cur.setAttribute('x2', circ.getAttribute('cx')); cur.setAttribute('visibility', 'visible'); }
+  tip.hidden = false;
+  const w = tip.offsetWidth;
+  tip.style.left = Math.min(Math.max(0, xPx + 14), cont.width - w) + 'px';
+  if (xPx + 14 + w > cont.width) tip.style.left = Math.max(0, xPx - w - 14) + 'px';
+  tip.style.top = '8px';
+});
+
+/* ── Panel "Estado de la solicitud" ── */
+function cajaEstado(icono, titulo, texto, tono = '') {
+  return `<div class="est-caja ${tono}">${ico(icono)}<div><b>${titulo}</b>${texto ? `<p>${texto}</p>` : ''}</div></div>`;
+}
+
+function panelEstado(d) {
+  const aj = d.ajuste, url = d.link ? location.origin + d.link : '';
+  const esGer = USUARIO.rol === 'gerente' || USUARIO.rol === 'administrador';
+  const dis = UI.ocupado ? 'disabled' : '';
+  switch (d.estado_ui) {
+    case 'borrador':
+      return cajaEstado('reloj', 'Borrador en edición', 'Ajusta el plan en el comparativo de cuotas. El comprador solo revisa y firma; no puede editar.') + `
+        <div class="acciones"><button class="btn" data-act="guardar-enviar" type="button" ${dis}>${ico('avion')} Guardar y enviar</button>
+        <button class="btn sec" data-act="guardar-plan" type="button" ${dis}>Guardar borrador</button></div>
+        <p class="nota">Toda propuesta de un asesor pasa por gerencia antes de llegar al comprador. Umbral del proyecto: ${fmt(d.umbral)}.</p>
+        <div class="links"><button class="txt-btn" data-act="recargar-ingemax" type="button" ${dis}>↺ Recargar pagos de IngeMAX</button>
+        <button class="txt-btn" data-act="restablecer" type="button">Restablecer plan</button>
+        <button class="txt-btn rojo" data-act="eliminar" type="button">Eliminar solicitud</button></div>`;
+    case 'por_aprobar': {
+      const motivo = aj < -1 && -aj > d.umbral ? `El ahorro de ${fmt(-aj)} supera el umbral del proyecto (${fmt(d.umbral)}).`
+        : aj >= 1 ? `Esta propuesta tiene un cargo adicional de ${fmt(aj)}. Gerencia debe revisar los ajustes antes de enviarla al comprador.`
+        : 'Gerencia debe revisar esta propuesta antes de enviarla al comprador.';
+      let acc = '';
+      if (esGer) acc = UI.devolviendo ? `
+        <div class="campo" style="margin-top:14px"><label for="com-dev">¿Qué debe corregir el asesor?</label>
+        <textarea id="com-dev" rows="3" placeholder="Mínimo 10 caracteres">${esc(UI.textoDev || '')}</textarea></div>
+        <div class="acciones"><button class="btn" data-act="devolver" type="button" ${(UI.textoDev || '').trim().length < 10 || UI.ocupado ? 'disabled' : ''}>Devolver al asesor</button>
+        <button class="btn sec" data-act="cancelar-dev" type="button">Cancelar</button></div>`
+        : `<div class="acciones"><button class="btn" data-act="aprobar" type="button" ${dis}>${ico('chulo')} Aprobar propuesta</button>
+        <button class="btn sec" data-act="pedir-dev" type="button" ${dis}>Devolver con comentario</button></div>`;
+      return cajaEstado('reloj', 'Esperando aprobación de gerencia', motivo, 'info') + acc;
+    }
+    case 'por_enviar':
+      return cajaEstado('ok', 'Aprobada por gerencia', 'Genera el link para que el comprador revise y firme la propuesta.', 'ok') +
+        `<div class="acciones"><button class="btn" data-act="enviar_comprador" type="button" ${dis}>${ico('avion')} Enviar al comprador</button></div>`;
+    case 'enviada':
+      return cajaEstado('reloj', 'Esperando la firma del comprador', `Comparte este link. Vence el ${fLarga(dia(d.vence_en))}.`, 'info') +
+        `<div class="link-box"><input readonly value="${esc(url)}" aria-label="Link del comprador"><button class="btn sec" data-act="copiar-link" type="button">Copiar</button></div>` +
+        (esGer ? '<div class="links"><button class="txt-btn rojo" data-act="anular" type="button">Anular solicitud</button></div>' : '');
+    case 'anulada':
+      return cajaEstado('alerta', 'Solicitud anulada', 'El comprador ve un mensaje indicando que el proceso ya no está activo.', 'malo');
+    case 'por_cargar':
+      return cajaEstado('ok', 'Firmada: carga el plan en IngeMAX', 'Usa estos conceptos tal cual: deben coincidir exactamente.', 'ok') + `
+        <table class="carga"><thead><tr><th>Concepto</th><th>Fecha</th><th class="der">Valor</th><th><span class="sr">Copiar</span></th></tr></thead><tbody>${d.lineas_carga.map((l, i) => `<tr class="${l.ajuste ? 'ajuste' : ''}"><td>${esc(l.concepto)}</td><td>${dmy(l.fecha)}</td><td class="der">${l.valor < 0 ? '−' : ''}${num(l.valor)}</td><td class="der"><button class="txt-btn cp" data-copia="${i}" type="button" aria-label="Copiar línea ${i + 1}">Copiar</button></td></tr>`).join('')}</tbody></table>
+        ${d.analisis.credito > 0 && Math.abs(d.nuevo_credito - d.analisis.credito) > 1 ? `<div class="aviso cred" style="margin-top:12px"><p><b>Actualiza también el crédito:</b> de ${fmt(d.analisis.credito)} a ${fmt(d.nuevo_credito)}.</p></div>` : ''}
+        <div class="acciones"><button class="btn" data-act="cargado" type="button" ${dis}>Ya la cargué en IngeMAX</button><button class="btn sec" data-act="copiar-todo" type="button">Copiar todas las líneas</button></div>`;
+    case 'cargada': {
+      const V = UI.verif[d.id];
+      return cajaEstado('reloj', 'Cargada: verifica contra IngeMAX', 'Comparamos el plan cargado con lo que firmó el comprador.', 'info') +
+        `<div class="acciones"><button class="btn" data-act="verificar" type="button" ${dis}>${V ? 'Volver a verificar' : 'Verificar ahora'}</button></div>` +
+        (V ? (V.ok ? '<div class="aviso ok" style="margin-top:12px"><p><b>Todo coincide.</b></p></div>' : `<div class="aviso err" style="margin-top:12px" role="alert"><p><b>Hay ${V.diferencias} diferencia${V.diferencias === 1 ? '' : 's'}.</b> Corrígelas en IngeMAX y vuelve a verificar.</p></div>`) +
+          `<ul class="verif">${V.items.map(i => `<li><span class="${i.ok ? 'si' : 'no'}">${i.ok ? '✓' : '✕'}</span><span>${i.fecha ? dmy(i.fecha) + ' · ' : ''}${esc(i.concepto)} · esperado ${fmt(i.valor)}${i.ok ? '' : (i.visto == null ? ', no aparece en IngeMAX' : `, en IngeMAX ${fmt(i.visto)}`)}</span></li>`).join('')}</ul>` : '');
+    }
+    case 'verificada':
+      return cajaEstado('ok', 'Solicitud cerrada', 'El plan cargado en IngeMAX coincide con lo que firmó el comprador.', 'ok');
+    case 'vencida':
+      return cajaEstado('alerta', 'El link venció', 'El comprador no firmó a tiempo.', 'malo') +
+        `<div class="acciones"><button class="btn" data-act="reabrir" type="button" ${dis}>Reabrir como borrador</button></div>`;
+    case 'devuelta':
+      return cajaEstado('alerta', 'Gerencia devolvió la propuesta', esc((d.decision && d.decision.comentario) || 'Sin comentario.'), 'malo') +
+        `<p class="nota">Ajusta el plan y reabre la solicitud.</p><div class="acciones"><button class="btn" data-act="reabrir" type="button" ${dis}>Reabrir como borrador</button></div>`;
+    case 'rechazada_comprador':
+      return cajaEstado('alerta', 'El comprador rechazó la propuesta', d.rechazo && d.rechazo.observacion ? esc(d.rechazo.observacion) : '', 'malo') +
+        `<p class="nota">Ajusta el plan y reabre la solicitud.</p><div class="acciones"><button class="btn" data-act="reabrir" type="button" ${dis}>Reabrir como borrador</button></div>`;
+    default: return '';
+  }
+}
+
+/* ── Historial (modal) ── */
+function abrirHistorial() {
+  const d = UI.det; if (!d) return;
+  const nombres = Object.fromEntries(PASOS);
+  const evs = [...d.eventos].sort((a, b) => (a.fecha || '').localeCompare(b.fecha || ''));
+  const pagos = [...(d.analisis.recaudo || [])].sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
+  document.getElementById('modal-inner').className = 'modal ancho';
+  document.getElementById('modal-inner').innerHTML = `
+    <div class="modal-cab"><h2 id="modal-titulo">Historial de la solicitud</h2><button class="modal-x" data-act="cerrar-modal" type="button" aria-label="Cerrar">×</button></div>
+    <ol class="tiempo">${evs.map(e => `<li class="hecho">${e.t === 'devuelta' ? 'Devuelta por gerencia' : nombres[e.t] || e.t}<small>${fLarga(e.fecha)}</small></li>`).join('')}
+      <li class="actual">${ESTADOS[d.estado_ui] || d.estado_ui}<small>Estado actual</small></li></ol>
+    ${d.decision ? `<div class="aviso ${d.estado_ui === 'devuelta' ? 'err' : 'ok'}"><p><b>${d.estado_ui === 'devuelta' ? 'Devuelta' : 'Aprobada'} por ${esc(d.decision.por)}</b> el ${fLarga(d.decision.fecha)}.${d.decision.comentario ? ' ' + esc(d.decision.comentario) : ''}</p></div>` : ''}
+    ${d.rechazo && d.rechazo.observacion ? `<div class="aviso err"><p><b>Observación del comprador:</b> ${esc(d.rechazo.observacion)}</p></div>` : ''}
+    ${d.firma ? `<div><h3 class="h3">Firma del comprador</h3><dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div>${d.firma.documento ? `<div><dt>Documento</dt><dd>${esc(d.firma.documento)}</dd></div>` : ''}<div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono">${esc(d.firma.hash)}</dd></div></dl></div>` : ''}
+    <div><h3 class="h3">Pagos registrados en IngeMAX</h3>${pagos.length ? `<table class="tabla mini"><thead><tr><th>Fecha</th><th>Concepto</th><th class="der">Valor</th></tr></thead>
+      <tbody>${pagos.map(p => `<tr><td>${p.fecha ? dmy(p.fecha) : '—'}</td><td>${esc(p.concepto || '—')}</td><td class="der">${num(p.valor)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="2">Total pagado</td><td class="der">${num(d.analisis.pagado)}</td></tr></tfoot></table>` : '<p class="nota">IngeMAX no registra pagos de cuota inicial para este negocio.</p>'}</div>`;
+  document.getElementById('modal').hidden = false;
+}
+
+/* ── Comparativo de cuotas ── */
+function comparativoHTML(d, c) {
+  const an = d.analisis;
+  const izq = [...an.pendiente].sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const v = izq.filter(p => p.vencida).length;
+  const edit = d.estado_ui === 'borrador';
+  const der = edit ? c.items : [...c.items].sort((x, y) => x.fecha.localeCompare(y.fecha));
+  const filas = Math.max(izq.length, v + der.length);
+  let html = '';
+  for (let i = 0; i < filas; i++) {
+    const l = izq[i], pi = i >= v ? i - v : null, p = pi !== null && pi < der.length ? der[pi] : null;
+    const mod = p && (!l || l.vencida || l.fecha !== p.fecha || Math.round(l.valor) !== Math.round(Number(p.valor) || 0));
+    const vc = l && l.vencida ? ' venc' : '';
+    html += `<tr>
+      <td class="act${vc}">${l ? dmy(l.fecha) : ''}</td><td class="act der${vc}">${l ? num(l.valor) : ''}</td>
+      <td class="pro${mod ? ' mod' : ''}">${p ? (edit ? `<input class="plan-inp" type="date" data-pi="${pi}" data-pk="fecha" value="${p.fecha}" aria-label="Fecha de la cuota ${pi + 1}">` : dmy(p.fecha)) : ''}</td>
+      <td class="pro der${mod ? ' mod' : ''}">${p ? (edit ? `<input class="plan-inp der" type="text" inputmode="numeric" data-pi="${pi}" data-pk="valor" value="${Math.round(p.valor) > 0 ? Math.round(p.valor).toLocaleString('es-CO') : ''}" aria-label="Valor de la cuota ${pi + 1}">` : num(p.valor)) : ''}</td>
+      ${edit ? `<td class="pro x">${p ? `<button class="del" data-act="del-fila" data-pi="${pi}" aria-label="Eliminar cuota ${pi + 1}" type="button">×</button>` : ''}</td>` : ''}
+    </tr>`;
+  }
+  if (an.credito > 0) {
+    const fC = an.fecha_credito, cambia = Math.abs(c.nuevoCred - an.credito) > 1;
+    html += `<tr class="cred"><td class="act">Crédito</td><td class="act der">${num(an.credito)}</td>
+      ${fC ? `<td class="pro">${dmy(fC)}</td><td class="pro der${cambia ? ' mod' : ''}" id="plan-cred-val">${num(c.nuevoCred)}</td>` : `<td class="pro" colspan="2"><span class="rojo">⚠ Sin fecha de escrituración</span></td>`}
+      ${edit ? '<td class="pro x"></td>' : ''}</tr>`;
+  }
+  const banner = edit ? `<div id="plan-banner">${bannerPlan(d, c)}</div><div id="eval-res">${UI.PL.resultado ? _evalResHTML(UI.PL.resultado, UI.PL.creditoOrig || 0) : ''}</div>` : '';
+  return `<div class="comp-scroll"><table class="comp2">
+      <colgroup><col style="width:${edit ? 19 : 22}%"><col style="width:${edit ? 19 : 22}%"><col${edit ? ' style="width:31%"' : ''}><col>${edit ? '<col style="width:34px">' : ''}</colgroup>
+      <thead><tr><th colspan="2" class="act cab-act">Plan actual</th><th colspan="${edit ? 3 : 2}" class="pro cab-pro">Propuesta</th></tr>
+      <tr><th class="act">Fecha</th><th class="act der">Valor</th><th class="pro">Fecha</th><th class="pro der">Valor</th>${edit ? '<th class="pro"></th>' : ''}</tr></thead>
+      <tbody>${html}</tbody>
+      <tfoot><tr><td class="act">Total</td><td class="act der">${num(c.totActual)}</td><td class="pro">Total</td><td class="pro der" id="plan-total-prop">${num(c.totPropTotal)}</td>
+      ${edit ? `<td class="pro x"><button class="add" data-act="add-fila" title="Agregar cuota" aria-label="Agregar cuota" type="button">+</button></td>` : ''}</tr></tfoot>
+    </table></div>${banner}`;
+}
+
+function bannerPlan(d, c) {
+  if (c.dif === null) return '';
+  if (c.dif > 0) return `<div class="aviso cred fila-aviso"><p><b>Falta ${fmt(c.dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec chico" data-act="aplicar-ultima" type="button">Aplicar a última cuota</button></div>`;
+  if (c.dif < -1) return `<div class="aviso cred"><p><b>Excedente ${fmt(c.excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(c.nuevoCred)}. Informar al banco.</p></div>`;
+  return '<div class="aviso ok"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>';
+}
+
+/* ── Liquidación del saldo ── */
+function liquidacionHTML(r) {
+  const hist = r && r.tabla_hist && r.tabla_hist.length ? r.tabla_hist : null;
+  if (!hist) return '<p class="vacio">Todavía no hay movimientos para liquidar.</p>';
+  const totalH = hist.reduce((s, f) => s + f.H, 0);
+  const sH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
+  const cH = v => v > 0 ? 'sobre' : v < 0 ? 'ahorro' : '';
+  return {
+    total: `<span class="chip-int ${cH(totalH) || 'neutro'}">Interés neto: ${sH(totalH)}</span>`,
+    tabla: `<div class="liq-scroll"><table class="liq"><thead><tr><th>Fecha</th><th>Concepto</th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo de capital</th></tr></thead>
+      <tbody>${hist.map(f => {
+        const concepto = f.D > 0 && f.F > 0 ? 'Cuota y pago' : f.F > 0 ? 'Pago' : 'Cuota';
+        return `<tr><td>${dmy(f.fecha)}</td><td>${concepto}</td>
+          <td class="der">${f.D ? num(f.D) : '—'}</td><td class="der${f.F ? ' ahorro' : ''}">${f.F ? num(f.F) : '—'}</td>
+          <td class="der gris">${f.dias !== null && f.dias !== undefined ? f.dias : '—'}</td>
+          <td class="der ${cH(f.H)}">${sH(f.H)}</td><td class="der">${f.J < 0 ? '−' : ''}${num(f.J)}</td></tr>`;
+      }).join('')}</tbody>
+      <tfoot><tr><td colspan="5">Total interés</td><td class="der ${cH(totalH)}">${sH(totalH)}</td><td></td></tr></tfoot></table></div>`,
+  };
+}
+
+function pintarDetalle(d) {
+  UI.det = d;
+  const an = d.analisis, r = d.resultado, c = cifrasPlan(d);
+  const aj = (d.estado_ui === 'borrador' && UI.PL.resultado && !(UI.PL.resultado.errores || []).length) ? UI.PL.resultado.ajuste : d.ajuste;
+  const tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
+
+  /* flujo de aprobación */
   const hechos = new Set(d.eventos.map(e => e.t));
   const pasos = PASOS.filter(([k]) => k !== 'aprobada' || hechos.has('aprobada') || d.requiere_aprobacion);
   const sig = pasos.find(([k]) => !hechos.has(k));
-  /* Avance horizontal (va en el encabezado) */
-  const CORTO = { creada: 'Creada', enviada: 'Enviada', aprobada: 'Aprobada', firmada: 'Firmada', cargada: 'Cargada', verificada: 'Verificada' };
   const devuelta = d.eventos.find(x => x.t === 'devuelta');
-  const avanceHTML = `<ol class="pasos-h" aria-label="Avance de la solicitud">${pasos.map(([k, t]) => {
+  const flujo = `<ol class="flujo" aria-label="Flujo de aprobación">${pasos.map(([k, t]) => {
     if (k === 'aprobada' && devuelta && !hechos.has('aprobada'))
-      return `<li class="devuelta" title="Devuelta por gerencia"><span class="p-et">Devuelta</span><small>${dmy(devuelta.fecha)}</small></li>`;
+      return `<li class="devuelta"><span class="bola">!</span><span class="et">Devuelta</span><small>${dmy(devuelta.fecha)}</small></li>`;
     const e = d.eventos.find(x => x.t === k);
     const cls = hechos.has(k) ? 'hecho' : (sig && sig[0] === k ? 'actual' : '');
-    return `<li class="${cls}" title="${t}"${cls === 'actual' ? ' aria-current="step"' : ''}><span class="p-et">${CORTO[k] || t}</span><small>${e ? dmy(e.fecha) : '&nbsp;'}</small></li>`;
+    return `<li class="${cls}" title="${t}"${cls === 'actual' ? ' aria-current="step"' : ''}><span class="bola">${cls === 'hecho' ? ico('chulo') : ''}</span><span class="et">${CORTO[k]}</span><small>${e ? dmy(e.fecha) : '&nbsp;'}</small></li>`;
   }).join('')}</ol>`;
 
-  const url = d.link ? location.origin + d.link : '';
-  let accion = '', tablaSeccion = '';
-
-  if (d.estado_ui === 'borrador') {
-    /* ── tabla editable ── */
-    const izq = [...d.analisis.pendiente].sort((x, y) => x.fecha.localeCompare(y.fecha));
-    const v = izq.filter(p => p.vencida).length;
-    const pl = UI.PL.items.length ? UI.PL.items : d.propuesta;
-    const maxRows = Math.max(izq.length, v + pl.length);
-    // Calcular primero para usarlos en la fila de crédito y el total
-    const totProp = pl.reduce((s, x) => s + (Number(x.valor) || 0), 0);
-    const dif = totProp > 0 ? Math.round(d.analisis.saldo - totProp) : null;
-    const excedente = dif !== null ? Math.max(0, -dif) : 0;
-    const nuevoCred = Math.max(0, d.analisis.credito - excedente);
-    let filasEdit = '';
-    for (let i = 0; i < maxRows; i++) {
-      const l = izq[i];
-      const pi = i >= v ? i - v : null;
-      const p = pi !== null && pi < pl.length ? pl[pi] : null;
-      filasEdit += `<tr>
-        <td class="${l && l.vencida ? 'venc' : ''}">${l ? dmy(l.fecha) : ''}</td>
-        <td class="der ${l && l.vencida ? 'venc' : ''}">${l ? num(l.valor) : ''}</td>
-        <td class="lado">${p ? `<input class="plan-inp" type="date" data-pi="${pi}" data-pk="fecha" value="${p.fecha}">` : ''}</td>
-        <td>${p ? `<input class="plan-inp der" type="text" inputmode="numeric" data-pi="${pi}" data-pk="valor" value="${Math.round(p.valor) > 0 ? Math.round(p.valor).toLocaleString('es-CO') : ''}">` : ''}</td>
-        <td style="text-align:right;padding:8px 4px">${p ? `<button class="txt-btn" data-act="del-fila" data-pi="${pi}" style="color:var(--sobre);font-weight:700;line-height:1;padding:2px 4px;text-decoration:none" aria-label="Eliminar fila ${pi + 1}" type="button">×</button>` : ''}</td>
-      </tr>`;
-    }
-    if (d.analisis.credito > 0) {
-      const fCred = d.analisis.fecha_credito;
-      filasEdit += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td>${fCred
-        ? `<td class="lado">${dmy(fCred)}</td><td class="der" id="plan-cred-val"${excedente > 0 ? ' style="font-weight:600;color:var(--ambar)"' : ''}>${num(excedente > 0 ? nuevoCred : d.analisis.credito)}</td><td></td>`
-        : `<td class="lado" colspan="3" style="color:var(--sobre);font-size:13px;padding:8px 6px">⚠ Sin fecha de escrituración</td>`}</tr>`;
-    }
-    const evalRes = UI.PL.resultado ? _evalResHTML(UI.PL.resultado, UI.PL.creditoOrig || 0) : '';
-    tablaSeccion = `
-      <table class="tabla comp" style="table-layout:fixed"><colgroup><col style="width:82px"><col style="width:90px"><col style="width:116px"><col style="width:116px"><col style="width:32px"></colgroup>
-        <thead><tr><th colspan="2">Plan actual</th><th colspan="3" class="lado">Propuesta</th></tr>
-        <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th><th></th></tr></thead>
-        <tbody>${filasEdit}</tbody>
-        <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der" id="plan-total-prop">${num(totProp + nuevoCred)}</td>
-          <td style="text-align:right;padding:8px 4px"><button class="txt-btn" data-act="add-fila" style="font-weight:700;font-size:18px;padding:0 6px;text-decoration:none" title="Agregar cuota" type="button">+</button></td></tr></tfoot>
-      </table>
-      <div id="plan-banner">${dif !== null ? (dif > 0
-        ? `<div class="aviso cred" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><p style="margin:0"><b>Falta ${fmt(dif)}</b> para cubrir el saldo de la cuota inicial.</p><button class="btn sec" data-act="aplicar-ultima" type="button" style="padding:7px 16px;font-size:13px;white-space:nowrap;flex-shrink:0">Aplicar a última cuota</button></div>`
-        : dif < -1
-          ? `<div class="aviso cred" style="margin-top:10px"><p><b>Excedente ${fmt(excedente)}:</b> el crédito bajará de ${fmt(d.analisis.credito)} a ${fmt(nuevoCred)}. Informar al banco.</p></div>`
-          : `<div class="aviso ok" style="margin-top:10px"><p>✓ La propuesta cubre exactamente el saldo de la cuota inicial.</p></div>`) : ''}</div>
-      <div id="eval-res"${evalRes ? ' style="margin-top:12px"' : ''}>${evalRes}</div>`;
-    accion = `<h2>Ajusta el plan</h2><p>El comprador solo revisa y firma; no puede editar.</p>
-      <div class="btns">
-        <button class="btn sec" data-act="guardar-plan" type="button" ${UI.ocupado ? 'disabled' : ''}>Guardar borrador</button>
-        <button class="btn" data-act="guardar-enviar" type="button" ${UI.ocupado ? 'disabled' : ''}>Guardar y enviar</button>
-      </div>
-      <p style="margin:10px 0 0;font-size:13px;color:#52646C">Si el ajuste supera el umbral del proyecto (${fmt(d.umbral)}), gerencia deberá aprobarlo antes de que el comprador lo firme.</p>
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linea);display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-        <button class="txt-btn" data-act="recargar-ingemax" type="button" ${UI.ocupado ? 'disabled' : ''}>↺ Recargar pagos de IngeMAX</button>
-        <button class="txt-btn" data-act="restablecer" type="button">Restablecer plan</button>
-        <button class="txt-btn" data-act="eliminar" type="button" style="color:var(--sobre)">Eliminar solicitud</button>
-      </div>`;
-
-  } else {
-    /* ── tabla de solo lectura ── */
-    const izq = [...d.analisis.pendiente].sort((x, y) => x.fecha.localeCompare(y.fecha));
-    const der = [...d.propuesta].sort((x, y) => x.fecha.localeCompare(y.fecha));
-    const v = izq.filter(p => p.vencida).length;
-    let filas = '';
-    for (let i = 0; i < Math.max(izq.length, v + der.length); i++) {
-      const l = izq[i], p = i >= v ? der[i - v] : null;
-      filas += `<tr><td class="${l && l.vencida ? 'venc' : ''}">${l ? dmy(l.fecha) : ''}</td><td class="der ${l && l.vencida ? 'venc' : ''}">${l ? num(l.valor) : ''}</td><td class="lado">${p ? dmy(p.fecha) : ''}</td><td class="der">${p ? num(p.valor) : ''}</td></tr>`;
-    }
-    if (d.analisis.credito > 0) {
-      const fCred = d.analisis.fecha_credito;
-      filas += `<tr><td>Crédito</td><td class="der">${num(d.analisis.credito)}</td><td class="lado">${fCred ? dmy(fCred) : '<span style="color:var(--sobre)">Sin fecha</span>'}</td><td class="der">${num(d.nuevo_credito)}</td></tr>`;
-    }
-    tablaSeccion = `<table class="tabla comp">
-        <thead><tr><th colspan="2">Plan actual</th><th colspan="2" class="lado">Propuesta</th></tr>
-        <tr><th scope="col">Fecha</th><th scope="col" class="der">Valor</th><th scope="col" class="lado">Fecha</th><th scope="col" class="der">Valor</th></tr></thead>
-        <tbody>${filas}</tbody>
-        <tfoot><tr><td>Total</td><td class="der">${num(d.analisis.saldo + d.analisis.credito)}</td><td class="lado">Total</td><td class="der">${num(r.tot_prop + d.nuevo_credito)}</td></tr></tfoot>
-      </table>`;
-
-    switch (d.estado_ui) {
-      case 'por_aprobar':
-        accion = `<h2>Esperando a gerencia</h2><p>${aj < -1 && -aj > d.umbral ? `El ahorro (${fmt(-aj)}) supera el umbral del proyecto (${fmt(d.umbral)}), así que gerencia debe aprobarlo.` : aj >= 1 ? `Esta propuesta tiene un cargo de <b>${fmt(aj)}</b>. Gerencia debe revisarla antes de enviarla al comprador.` : 'Gerencia debe revisar esta propuesta antes de enviarla al comprador.'}</p>`;
-        break;
-      case 'por_enviar':
-        accion = `<h2>Aprobada. Envía al comprador</h2><p>Gerencia aprobó la propuesta. Genera el link para que el comprador la revise y firme.</p><div class="btns"><button class="btn" data-act="enviar_comprador" type="button">Enviar al comprador</button></div>`;
-        break;
-      case 'enviada': {
-        const puedeAnular = USUARIO.rol === 'gerente' || USUARIO.rol === 'administrador';
-        const btnAnular = puedeAnular ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--linea)"><button class="txt-btn" data-act="anular" type="button" style="color:var(--sobre)">Anular solicitud</button></div>' : '';
-        accion = '<h2>Esperando la firma del comprador</h2><p>Comparte este link. Vence el ' + fLarga(dia(d.vence_en)) + '.</p><div class="link-box"><input readonly value="' + esc(url) + '" aria-label="Link del comprador"><button class="btn sec" data-act="copiar-link" type="button">Copiar</button></div>' + btnAnular;
-        break; }
-      case 'anulada':
-        accion = `<h2>Solicitud anulada</h2><div class="aviso err"><p>Esta solicitud fue anulada. El comprador ve un mensaje indicando que el proceso ya no está activo.</p></div>`;
-        break;
-      case 'por_cargar':
-        accion = `<h2>Carga el plan en IngeMAX</h2><p>Usa estos conceptos tal cual: deben coincidir exactamente.</p>
-          <table class="carga"><thead><tr><th>Concepto</th><th>Fecha</th><th class="der">Valor</th><th><span class="sr">Copiar</span></th></tr></thead><tbody>${d.lineas_carga.map((l, i) => `<tr class="${l.ajuste ? 'ajuste' : ''}"><td>${esc(l.concepto)}</td><td>${dmy(l.fecha)}</td><td class="der">${l.valor < 0 ? '−' : ''}${num(l.valor)}</td><td class="der"><button class="txt-btn cp" data-copia="${i}" type="button" aria-label="Copiar línea ${i + 1}">Copiar</button></td></tr>`).join('')}</tbody></table>
-          ${d.analisis.credito > 0 && Math.abs(d.nuevo_credito - d.analisis.credito) > 1 ? `<div class="aviso cred" style="margin-top:12px"><p><b>Actualiza también el crédito:</b> de ${fmt(d.analisis.credito)} a ${fmt(d.nuevo_credito)}.</p></div>` : ''}
-          <div class="btns"><button class="btn sec" data-act="copiar-todo" type="button">Copiar todas las líneas</button><button class="btn" data-act="cargado" type="button">Ya la cargué en IngeMAX</button></div>`;
-        break;
-      case 'cargada': {
-        const V = UI.verif[d.id];
-        accion = `<h2>Verifica contra IngeMAX</h2><p>Comparamos el plan que cargaste con lo que firmó el comprador.</p><div class="btns"><button class="btn" data-act="verificar" type="button">${V ? 'Volver a verificar' : 'Verificar ahora'}</button></div>
-          ${V ? (V.ok ? '<div class="aviso ok" style="margin-top:12px"><p><b>Todo coincide.</b></p></div>' : `<div class="aviso err" style="margin-top:12px" role="alert"><p><b>Hay ${V.diferencias} diferencia${V.diferencias === 1 ? '' : 's'}.</b> Corrígelas en IngeMAX y vuelve a verificar.</p></div>`) +
-            `<ul class="verif">${V.items.map(i => `<li><span class="${i.ok ? 'si' : 'no'}">${i.ok ? '✓' : '✕'}</span><span>${i.fecha ? dmy(i.fecha) + ' · ' : ''}${esc(i.concepto)} · esperado ${fmt(i.valor)}${i.ok ? '' : (i.visto == null ? ', no aparece en IngeMAX' : `, en IngeMAX ${fmt(i.visto)}`)}</span></li>`).join('')}</ul>` : ''}`;
-        break; }
-      case 'verificada':
-        accion = `<h2>Solicitud cerrada</h2><div class="aviso ok"><p>El plan cargado en IngeMAX coincide con lo que firmó el comprador.</p></div>`;
-        break;
-      case 'vencida':
-        accion = `<h2>El link venció</h2><p>El comprador no firmó a tiempo.</p><div class="btns"><button class="btn" data-act="reabrir" type="button">Reabrir como borrador</button></div>`;
-        break;
-      case 'devuelta':
-        accion = `<h2>Gerencia devolvió la propuesta</h2><div class="aviso err"><p>${esc((d.decision && d.decision.comentario) || 'Sin comentario.')}</p></div><p style="margin-top:12px">Ajusta el plan y reabre la solicitud.</p><div class="btns"><button class="btn" data-act="reabrir" type="button">Reabrir como borrador</button></div>`;
-        break;
-      case 'rechazada_comprador':
-        accion = `<h2>El comprador rechazó la propuesta</h2>${d.rechazo && d.rechazo.observacion ? `<div class="aviso err"><p>${esc(d.rechazo.observacion)}</p></div>` : ''}<p style="margin-top:12px">Ajusta el plan y reabre la solicitud.</p><div class="btns"><button class="btn" data-act="reabrir" type="button">Reabrir como borrador</button></div>`;
-        break;
-    }
-  }
-
-  /* ── firma ── */
-  const firmaHTML = d.firma ? `<dl class="datos"><div><dt>Firmante</dt><dd>${esc(d.firma.nombre)}</dd></div>${d.firma.documento ? `<div><dt>Documento</dt><dd>${esc(d.firma.documento)}</dd></div>` : ''}<div><dt>Fecha</dt><dd>${fLarga(dia(d.firma.fecha))}</dd></div><div><dt>IP</dt><dd>${esc(d.firma.ip || '—')}</dd></div><div><dt>Código SHA-256</dt><dd class="mono" title="${esc(d.firma.hash)}">${esc(d.firma.hash)}</dd></div></dl>` : '';
-
-  /* ── liquidación ── */
-  const hist = r && r.tabla_hist && r.tabla_hist.length ? r.tabla_hist : null;
-  const liqHTML = hist ? (() => {
-    const totalH = hist.reduce((s, f) => s + f.H, 0);
-    const signoH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
-    const colorH = v => v > 0 ? 'color:var(--sobre)' : v < 0 ? 'color:var(--ahorro)' : '';
-    return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;flex-wrap:wrap">
-        <h2 style="margin:0">Liquidación del Saldo <span style="font-weight:400;font-size:14px;color:#52646C">(hasta hoy)</span></h2>
-        <span style="font-weight:600;${colorH(totalH)}">Interés neto: ${signoH(totalH)}</span>
-      </div>
-      <table class="tabla" style="font-size:13px"><thead>
-        <tr><th>Fecha</th><th></th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo capital</th></tr>
-      </thead><tbody>${hist.map(f => {
-        const tipo = f.D > 0 && !f.F
-          ? `<span style="font-size:11px;color:#52646C">↓ Cuota</span>`
-          : f.F > 0 && !f.D
-          ? `<span style="font-size:11px;color:var(--ahorro)">↑ Pago</span>`
-          : `<span style="font-size:11px;color:#52646C">↕</span>`;
-        return `<tr style="line-height:1.3">
-          <td style="padding:5px 8px">${dmy(f.fecha)}</td>
-          <td style="padding:5px 4px">${tipo}</td>
-          <td class="der" style="padding:5px 8px">${f.D ? num(f.D) : '—'}</td>
-          <td class="der" style="padding:5px 8px">${f.F ? num(f.F) : '—'}</td>
-          <td class="der" style="padding:5px 8px;color:#52646C">${f.dias !== null && f.dias !== undefined ? f.dias + 'd' : '—'}</td>
-          <td class="der" style="padding:5px 8px;${colorH(f.H)}">${signoH(f.H)}</td>
-          <td class="der" style="padding:5px 8px;${f.J < 0 ? 'color:var(--ahorro)' : ''}">${num(f.J)}</td>
-        </tr>`;
-      }).join('')}</tbody>
-      <tfoot><tr>
-        <td colspan="5" style="font-weight:600;padding:6px 8px">Total interés</td>
-        <td class="der" style="font-weight:600;padding:6px 8px;${colorH(totalH)}">${signoH(totalH)}</td>
-        <td></td>
-      </tr></tfoot>
-      </table></section>`;
-  })() : '';
-
-  /* ── pagos realizados (recaudo de IngeMAX) ── */
-  const pagos = [...(d.analisis.recaudo || [])].sort((x, y) => (y.fecha || '').localeCompare(x.fecha || ''));
-  const pagosHTML = pagos.length ? `<table class="tabla" style="font-size:14px"><thead><tr><th>Fecha</th><th>Concepto</th><th class="der">Valor</th></tr></thead>
-      <tbody>${pagos.map(p => `<tr><td>${p.fecha ? dmy(p.fecha) : '—'}</td><td>${esc(p.concepto || '—')}</td><td class="der">${num(p.valor)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td colspan="2" style="font-weight:600">Total pagado</td><td class="der" style="font-weight:600">${num(d.analisis.pagado)}</td></tr></tfoot></table>`
-    : '<p class="vacio">IngeMAX no registra pagos de cuota inicial para este negocio.</p>';
-
-  /* ── pestañas del contenido ── */
-  if (UI.tabDe !== d.id) { UI.tab = 'propuesta'; UI.tabDe = d.id; }
-  const tabs = [
-    ['propuesta', 'Propuesta'],
-    ['pagos', 'Pagos realizados', pagos.length],
-    d.firma && ['firma', 'Firma'],
-  ].filter(Boolean);
-  if (!tabs.some(([k]) => k === UI.tab)) UI.tab = 'propuesta';
-  const panel = {
-    propuesta: `<div class="linea" style="margin-bottom:18px">${lineaSVG(a, { propuesta: d.propuesta })}
-        <ul class="leyenda"><li><span class="sw pag"></span>Pagado</li>${a.pend.some(p => p.vencida) ? '<li><span class="sw venc"></span>Vencido</li>' : ''}<li><span class="sw act"></span>Sin propuesta</li><li><span class="sw pro"></span>Propuesta</li></ul></div>
-      ${tablaSeccion}`,
-    pagos: pagosHTML,
-    firma: firmaHTML,
-  }[UI.tab];
-
-  /* ── indicadores ── */
-  const an = d.analisis;
-  const ci = an.pagado + an.saldo;
-  const pct = ci > 0 ? Math.round(an.pagado / ci * 100) : 0;
-  const atraso = an.vencido + an.mora;
-  // En borrador el cambio de crédito lo muestra en vivo el aviso de la propuesta
-  const cambiaCred = d.estado_ui !== 'borrador' && an.credito > 0 && Math.abs(d.nuevo_credito - an.credito) > 1;
-  const nPend = an.pendiente.filter(p => !p.vencida).length;
-  const inds = `<div class="inds">
-    <div class="ind"><span class="et">Valor de venta</span><span class="val">${fmt(d.valor_venta)}</span></div>
-    <div class="ind"><span class="et">Pagado de la cuota inicial</span><span class="val">${fmt(an.pagado)}</span><span class="sub">${pct} % de ${fmt(ci)}</span><div class="barra"><span style="width:${Math.min(100, pct)}%"></span></div></div>
-    <div class="ind"><span class="et">Saldo de la cuota inicial</span><span class="val">${fmt(an.saldo)}</span><span class="sub">${nPend} cuota${nPend === 1 ? '' : 's'} por vencer${an.fecha_limite ? ` · límite ${dmy(an.fecha_limite)}` : ''}</span></div>
-    <div class="ind"><span class="et">Vencido + mora</span><span class="val${atraso > 0 ? ' sobre' : ''}">${atraso > 0 ? fmt(atraso) : 'Al día'}</span>${atraso > 0 ? `<span class="sub">Capital ${fmt(an.vencido)} · mora ${fmt(an.mora)}</span>` : ''}</div>
-    <div class="ind"><span class="et">Crédito hipotecario</span><span class="val">${an.credito > 0 ? fmt(an.credito) : '—'}</span>${cambiaCred ? `<span class="sub ambar">Con la propuesta: ${fmt(d.nuevo_credito)}</span>` : an.credito > 0 ? `<span class="sub">${an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : 'Sin fecha de escrituración'}</span>` : ''}</div>
-    <div class="ind"><span class="et">Resultado de la propuesta</span><span class="val${tipo ? ' ' + tipo : ''}">${tipo === 'ahorro' ? 'Ahorra ' + fmt(-aj) : tipo === 'sobre' ? 'Paga ' + fmt(aj) + ' más' : 'Sin cambio'}</span><span class="sub">${d.estado_ui === 'borrador' ? 'Según el plan guardado · ' : ''}umbral de gerencia ${fmt(d.umbral)}</span></div>
+  /* indicadores */
+  const ci = an.pagado + an.saldo, pct = ci > 0 ? Math.round(an.pagado / ci * 100) : 0;
+  const atraso = an.vencido + an.mora, nPend = an.pendiente.filter(p => !p.vencida).length;
+  const cambiaCred = an.credito > 0 && Math.abs(c.nuevoCred - an.credito) > 1;
+  const kpi = (icono, et, val, sub, extra = '', cls = '') => `<div class="kpi ${cls}"><span class="kpi-ico">${ico(icono)}</span><div class="kpi-txt"><span class="et">${et}</span><span class="val">${val}</span>${sub ? `<span class="sub">${sub}</span>` : ''}${extra}</div></div>`;
+  const resTxt6 = tipo === 'ahorro' ? `Ahorra ${fmt(-aj)}` : tipo === 'sobre' ? `Paga ${fmt(aj)} más` : 'Sin cambio';
+  const pctVenta = d.valor_venta ? (Math.abs(aj) / d.valor_venta * 100).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : '0';
+  const inds = `<div class="kpis">
+    ${kpi('casa', 'Valor de venta', fmt(d.valor_venta), `Negocio ${d.id_venta}`)}
+    ${kpi('ok', 'Pagado de la cuota inicial', fmt(an.pagado), `${pct} % de ${fmt(ci)}`, `<div class="barra"><span style="width:${Math.min(100, pct)}%"></span></div>`)}
+    ${kpi('monedas', 'Saldo de la cuota inicial', fmt(an.saldo), `${nPend} cuota${nPend === 1 ? '' : 's'} por vencer${an.fecha_limite ? ` · Límite: ${dmy(an.fecha_limite)}` : ''}`)}
+    ${kpi('alerta', 'Vencido + mora', atraso > 0 ? `<span class="sobre">${fmt(atraso)}</span>` : 'Al día', `Capital ${fmt(an.vencido)} · Mora <span class="${an.mora > 0 ? 'sobre' : ''}">${fmt(an.mora)}</span>`, '', atraso > 0 ? 'k-malo' : '')}
+    ${kpi('banco', 'Crédito hipotecario', an.credito > 0 ? fmt(an.credito) : '—', an.credito > 0 ? `<span id="k-cred">${cambiaCred ? `Con la propuesta: <b class="${c.nuevoCred < an.credito ? 'ahorro' : 'sobre'}">${fmt(c.nuevoCred)}</b>` : (an.fecha_credito ? 'Escrituración ' + dmy(an.fecha_credito) : 'Sin fecha de escrituración')}</span>` : '')}
+    <div class="kpi ${tipo === 'ahorro' ? 'k-bueno' : tipo === 'sobre' ? 'k-malo' : ''}" id="k-res"><span class="kpi-ico">${ico('barras')}</span><div class="kpi-txt"><span class="et">Resultado de la propuesta</span><span class="val ${tipo}">${resTxt6}</span><span class="sub">${tipo ? `${pctVenta} % de la venta · ` : ''}Umbral de gerencia ${fmt(d.umbral)}</span></div></div>
   </div>`;
 
-  /* ── alertas del negocio (una sola vez, arriba) ── */
+  /* alertas */
   const alertas = [
-    an.vencido > 0 && `<div class="aviso mora"><p><b>${fmt(an.vencido)} vencidos</b> (en rojo en la propuesta) se pagan en la primera cuota de la propuesta.${an.mora > 0 ? ` Mora causada ${fmt(an.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>`,
-    cambiaCred && `<div class="aviso cred"><p><b>El crédito pasa de ${fmt(an.credito)} a ${fmt(d.nuevo_credito)}.</b> El comprador debe informar al banco.</p></div>`,
-    an.credito > 0 && !an.fecha_credito && `<div class="aviso err"><p><b>⚠ Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>`,
+    an.vencido > 0 && `<div class="franja mala">${ico('alerta')}<p><b>${fmt(an.vencido)} vencidos</b> (en rojo en el comparativo) se pagan en la primera cuota de la propuesta.${an.mora > 0 ? ` Mora causada ${fmt(an.mora)}: la liquida IngeMAX aparte.` : ''}</p></div>`,
+    d.estado_ui !== 'borrador' && cambiaCred && `<div class="franja">${ico('info')}<p>El crédito pasa de <b>${fmt(an.credito)}</b> a <b>${fmt(c.nuevoCred)}</b>. El comprador debe informar al banco.</p></div>`,
+    an.credito > 0 && !an.fecha_credito && `<div class="franja mala">${ico('alerta')}<p><b>Falta la fecha del crédito.</b> Define la fecha de escrituración en IngeMAX para calcular correctamente los descuentos.</p></div>`,
   ].filter(Boolean).join('');
 
-  UI.det = d;
+  const liq = liquidacionHTML(r);
+
   $('#app').innerHTML = `
-  <p class="migas"><a href="#/">← Solicitudes</a></p>
-  <div class="cab cab-det"><div class="cab-info"><span class="sub">${esc(d.proyecto.nombre)} · Negocio ${d.id_venta}</span>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1>${esc(d.inmueble || 'Venta ' + d.id_venta)}</h1><span class="chip"><span class="punto ${d.estado_ui}"></span>${ESTADOS[d.estado_ui] || d.estado_ui}</span></div>
-    <div class="ficha"><span>Comprador <b>${esc(d.comprador.nombre)}</b></span><span>Documento <b>${esc(d.comprador.documento)}</b></span>${d.comprador.correo ? `<span>Correo <b>${esc(d.comprador.correo)}</b></span>` : ''}<span>Asesor <b>${esc(d.asesor)}</b></span></div></div>
-    ${avanceHTML}</div>
+  <nav class="migas" aria-label="Ruta"><a href="#/">Solicitudes</a>${ico('flecha', 'mini')}<span>${esc(d.inmueble || 'Venta ' + d.id_venta)}</span></nav>
+  <header class="det-cab">
+    <div class="det-id">
+      <h1>${esc(d.inmueble || 'Venta ' + d.id_venta)} · ${esc(d.comprador.nombre)}</h1>
+      <div class="meta">
+        <span>${ico('edificio')}${esc(d.proyecto.nombre)}</span><span>${ico('etiqueta')}Negocio ${d.id_venta}</span>
+        <span>${ico('persona')}Comprador: ${esc(d.comprador.nombre)}</span><span>${ico('documento')}Documento: ${esc(d.comprador.documento)}</span>
+        ${d.comprador.correo ? `<span>${ico('correo')}${esc(d.comprador.correo)}</span>` : ''}<span>${ico('persona')}Asesor: ${esc(d.asesor)}</span>
+      </div>
+    </div>
+    ${flujo}
+  </header>
   ${inds}
-  ${alertas ? `<div class="alertas">${alertas}</div>` : ''}
-  <div class="cols"><div class="pila">
-    <section class="card">
-      <div class="subtabs" role="tablist" aria-label="Información de la solicitud">${tabs.map(([k, t, n]) =>
-        `<button role="tab" aria-selected="${UI.tab === k}" data-tab="${k}" type="button">${t}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>
-      <div role="tabpanel">${panel}</div>
+  ${alertas ? `<div class="franjas">${alertas}</div>` : ''}
+  <div class="g12">
+    <section class="card c8">
+      <div class="card-cab"><h2>${ico('barras')}Comparativo del plan de pagos <small>(acumulado)</small></h2>
+        <ul class="g-ley"><li><span class="sw-l act"></span>Plan actual</li><li><span class="sw-l pro"></span>Propuesta</li></ul></div>
+      <div class="g-cont"><div id="graf"></div><div class="g-tip" id="g-tip" hidden></div></div>
+      <p class="nota">La gráfica muestra la cuota inicial: lo ya pagado más lo pendiente según cada plan. Los totales incluyen el crédito hipotecario; la diferencia es el descuento o cargo financiero de la propuesta.</p>
+      <div class="g-kpis">
+        <div class="g-kpi">${ico('calendario')}<div><span>Total plan actual</span><b id="g-tot-act"></b></div></div>
+        <div class="g-kpi">${ico('monedas')}<div><span>Total propuesta</span><b id="g-tot-pro"></b></div></div>
+        <div class="g-kpi" id="g-kpi-dif">${ico('balanza')}<div><span>Diferencia</span><b id="g-dif"></b></div></div>
+      </div>
     </section>
-    ${liqHTML}
-  </div><div class="pila">
-    <section class="card accion">${accion}</section>
-  </div></div>`;
+    <section class="card c4 panel-est">
+      <div class="card-cab"><h2>${ico('bandera')}Estado de la solicitud</h2></div>
+      ${panelEstado(d)}
+      <button class="txt-btn hist" data-act="historial" type="button">${ico('reloj')} Ver historial de la solicitud</button>
+    </section>
+    <section class="card ${d.estado_ui === 'borrador' ? 'c6' : 'c5'}">
+      <div class="card-cab"><h2>${ico('calendario')}Comparativo de cuotas</h2></div>
+      ${comparativoHTML(d, c)}
+    </section>
+    <section class="card ${d.estado_ui === 'borrador' ? 'c6' : 'c7'}">
+      <div class="card-cab"><h2>${ico('monedas')}Liquidación del saldo <small>(hasta hoy)</small></h2>${liq.total || ''}</div>
+      ${liq.tabla || liq}
+    </section>
+  </div>`;
+  pintarGrafica(d);
 }
 
 /* ═══════════ ACCIONES ═══════════ */
@@ -758,16 +1084,19 @@ async function copiar(txt, msg) { try { await navigator.clipboard.writeText(txt)
 const lineaTxt = l => `${l.concepto}\t${dmy(l.fecha)}\t${l.valor}`;
 const idActual = () => (location.hash.match(/#\/s\/(.+)/) || [])[1];
 
+// Botones que muestran "cargando" mientras esperan al servidor (los que piden confirmación quedan fuera)
+const CON_CARGA = new Set(['guardar-plan', 'guardar-enviar', 'enviar_comprador', 'reabrir', 'cargado', 'verificar', 'aprobar', 'devolver']);
 async function sobreSolicitud(ruta, mensaje) {
   if (UI.ocupado) return; UI.ocupado = true;
-  try { const d = await API.post(`/solicitudes/${idActual()}/${ruta}`); if (mensaje) toast(mensaje); pintarDetalle(d); }
+  let ok = false;
+  try { const d = await API.post(`/solicitudes/${idActual()}/${ruta}`); if (mensaje) toast(mensaje); ok = true; pintarDetalle(d); }
   catch (e) { if (e.status === 401) return mostrarError(e); toast(e.message); }
-  finally { UI.ocupado = false; }
+  finally { UI.ocupado = false; if (!ok && UI.det) pintarDetalle(UI.det); }
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-act],[data-f],[data-tab],[data-sel],[data-copia],tbody tr[data-id]'); if (!t) return;
-  if (t.dataset.tab) { UI.tab = t.dataset.tab; if (UI.det) pintarDetalle(UI.det); return; }
+  const t = e.target.closest('[data-act],[data-f],[data-sel],[data-copia],tbody tr[data-id]'); if (!t) return;
+  if (t.tagName === 'BUTTON' && CON_CARGA.has(t.dataset.act) && !UI.ocupado) { t.classList.add('cargando'); t.setAttribute('aria-busy', 'true'); }
   if (t.dataset.f) { UI.filtro = t.dataset.f; return vistaBandeja().catch(mostrarError); }
   if (t.dataset.sel) { return abrirModal(Number(t.dataset.sel)); }
   if (t.dataset.act === 'cerrar-modal') { cerrarModal(); return; }
@@ -861,6 +1190,17 @@ document.addEventListener('click', async e => {
       pintarDetalle(UI.det);
       break; }
     case 'enviar_comprador': sobreSolicitud('enviar_comprador', 'Link enviado al comprador.'); break;
+    case 'historial': abrirHistorial(); break;
+    case 'aprobar': sobreSolicitud('aprobar', 'Propuesta aprobada. El asesor ya puede enviarla al comprador.'); break;
+    case 'pedir-dev': UI.devolviendo = true; UI.textoDev = ''; pintarDetalle(UI.det); setTimeout(() => { const x = document.getElementById('com-dev'); if (x) x.focus(); }, 30); break;
+    case 'cancelar-dev': UI.devolviendo = false; UI.textoDev = ''; pintarDetalle(UI.det); break;
+    case 'devolver': {
+      const com = (UI.textoDev || '').trim(); if (com.length < 10 || UI.ocupado) break;
+      UI.ocupado = true;
+      try { const r = await API.post(`/solicitudes/${d.id}/devolver`, { comentario: com }); UI.devolviendo = false; UI.textoDev = ''; toast('Propuesta devuelta al asesor.'); pintarDetalle(r); }
+      catch (x) { if (x.status === 401) return mostrarError(x); toast(x.message); }
+      finally { UI.ocupado = false; if (UI.det && document.querySelector('[data-act=devolver].cargando')) pintarDetalle(UI.det); }
+      break; }
     case 'reabrir': sobreSolicitud('reabrir', 'Solicitud reabierta como borrador.'); break;
     case 'cargado': sobreSolicitud('cargada', 'Marcada como cargada.'); break;
     case 'copiar-link': copiar(location.origin + d.link, 'Link copiado.'); break;
@@ -885,6 +1225,7 @@ document.getElementById('modal').addEventListener('click', e => { if (e.target =
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { UI.q = e.target.value; UI.enfocarQ = true; vistaBandeja().catch(mostrarError); }
   if (e.target.id === 'nq') { UI.nueva.q = e.target.value; UI.nueva.sel = null; UI.enfocarNQ = true; clearTimeout(temporizadorBusqueda); temporizadorBusqueda = setTimeout(buscarNegocios, 400); }
+  if (e.target.id === 'com-dev') { UI.textoDev = e.target.value; const b = document.querySelector('[data-act=devolver]'); if (b) b.disabled = UI.textoDev.trim().length < 10 || UI.ocupado; }
   if (e.target.id === 'correo-modal') { UI.nueva.correo = e.target.value; const b = document.querySelector('#modal-inner [data-act=crear]'); if (b) b.disabled = !correoValido(UI.nueva.correo) || UI.ocupado; }
   if (e.target.dataset.pi !== undefined && e.target.dataset.pk) {
     const pi = Number(e.target.dataset.pi), pk = e.target.dataset.pk;
