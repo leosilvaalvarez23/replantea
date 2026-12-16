@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Optional, Sequence
 
 from .engine import ConfigProyecto, ResultadoEvaluar, days360, evaluar, liquidacion
 
@@ -186,8 +186,13 @@ def calcular(
     negocio: dict,
     cfg: ConfigProyecto,
     corte: str,
+    excluir: Sequence[str] = (),
 ) -> ResultadoCalculo:
-    """Evalúa una propuesta (lista de {fecha, valor, abono?}) y la valida."""
+    """Evalúa una propuesta (lista de {fecha, valor, abono?}) y la valida.
+
+    excluir: fechas del historial (<= corte) cuyo interés el asesor descartó.
+    """
+    excluir = [f for f in excluir if f <= corte]
     tot_prop = sum(p["valor"] for p in propuesta)
     dif = _redondear(a.saldo - tot_prop)
     excedente = max(0, -dif)
@@ -206,11 +211,12 @@ def calcular(
         pactado_motor.append({"fecha": a.fecha_credito, "valor": a.credito})
     recaudo_motor = [{"fecha": r["fecha"], "valor": r["valor"]}
                      for r in negocio.get("recaudo", [])]
-    ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"])
+    ev = evaluar(pactado_motor, recaudo_motor, prop_motor, cfg, negocio["valor_venta"], excluir=excluir)
 
     # Tabla de liquidación del historial (plan pactado vs recaudo real, sin propuesta).
     # Es la réplica de la planilla Excel: D (cuota), F (pago), H (interés), J (saldo capital).
-    liq_hist = liquidacion(pactado_motor, recaudo_motor, cfg.tasa_cia, cfg.tasa_cliente)
+    liq_hist = liquidacion(pactado_motor, recaudo_motor, cfg.tasa_cia, cfg.tasa_cliente,
+                           cfg.dias_gracia, excluir)
     tabla_hist = []
     for i, r in enumerate(liq_hist.filas):
         if r.fecha > corte:
@@ -219,6 +225,7 @@ def calcular(
         tabla_hist.append({
             "fecha": r.fecha, "D": _redondear(r.D), "F": _redondear(r.F),
             "H": _redondear(r.H), "J": _redondear(r.J), "dias": dias,
+            "H_calc": _redondear(r.H_calc), "excluido": r.excluido,
         })
 
 
@@ -275,7 +282,7 @@ def tabla_liquidacion(negocio: dict, cfg: ConfigProyecto, corte: str = "") -> li
     if not pactado:
         return []
 
-    res = liquidacion(pactado, recaudo, cfg.tasa_cia, cfg.tasa_cliente)
+    res = liquidacion(pactado, recaudo, cfg.tasa_cia, cfg.tasa_cliente, cfg.dias_gracia)
     filas = []
     for k, row in enumerate(res.filas):
         dias = days360(res.filas[k - 1].fecha, row.fecha) if k > 0 else None

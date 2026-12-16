@@ -53,6 +53,7 @@ def cfg_de(proyecto) -> ConfigProyecto:
         tasa_cia=proyecto.tasa_cia, tasa_cliente=proyecto.tasa_cliente,
         tope_pct=proyecto.tope_pct, umbral_pct=proyecto.umbral_pct,
         cuota_min=proyecto.cuota_min, concepto=proyecto.concepto, concepto_abono=proyecto.concepto_abono,
+        dias_gracia=proyecto.dias_gracia,
     )
 
 
@@ -131,10 +132,17 @@ def normalizar_propuesta(items, a: AnalisisNegocio, proyecto) -> list:
     return sorted(out, key=lambda p: p["fecha"])
 
 
-def evaluar(s: Solicitud, propuesta: list):
+def limpiar_excluidos(excluidos) -> list:
+    """Fechas ISO únicas y ordenadas; descarta cualquier otra cosa."""
+    import re
+    return sorted({str(f) for f in (excluidos or []) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(f))})
+
+
+def evaluar(s: Solicitud, propuesta: list, excluidos: list = None):
     corte = corte_de(s)
     a = analizar(s.negocio, corte)
-    r = calcular(propuesta, a, s.negocio, cfg_de(s.proyecto), corte)
+    excl = s.intereses_excluidos if excluidos is None else limpiar_excluidos(excluidos)
+    r = calcular(propuesta, a, s.negocio, cfg_de(s.proyecto), corte, excl)
     if s.asesor.rol != "administrador":
         r.ev.requiere_aprobacion = True
     return a, r
@@ -220,10 +228,12 @@ def crear_solicitud(usuario, proyecto, negocio: dict, correo: str = "") -> Solic
     return s
 
 
-def actualizar_plan(s: Solicitud, propuesta_items: list) -> Solicitud:
-    """Asesor modifica el plan desde el borrador."""
+def actualizar_plan(s: Solicitud, propuesta_items: list, excluidos: list = None) -> Solicitud:
+    """Asesor modifica el plan desde el borrador (y, si se envían, los intereses excluidos)."""
     if s.estado != "borrador":
         raise ErrorNegocio(409, "Solo se puede editar el plan de un borrador.")
+    if excluidos is not None:
+        s.intereses_excluidos = limpiar_excluidos(excluidos)
     a = analisis_de(s)
     propuesta = normalizar_propuesta(propuesta_items, a, s.proyecto)
     _, r = evaluar(s, propuesta)

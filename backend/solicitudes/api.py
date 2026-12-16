@@ -50,6 +50,7 @@ class CuotaIn(Schema):
 
 class PropuestaIn(Schema):
     propuesta: List[CuotaIn]
+    excluidos: Optional[List[str]] = None  # fechas cuyo interés se descarta (None = no cambiar)
 
 
 class FirmaIn(Schema):
@@ -134,7 +135,9 @@ def _detalle(s: Solicitud) -> dict:
         "reglas": {
             "cuota_min": s.proyecto.cuota_min, "concepto_abono": s.proyecto.concepto_abono,
             "fecha_limite": a.fecha_limite, "hoy": sv.hoy(),
+            "dias_gracia": s.proyecto.dias_gracia,
         },
+        "excluidos": s.intereses_excluidos,
         "eventos": _eventos(s), "firma": firma, "decision": decision, "rechazo": rechazo,
         "lineas_carga": sv.lineas_carga(s),
         "link": f"/comprador/{s.token_comprador}" if s.estado == "pendiente_firma" else None,
@@ -324,7 +327,7 @@ def evaluar_plan(request, solicitud_id: str, datos: PropuestaIn):
         raise HttpError(409, "Solo se puede evaluar el plan de un borrador.")
     a = sv.analisis_de(s)
     propuesta = sv.normalizar_propuesta([c.dict() for c in datos.propuesta], a, s.proyecto)
-    _, r = sv.evaluar(s, propuesta)
+    _, r = sv.evaluar(s, propuesta, datos.excluidos)
     return sv.resultado_a_dict(r)
 
 
@@ -332,7 +335,7 @@ def evaluar_plan(request, solicitud_id: str, datos: PropuestaIn):
 def actualizar_plan(request, solicitud_id: str, datos: PropuestaIn):
     """Asesor guarda el plan propuesto (solo en borrador)."""
     s = _obtener(request, solicitud_id)
-    return _detalle(sv.actualizar_plan(s, [c.dict() for c in datos.propuesta]))
+    return _detalle(sv.actualizar_plan(s, [c.dict() for c in datos.propuesta], datos.excluidos))
 
 
 @router.delete("/{solicitud_id}")

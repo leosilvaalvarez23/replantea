@@ -185,3 +185,60 @@ def test_caso_excel():
     ]
     result = liquidacion(pactado, pagos, tasa_cia=0.006, tasa_cliente=0.01)
     assert result.ajuste == pytest.approx(-6_925_145.36, abs=0.01)
+
+
+# ---------------------------------------------------------------------------
+# Días de gracia (como el gap de IngeMAX) e intereses excluidos
+# ---------------------------------------------------------------------------
+
+def _liq(pagos, gracia=0, excluir=()):
+    pactado = [{"fecha": "2026-01-05", "valor": 1_000_000}, {"fecha": "2026-02-05", "valor": 1_000_000}]
+    return liquidacion(pactado, pagos, 0.006, 0.01, gracia, excluir)
+
+
+def test_sin_gracia_un_atraso_de_dos_dias_genera_interes():
+    r = _liq([{"fecha": "2026-01-07", "valor": 1_000_000}, {"fecha": "2026-02-05", "valor": 1_000_000}])
+    # 667 por los 2 días; el pago va primero a intereses y deja $667 de capital que causa unos pesos más
+    assert r.ajuste == pytest.approx(0.01 * 12 * 2 / 360 * 1_000_000, abs=10)
+
+
+def test_con_gracia_un_atraso_dentro_del_plazo_no_genera_interes():
+    r = _liq([{"fecha": "2026-01-07", "valor": 1_000_000}, {"fecha": "2026-02-05", "valor": 1_000_000}], gracia=5)
+    assert round(r.ajuste) == 0
+
+
+def test_con_gracia_solo_se_cobran_los_dias_despues_del_plazo():
+    # paga 15 días tarde con 5 de gracia: se cobran 10 días (como IngeMAX)
+    r = _liq([{"fecha": "2026-01-20", "valor": 1_000_000}, {"fecha": "2026-02-05", "valor": 1_000_000}], gracia=5)
+    assert r.ajuste == pytest.approx(0.01 * 12 * 10 / 360 * 1_000_000, abs=30)
+
+
+def test_la_gracia_no_perdona_una_deuda_vieja():
+    # no paga enero; en febrero vence otra cuota: la deuda de enero sigue causando
+    # interés durante la gracia de febrero, solo la cuota nueva queda en gracia
+    pagos = [{"fecha": "2026-02-08", "valor": 2_000_000}]
+    con = _liq(pagos, gracia=5).ajuste
+    # enero: 33 días de atraso − 5 de gracia = 28; la cuota de febrero (3 días) queda en gracia
+    deuda_enero = 0.01 * 12 * 28 / 360 * 1_000_000
+    assert round(con) == round(deuda_enero)
+    assert round(_liq(pagos).ajuste) > round(con)  # sin gracia se cobra más
+
+
+def test_con_gracia_un_adelanto_de_pocos_dias_no_genera_descuento():
+    pagos = [{"fecha": "2026-01-03", "valor": 1_000_000}, {"fecha": "2026-02-05", "valor": 1_000_000}]
+    assert round(_liq(pagos).ajuste) < 0                # sin gracia: 2 días de descuento
+    assert round(_liq(pagos, gracia=5).ajuste) == 0      # con gracia: nada
+
+
+def test_con_gracia_solo_se_descuentan_los_dias_antes_del_plazo():
+    # paga la cuota de febrero el 05/01 (30 días antes): con 5 de gracia, 25 días de descuento
+    pagos = [{"fecha": "2026-01-05", "valor": 2_000_000}]
+    assert _liq(pagos, gracia=5).ajuste == pytest.approx(-0.006 * 12 * 25 / 360 * 1_000_000, abs=1)
+
+
+def test_excluir_un_interes_lo_descarta_y_conserva_el_valor_calculado():
+    pagos = [{"fecha": "2026-01-20", "valor": 1_000_000}, {"fecha": "2026-02-05", "valor": 1_000_000}]
+    r = _liq(pagos, excluir=["2026-01-20"])
+    assert round(r.ajuste) == 0
+    fila = next(f for f in r.filas if f.fecha == "2026-01-20")
+    assert fila.excluido and fila.H == 0 and round(fila.H_calc) == 5000

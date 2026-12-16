@@ -110,7 +110,7 @@ def yo(request):
 
 CAMPOS_PROYECTO = (
     "id", "id_imx", "nombre", "tasa_cia", "tasa_cliente",
-    "tope_pct", "umbral_pct", "cuota_min", "concepto", "concepto_abono", "activo",
+    "tope_pct", "umbral_pct", "cuota_min", "concepto", "concepto_abono", "dias_gracia", "activo",
 )
 
 
@@ -132,6 +132,7 @@ class ProyectoUpdateSchema(Schema):
     cuota_min: Optional[int] = None
     concepto: Optional[str] = None
     concepto_abono: Optional[str] = None
+    dias_gracia: Optional[int] = None
     activo: Optional[bool] = None
 
 
@@ -166,6 +167,8 @@ def update_proyecto(request, proyecto_id: int, data: ProyectoUpdateSchema):
     for k in ("tope_pct", "umbral_pct"):
         if k in campos and not (0 <= campos[k] <= 0.2):
             raise HttpError(422, f"{k}: debe estar entre 0 y 20 % del valor de venta.")
+    if "dias_gracia" in campos and not (0 <= campos["dias_gracia"] <= 30):
+        raise HttpError(422, "dias_gracia: debe estar entre 0 y 30 días.")
     if "cuota_min" in campos and campos["cuota_min"] < 0:
         raise HttpError(422, "cuota_min: no puede ser negativa.")
     for k in ("concepto", "concepto_abono"):
@@ -330,6 +333,7 @@ def evaluar_propuesta(request, req: EvaluarRequest):
         cuota_min=proyecto.cuota_min,
         concepto=proyecto.concepto,
         concepto_abono=proyecto.concepto_abono,
+        dias_gracia=proyecto.dias_gracia,
     )
     pactado = [{"fecha": p.fecha, "valor": p.valor} for p in req.pactado]
     recaudo = [{"fecha": p.fecha, "valor": p.valor} for p in req.recaudo]

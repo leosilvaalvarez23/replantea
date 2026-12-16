@@ -56,6 +56,8 @@ class Solicitud(models.Model):
     plan_pactado = models.JSONField(default=list)
     recaudo = models.JSONField(default=list)
     plan_propuesto = models.JSONField(default=list)
+    # Fechas de la liquidación del saldo cuyo interés el asesor descartó
+    intereses_excluidos = models.JSONField(default=list, blank=True)
 
     # Resultado del motor
     ajuste_calculado = models.FloatField(null=True, blank=True)

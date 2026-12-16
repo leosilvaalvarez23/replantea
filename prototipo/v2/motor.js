@@ -11,21 +11,29 @@ const Engine=(()=>{
     for(const p of pactado){const r=map.get(p.fecha)||{fecha:p.fecha,D:0,F:0};r.D+=p.valor;map.set(p.fecha,r)}
     for(const p of pagos){const r=map.get(p.fecha)||{fecha:p.fecha,D:0,F:0};r.F+=p.valor;map.set(p.fecha,r)}
     return[...map.values()].sort((a,b)=>a.fecha.localeCompare(b.fecha))}
-  function liquidacion(pactado,pagos,tasaCia,tasaCliente){
-    const rows=timeline(pactado,pagos);let I=0,J=0,totalH=0;
+  const masDias=(f,n)=>{const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+  // Igual que engine.py: diasGracia = gap de IngeMAX, en los dos sentidos (atraso y adelanto)
+  function liquidacion(pactado,pagos,tasaCia,tasaCliente,diasGracia=0){
+    const rows=timeline(pactado,pagos);let I=0,J=0,totalH=0,ultV=null,ultD=0;
+    const prox=new Array(rows.length);for(let k=rows.length-1,sig=null;k>=0;k--){if(rows[k].D>0)sig=[rows[k].fecha,rows[k].D];prox[k]=sig}
     rows.forEach((r,k)=>{let H=0;
       if(k===0){I=(0<r.F)?0:-r.F;if(I<0)I=0;J=r.D-r.F}
       else{const prev=rows[k-1],rate=J>=0?tasaCliente:tasaCia;
         H=rate*(12*days360(prev.fecha,r.fecha)/360)*J;
+        if(diasGracia>0&&J>0&&ultV){const fin=masDias(ultV,diasGracia);
+          if(prev.fecha<fin){const nueva=Math.min(J,ultD);H-=rate*(12*days360(prev.fecha,fin<r.fecha?fin:r.fecha)/360)*nueva}}
+        else if(diasGracia>0&&J<0&&prox[k]){const ini=masDias(prox[k][0],-diasGracia);
+          if(r.fecha>ini){const nueva=Math.min(-J,prox[k][1]);H+=rate*(12*days360(prev.fecha>ini?prev.fecha:ini,r.fecha)/360)*nueva}}
         const IH=I+H;let nI,nJ;
         if(IH<0){nI=(IH+r.D)>=0?0:IH+r.D;nJ=(IH+r.D)>=0?J+(IH+r.D)-r.F:J-r.F}
         else{nI=IH<r.F?0:IH-r.F;nJ=J+r.D-(IH<r.F?r.F-IH:0)}
         I=nI;J=nJ}
+      if(r.D>0){ultV=r.fecha;ultD=r.D}
       totalH+=H});
     return{ajuste:totalH}}
   function evaluar({pactado,recaudo,propuesta,cfg,valorVenta}){
     const pagos=[...recaudo,...propuesta];
-    const ajusteRaw=liquidacion(pactado,pagos,cfg.tasaCia,cfg.tasaCliente).ajuste;
+    const ajusteRaw=liquidacion(pactado,pagos,cfg.tasaCia,cfg.tasaCliente,cfg.diasGracia||0).ajuste;
     let ajuste=Math.round(ajusteRaw);
     const tope=Math.round(valorVenta*cfg.topePct);
     const topado=ajuste<0&&-ajuste>tope;

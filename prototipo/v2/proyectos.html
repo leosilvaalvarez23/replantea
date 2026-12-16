@@ -136,7 +136,7 @@ function variante(prop,tipo){
 /* ═══════════ CONVERSIÓN CONFIG ⇄ FORMULARIO ═══════════ */
 const pctTxt=v=>(Math.round(v*100000)/1000).toLocaleString('es-CO',{maximumFractionDigits:3});
 const pctNum=s=>{const t=String(s).trim().replace(/\s/g,'').replace('%','').replace(',','.');return t===''||isNaN(Number(t))?NaN:Number(t)/100};
-const toDraft=p=>({tasa_cia:pctTxt(p.tasa_cia),tasa_cliente:pctTxt(p.tasa_cliente),tope_pct:pctTxt(p.tope_pct),umbral_pct:pctTxt(p.umbral_pct),cuota_min:num(p.cuota_min),concepto:p.concepto,concepto_abono:p.concepto_abono,activo:p.activo});
+const toDraft=p=>({dias_gracia:String(p.dias_gracia??0),tasa_cia:pctTxt(p.tasa_cia),tasa_cliente:pctTxt(p.tasa_cliente),tope_pct:pctTxt(p.tope_pct),umbral_pct:pctTxt(p.umbral_pct),cuota_min:num(p.cuota_min),concepto:p.concepto,concepto_abono:p.concepto_abono,activo:p.activo});
 function leer(d){
   const e={},v={activo:d.activo,concepto:d.concepto.trim(),concepto_abono:d.concepto_abono.trim()};
   for(const k of['tasa_cia','tasa_cliente','tope_pct','umbral_pct']){
@@ -145,14 +145,16 @@ function leer(d){
     else if(x<0)e[k]='No puede ser negativo';
     else if(x>(k==='tope_pct'||k==='umbral_pct'?0.2:0.1))e[k]=k.startsWith('tasa')?'Parece muy alta: máximo 10 % mensual':'Máximo 20 % del valor de venta';
   }
+  const g=String(d.dias_gracia??'').trim();v.dias_gracia=/^\d+$/.test(g)?Number(g):NaN;
+  if(isNaN(v.dias_gracia)||v.dias_gracia>30)e.dias_gracia='Escribe un número de días entre 0 y 30';
   v.cuota_min=parseNum(d.cuota_min);if(d.cuota_min.trim()===''||v.cuota_min<0)e.cuota_min='Escribe un valor en pesos';
   if(!e.tope_pct&&!e.umbral_pct&&v.umbral_pct>v.tope_pct)e.umbral_pct='El umbral no puede superar el tope de descuento';
   if(!v.concepto)e.concepto='El concepto no puede quedar vacío';
   if(!v.concepto_abono)e.concepto_abono='El concepto no puede quedar vacío';
   return{v,e,ok:Object.keys(e).length===0};
 }
-const aCfg=v=>({tasaCia:v.tasa_cia,tasaCliente:v.tasa_cliente,topePct:v.tope_pct,umbralPct:v.umbral_pct,cuotaMin:v.cuota_min,conceptoAbono:v.concepto_abono});
-const claves=['tasa_cia','tasa_cliente','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono','activo'];
+const aCfg=v=>({diasGracia:Number(v.dias_gracia)||0,tasaCia:v.tasa_cia,tasaCliente:v.tasa_cliente,topePct:v.tope_pct,umbralPct:v.umbral_pct,cuotaMin:v.cuota_min,conceptoAbono:v.concepto_abono});
+const claves=['dias_gracia','tasa_cia','tasa_cliente','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono','activo'];
 const sucio=(d,p)=>{const o=toDraft(p);return claves.some(k=>String(d[k])!==String(o[k]))};
 
 /* ═══════════ ESTADO ═══════════ */
@@ -185,13 +187,13 @@ function vistaEditar(id){
   <div class="cab"><div><h1>${esc(p.nombre)}</h1><p>IngeMAX #${p.id_imx}</p></div></div>
   <div class="cols"><form class="pila" id="form" novalidate onsubmit="return false">
     <section class="card"><fieldset><legend>Tasas de liquidación de saldo</legend>
-      <div class="grid2">${campoPct('tasa_cia','Tasa por adelantar pagos','Mensual, interés simple. Genera el descuento.',d,e)+campoPct('tasa_cliente','Tasa por aplazar pagos','Mensual, interés simple. Genera el cargo.',d,e)}</div>
+      <div class="grid2">${campoPct('tasa_cia','Tasa por adelantar pagos','Mensual, interés simple. Genera el descuento.',d,e)+campoPct('tasa_cliente','Tasa por aplazar pagos','Mensual, interés simple. Genera el cargo.',d,e)}
+      <div class="campo ${e.dias_gracia?'err':''}"><label for="c-dias_gracia">Días de gracia</label><div class="unidad"><input type="text" id="c-dias_gracia" data-k="dias_gracia" inputmode="numeric" value="${esc(d.dias_gracia)}"><span>días</span></div><span class="ayuda">Igual al gap de IngeMAX: un pago hasta estos días antes o después del vencimiento no genera descuento ni interés.</span><span class="msg" id="m-dias_gracia">${e.dias_gracia||''}</span></div></div>
     </fieldset></section>
     <section class="card"><fieldset><legend>Límites</legend><div class="grid2">
       ${campoPct('tope_pct','Tope de descuento','Porcentaje máximo del valor de venta.',d,e)}
       ${campoPct('umbral_pct','Aprueba gerencia desde','Un descuento mayor a este porcentaje requiere aprobación.',d,e)}
       <div class="campo ${e.cuota_min?'err':''}"><label for="c-cuota_min">Cuota mínima</label><div class="unidad pre"><span>$</span><input type="text" id="c-cuota_min" data-k="cuota_min" inputmode="numeric" value="${esc(d.cuota_min)}"></div><span class="ayuda">Ninguna cuota de la propuesta puede ser menor, salvo los abonos.</span><span class="msg" id="m-cuota_min">${e.cuota_min||''}</span></div></div>
-      <p class="nota">Los días de gracia de la mora los configura IngeMAX por proyecto; no se editan aquí.</p>
     </fieldset></section>
     <section class="card"><fieldset><legend>Conceptos al cargar en IngeMAX</legend><div class="grid2">
       <div class="campo ${e.concepto?'err':''}"><label for="c-concepto">Concepto de la línea de ajuste</label><input type="text" id="c-concepto" data-k="concepto" value="${esc(d.concepto)}"><span class="ayuda">Debe coincidir exactamente con IngeMAX.</span><span class="msg" id="m-concepto">${e.concepto||''}</span></div>
@@ -230,7 +232,7 @@ function actualizar(){
   const est=$('#estado');est.textContent=!cambio?'Sin cambios':(ok?'Tienes cambios sin guardar':'Hay campos por corregir');est.className='est'+(cambio?' sucio':'');
   $('#btn-guardar').disabled=!(cambio&&ok);$('#btn-desc').disabled=!cambio;
   // errores por campo (sin tocar los inputs)
-  for(const k of['tasa_cia','tasa_cliente','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono']){
+  for(const k of['dias_gracia','tasa_cia','tasa_cliente','tope_pct','umbral_pct','cuota_min','concepto','concepto_abono']){
     const m=document.getElementById('m-'+k),inp=document.getElementById('c-'+k);if(!m||!inp)continue;
     m.textContent=e[k]||'';m.closest('.campo').classList.toggle('err',!!e[k]);
     if(e[k]){inp.setAttribute('aria-invalid','true');inp.setAttribute('aria-describedby','m-'+k)}else{inp.removeAttribute('aria-invalid');inp.removeAttribute('aria-describedby')}}

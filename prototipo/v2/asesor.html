@@ -419,6 +419,15 @@ nav.migas a:hover{text-decoration:underline}
 .tabs-inf button:hover{color:var(--pizarra)}
 .inferior [hidden]{display:none!important}
 @media(max-width:700px){.inferior .g-cont{overflow-x:auto}.inferior .g-svg{min-width:620px}.tabs-inf button small{display:none}}
+
+/* liquidación: contar o descartar cada interés */
+.liq .cen{text-align:center}
+.liq input[type=checkbox]{width:16px;height:16px;accent-color:var(--pizarra);cursor:pointer}
+.liq input[type=checkbox]:disabled{cursor:default}
+.liq tr.excl td{color:var(--gris)}
+.liq .tachado{text-decoration:line-through;color:var(--gris)}
+.liq-nota{margin:0 0 10px}
+.res-lin dt small{color:var(--gris);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -437,7 +446,7 @@ const UI = {
   filtro: null, q: '', lista: [], proyectos: [], tab: 'propuesta', tabDe: null,
   nueva: { proyecto: null, q: '', sel: null, correo: '', res: [], estado: 'ocioso', error: '' },
   verif: {},
-  PL: { items: [], resultado: null, evalReq: 0 },
+  PL: { items: [], resultado: null, evalReq: 0, excluidos: new Set() },
   ocupado: false,
 };
 let USUARIO = null;
@@ -652,7 +661,10 @@ function resultadoHTML(d) {
   if (!res) return cab + `<p class="res-vacio">${calc ? 'Calculando los intereses del plan…' : 'Sin cálculo todavía.'}</p>`;
   const aj = Math.round(res.ajuste), tipo = aj <= -1 ? 'ahorro' : aj >= 1 ? 'sobre' : '';
   const pct = d.valor_venta ? (Math.abs(aj) / d.valor_venta * 100).toLocaleString('es-CO', { maximumFractionDigits: 2 }) : '0';
-  const anticipos = Math.round(res.anticipos || 0), plan = Math.round((res.ajuste_calculado ?? aj) - anticipos);
+  const anticipos = Math.round(res.anticipos || 0);
+  const hist = Math.round((res.tabla_hist || []).reduce((t, f) => t + f.H, 0));
+  const plan = Math.round((res.ajuste_calculado ?? aj) - anticipos - hist);
+  const nExcl = (res.tabla_hist || []).filter(f => f.excluido).length;
   const totAct = an.saldo + an.credito;
   const nuevoCred = res.nuevo_credito ?? an.credito;
   const sg = v => Math.abs(v) < 1 ? '$ 0' : signo(v);
@@ -661,7 +673,8 @@ function resultadoHTML(d) {
     <div class="res-val ${tipo}${calc ? ' tenue' : ''}">${tipo === 'ahorro' ? `Ahorra ${fmt(-aj)}` : tipo === 'sobre' ? `Paga ${fmt(aj)} más` : 'Sin cambio'}</div>
     <p class="res-sub">${tipo === 'ahorro' ? 'Descuento financiero' : tipo === 'sobre' ? 'Cargo financiero' : 'Sin descuento ni cargo'}${tipo ? ` · ${pct} % de la venta` : ''}</p>
     <dl class="res-lin">
-      <div><dt>Intereses del nuevo plan</dt><dd class="${cls(plan)}">${sg(plan)}</dd></div>
+      <div><dt>Intereses del historial <small>(hasta hoy${nExcl ? `, ${nExcl} descartado${nExcl === 1 ? '' : 's'}` : ''})</small></dt><dd class="${cls(hist)}">${sg(hist)}</dd></div>
+      <div><dt>Intereses de la propuesta <small>(desde hoy)</small></dt><dd class="${cls(plan)}">${sg(plan)}</dd></div>
       ${anticipos ? `<div><dt>Anticipos ya pagados</dt><dd class="${cls(anticipos)}">${sg(anticipos)}</dd></div>` : ''}
       ${res.topado ? `<div><dt>Tope del proyecto</dt><dd>Se aplica ${fmt(res.tope)}</dd></div>` : ''}
       <div class="sep"><dt>Total plan actual</dt><dd>${fmt(totAct)}</dd></div>
@@ -683,6 +696,7 @@ function pintarResultado(d) {
     barra.innerHTML = UI.PL.calculando ? 'Calculando…' : aj === null ? (res ? 'Revisa la propuesta' : 'Sin cálculo') : aj <= -1 ? `Ahorra <b>${fmt(-aj)}</b>` : aj >= 1 ? `Paga <b>${fmt(aj)}</b> más` : 'Sin cambio';
   }
   pintarGrafica(d);
+  if (d.estado_ui === 'borrador') pintarLiquidacion(d);
 }
 
 function _actualizarTotalBorrador(d) {
@@ -718,7 +732,7 @@ function evalPlan() {
   UI.PL.calculando = true; pintarResultado(UI.det);
   _evalTimer = setTimeout(async () => {
     try {
-      const res = await API.post(`/solicitudes/${id}/evaluar`, { propuesta: UI.PL.items });
+      const res = await API.post(`/solicitudes/${id}/evaluar`, { propuesta: UI.PL.items, excluidos: [...UI.PL.excluidos] });
       if (req !== UI.PL.evalReq) return;
       UI.PL.resultado = res;
     } catch (e) {
@@ -735,7 +749,7 @@ async function guardarPlan() {
   const id = idActual(); if (!id || UI.ocupado) return;
   UI.ocupado = true;
   try {
-    const d = await API.patch(`/solicitudes/${id}/plan`, { propuesta: UI.PL.items });
+    const d = await API.patch(`/solicitudes/${id}/plan`, { propuesta: UI.PL.items, excluidos: [...UI.PL.excluidos] });
     toast('Plan guardado.');
     UI.PL.items = JSON.parse(JSON.stringify(d.propuesta));
     UI.PL.resultado = null; UI.PL.sucio = false;
@@ -748,7 +762,7 @@ async function guardarYEnviar() {
   const id = idActual(); if (!id || UI.ocupado) return;
   UI.ocupado = true;
   try {
-    await API.patch(`/solicitudes/${id}/plan`, { propuesta: UI.PL.items });
+    await API.patch(`/solicitudes/${id}/plan`, { propuesta: UI.PL.items, excluidos: [...UI.PL.excluidos] });
     const d = await API.post(`/solicitudes/${id}/enviar`);
     toast('Enviada.');
     pintarDetalle(d);
@@ -795,7 +809,7 @@ const dmyCorto = s => { const [y, m, dd] = s.split('-'); return `${dd}/${m}/${y}
 
 async function vistaDetalle(id) {
   const d = await API.get('/solicitudes/' + id);
-  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; UI.PL.resultado = null; UI.PL.sucio = false; UI.PL.calculando = false; UI.PL.errorCalc = false; }
+  if (d.estado_ui === 'borrador') { UI.PL.items = JSON.parse(JSON.stringify(d.propuesta)); UI.PL.creditoOrig = d.analisis.credito || 0; UI.PL.excluidos = new Set(d.excluidos || []); UI.PL.resultado = null; UI.PL.sucio = false; UI.PL.calculando = false; UI.PL.errorCalc = false; }
   UI.devolviendo = false; UI.textoDev = '';
   pintarDetalle(d);
 }
@@ -1049,24 +1063,42 @@ function bannerPlan(d, c) {
 }
 
 /* ── Liquidación del saldo ── */
-function liquidacionHTML(r) {
+function liquidacionHTML(r, d) {
   const hist = r && r.tabla_hist && r.tabla_hist.length ? r.tabla_hist : null;
-  if (!hist) return '<p class="vacio">Todavía no hay movimientos para liquidar.</p>';
+  if (!hist) return { total: '', tabla: '<p class="vacio">Todavía no hay movimientos para liquidar.</p>' };
+  const edit = d.estado_ui === 'borrador';
   const totalH = hist.reduce((s, f) => s + f.H, 0);
+  const nExcl = hist.filter(f => f.excluido).length;
   const sH = v => v > 0 ? '+' + num(v) : v < 0 ? '−' + num(-v) : '—';
   const cH = v => v > 0 ? 'sobre' : v < 0 ? 'ahorro' : '';
+  const gracia = (d.reglas && d.reglas.dias_gracia) || 0;
   return {
     total: `<span class="chip-int ${cH(totalH) || 'neutro'}">Interés neto: ${sH(totalH)}</span>`,
-    tabla: `<div class="liq-scroll"><table class="liq"><thead><tr><th>Fecha</th><th>Concepto</th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="der">Saldo de capital</th></tr></thead>
+    tabla: `<p class="nota liq-nota">${gracia ? `Días de gracia del proyecto: <b>${gracia}</b>. Un pago hasta esos días antes o después del vencimiento no genera descuento ni interés. ` : ''}${edit ? 'Desmarca los intereses que no deben contar (por ejemplo, si ya se pagaron o se condonaron).' : nExcl ? `El asesor descartó ${nExcl} interés${nExcl === 1 ? '' : 'es'} (tachados).` : ''}</p>
+      <div class="liq-scroll"><table class="liq"><thead><tr><th>Fecha</th><th>Concepto</th><th class="der">Pactado</th><th class="der">Pagado</th><th class="der">Días</th><th class="der">Interés</th><th class="cen">Cuenta</th><th class="der">Saldo de capital</th></tr></thead>
       <tbody>${hist.map(f => {
         const concepto = f.D > 0 && f.F > 0 ? 'Cuota y pago' : f.F > 0 ? 'Pago' : 'Cuota';
-        return `<tr><td>${dmy(f.fecha)}</td><td>${concepto}</td>
+        const hc = f.H_calc !== undefined ? f.H_calc : f.H;
+        const chk = hc ? `<input type="checkbox" data-excl="${f.fecha}" ${f.excluido ? '' : 'checked'} ${edit ? '' : 'disabled'} aria-label="Contar el interés del ${dmy(f.fecha)}">` : '';
+        return `<tr class="${f.excluido ? 'excl' : ''}"><td>${dmy(f.fecha)}</td><td>${concepto}</td>
           <td class="der">${f.D ? num(f.D) : '—'}</td><td class="der${f.F ? ' ahorro' : ''}">${f.F ? num(f.F) : '—'}</td>
           <td class="der gris">${f.dias !== null && f.dias !== undefined ? f.dias : '—'}</td>
-          <td class="der ${cH(f.H)}">${sH(f.H)}</td><td class="der">${f.J < 0 ? '−' : ''}${num(f.J)}</td></tr>`;
+          <td class="der ${f.excluido ? 'tachado' : cH(hc)}">${sH(hc)}</td><td class="cen">${chk}</td><td class="der">${f.J < 0 ? '−' : ''}${num(f.J)}</td></tr>`;
       }).join('')}</tbody>
-      <tfoot><tr><td colspan="5">Total interés</td><td class="der ${cH(totalH)}">${sH(totalH)}</td><td></td></tr></tfoot></table></div>`,
+      <tfoot><tr><td colspan="5">Total interés${nExcl ? ` <small>(${nExcl} descartado${nExcl === 1 ? '' : 's'})</small>` : ''}</td><td class="der ${cH(totalH)}">${sH(totalH)}</td><td></td><td></td></tr></tfoot></table></div>`,
   };
+}
+
+/* Repinta la liquidación con el último cálculo (en borrador cambia al marcar/desmarcar intereses) */
+function pintarLiquidacion(d) {
+  const cont = document.getElementById('liq-cont'); if (!cont) return;
+  const res = resultadoActual(d) || d.resultado;
+  if (!res || !res.tabla_hist) return;
+  const sc = cont.querySelector('.liq-scroll'), top = sc ? sc.scrollTop : 0;
+  const liq = liquidacionHTML(res, d);
+  cont.innerHTML = liq.tabla;
+  const tot = document.getElementById('liq-total'); if (tot) tot.innerHTML = liq.total;
+  const sc2 = cont.querySelector('.liq-scroll'); if (sc2) sc2.scrollTop = top;
 }
 
 function pintarDetalle(d) {
@@ -1101,7 +1133,7 @@ function pintarDetalle(d) {
     an.credito > 0 && !an.fecha_credito && `<span class="chip-av malo">${ico('alerta')}Falta la fecha de escrituración en IngeMAX: los intereses no se pueden calcular bien.</span>`,
   ].filter(Boolean).join('');
 
-  const liq = liquidacionHTML(r);
+  const liq = liquidacionHTML(resultadoActual(d) || r, d);
   const borr = d.estado_ui === 'borrador';
 
   $('#app').innerHTML = `
@@ -1140,10 +1172,10 @@ function pintarDetalle(d) {
         <button type="button" role="tab" data-tabinf="liq" aria-selected="${UI.tabInf !== 'graf'}">${ico('monedas')}Liquidación del saldo <small>(hasta hoy)</small></button>
         <button type="button" role="tab" data-tabinf="graf" aria-selected="${UI.tabInf === 'graf'}">${ico('barras')}Gráfica de pagos <small>(acumulado)</small></button>
       </div>
-      <span class="tab-extra" data-solo="liq" ${UI.tabInf === 'graf' ? 'hidden' : ''}>${liq.total || ''}</span>
+      <span class="tab-extra" id="liq-total" data-solo="liq" ${UI.tabInf === 'graf' ? 'hidden' : ''}>${liq.total || ''}</span>
       <ul class="g-ley" data-solo="graf" ${UI.tabInf === 'graf' ? '' : 'hidden'}><li><span class="sw-l act"></span>Plan actual</li><li><span class="sw-l pro"></span>Propuesta</li></ul>
     </div>
-    <div role="tabpanel" data-solo="liq" ${UI.tabInf === 'graf' ? 'hidden' : ''}>${liq.tabla || liq}</div>
+    <div role="tabpanel" id="liq-cont" data-solo="liq" ${UI.tabInf === 'graf' ? 'hidden' : ''}>${liq.tabla}</div>
     <div role="tabpanel" data-solo="graf" ${UI.tabInf === 'graf' ? '' : 'hidden'}>
       <div class="g-cont"><div id="graf"></div><div class="g-tip" id="g-tip" hidden></div></div>
       <p class="nota">Cuota inicial: lo ya pagado más lo pendiente según cada plan. Se actualiza mientras modelas.</p>
@@ -1326,6 +1358,14 @@ document.addEventListener('input', e => {
     }
     evalPlan();
     _actualizarTotalBorrador(UI.det);
+  }
+});
+document.addEventListener('change', e => {
+  const f = e.target.dataset && e.target.dataset.excl;
+  if (f && UI.det && UI.det.estado_ui === 'borrador') {
+    if (e.target.checked) UI.PL.excluidos.delete(f); else UI.PL.excluidos.add(f);
+    e.target.closest('tr').classList.toggle('excl', !e.target.checked);
+    evalPlan();
   }
 });
 document.addEventListener('change', e => { if (e.target.id === 'proy') { UI.nueva.proyecto = Number(e.target.value); UI.nueva.sel = null; UI.nueva.res = []; buscarNegocios(); } });

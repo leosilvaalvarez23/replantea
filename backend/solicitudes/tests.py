@@ -527,3 +527,86 @@ class SuperusuarioTest(BaseTest):
         self.assertEqual(su.rol, "asesor")
         su.save()
         self.assertEqual(su.rol, "administrador")
+
+
+def negocio_con_atrasos():
+    """Como negocio_demo, pero la 1.ª cuota se pagó 2 días tarde y la 2.ª, 15 días tarde."""
+    from datetime import date, timedelta
+    n = negocio_demo()
+    mas = lambda f, d: (date.fromisoformat(f) + timedelta(days=d)).isoformat()
+    n["recaudo"][0]["fecha"] = mas(n["recaudo"][0]["fecha"], 2)
+    n["recaudo"][1]["fecha"] = mas(n["recaudo"][1]["fecha"], 15)
+    return n
+
+
+class InteresesHistoricosTest(BaseTest):
+    """Días de gracia (gap de IngeMAX) e intereses del historial que el asesor descarta."""
+
+    def setUp(self):
+        super().setUp()
+        self.fetch.side_effect = lambda pid, vid: negocio_con_atrasos()
+        self.sol = self.crear()
+        self.sid = self.sol["id"]
+        self.pago_tarde = negocio_con_atrasos()["recaudo"][1]["fecha"]
+
+    def evaluar(self, excluidos=None):
+        body = {"propuesta": self.sol["propuesta"]}
+        if excluidos is not None:
+            body["excluidos"] = excluidos
+        r = self.client.post(f"/api/solicitudes/{self.sid}/evaluar", body, content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        return r.json()
+
+    def fila(self, res, fecha):
+        return next(f for f in res["tabla_hist"] if f["fecha"] == fecha)
+
+    def test_dentro_de_la_gracia_no_hay_interes_y_fuera_si(self):
+        res = self.evaluar()
+        pago_2_dias = negocio_con_atrasos()["recaudo"][0]["fecha"]
+        self.assertEqual(self.fila(res, pago_2_dias)["H"], 0)
+        self.assertGreater(self.fila(res, self.pago_tarde)["H"], 0)
+        # sin gracia, el atraso de 2 días sí cuenta
+        self.proyecto.dias_gracia = 0
+        self.proyecto.save()
+        self.assertGreater(self.fila(self.evaluar(), pago_2_dias)["H"], 0)
+
+    def test_excluir_un_interes_lo_descarta_del_resultado(self):
+        base = self.evaluar()
+        sin = self.evaluar([self.pago_tarde])
+        f = self.fila(sin, self.pago_tarde)
+        self.assertTrue(f["excluido"])
+        self.assertEqual(f["H"], 0)
+        self.assertGreater(f["H_calc"], 0)
+        self.assertLess(sin["ajuste"], base["ajuste"])
+
+    def test_los_excluidos_se_guardan_con_el_plan_y_el_comprador_no_los_cambia(self):
+        r = self.client.patch(f"/api/solicitudes/{self.sid}/plan",
+                              {"propuesta": self.sol["propuesta"], "excluidos": [self.pago_tarde, "basura"]},
+                              content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        d = r.json()
+        self.assertEqual(d["excluidos"], [self.pago_tarde])
+        self.assertTrue(self.fila(d["resultado"], self.pago_tarde)["excluido"])
+        # guardar sin mandar excluidos no los borra
+        r = self.client.patch(f"/api/solicitudes/{self.sid}/plan", {"propuesta": self.sol["propuesta"]},
+                              content_type="application/json")
+        self.assertEqual(r.json()["excluidos"], [self.pago_tarde])
+        # el comprador evalúa con los excluidos guardados, aunque mande otros
+        self.enviar(self.sid)
+        self.entrar(self.gerente)
+        self.assertEqual(self.client.post(f"/api/solicitudes/{self.sid}/aprobar").status_code, 200)
+        self.assertEqual(self.client.post(f"/api/solicitudes/{self.sid}/enviar_comprador").status_code, 200)
+        s = Solicitud.objects.get(id=self.sid)
+        self.client.logout()
+        r = self.client.post(f"/api/comprador/{s.token_comprador}/evaluar",
+                             {"propuesta": s.plan_propuesto, "excluidos": []}, content_type="application/json")
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["ajuste"], d["resultado"]["ajuste"])
+
+    def test_gerente_configura_dias_de_gracia_con_validacion(self):
+        self.entrar(self.gerente)
+        url = f"/api/proyectos/{self.proyecto.id}"
+        self.assertEqual(self.client.patch(url, {"dias_gracia": 3}, content_type="application/json").status_code, 200)
+        self.proyecto.refresh_from_db()
+        self.assertEqual(self.proyecto.dias_gracia, 3)
+        self.assertEqual(self.client.patch(url, {"dias_gracia": 45}, content_type="application/json").status_code, 422)

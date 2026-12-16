@@ -20,6 +20,10 @@ class ProyectoConfig(models.Model):
         default="Recursos Propios",
         verbose_name="Concepto abono",
     )
+    dias_gracia = models.PositiveSmallIntegerField(
+        default=5, verbose_name="Días de gracia",
+        help_text="Como el gap de IngeMAX: días antes o después del vencimiento sin descuento ni interés.",
+    )
     activo = models.BooleanField(default=True)
 
     class Meta:
