@@ -15,6 +15,8 @@ import urllib.request
 from django.conf import settings
 from django.core.cache import cache
 
+from .limite import SinCupo, cupo_imx
+
 log = logging.getLogger("portal")
 
 
@@ -41,8 +43,15 @@ class ClienteIngemax:
             url, headers={"IMX-TOKEN": self.empresa.imx_token, "Accept": "application/json"}
         )
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                datos = json.loads(r.read().decode())
+            with cupo_imx():
+                # mientras esperaba turno, otro hilo pudo traer lo mismo
+                if minutos and (hit := cache.get(clave)) is not None:
+                    return hit
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    datos = json.loads(r.read().decode())
+        except SinCupo as e:
+            log.warning("IngeMAX %s → sin cupo tras %ss", ruta, settings.IMX_ESPERA_CUPO)
+            raise IngemaxError("IngeMAX está ocupado; intenta de nuevo en unos segundos.") from e
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None  # "no existe": cliente, proyecto o negocio inexistente

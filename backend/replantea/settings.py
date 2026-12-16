@@ -1,4 +1,5 @@
 import os
+import sys
 import urllib.parse
 from pathlib import Path
 
@@ -123,6 +124,11 @@ else:
     }
 # Minutos que se guardan en caché las respuestas de IngeMAX por cliente
 IMX_CACHE_MINUTOS = int(os.environ.get("IMX_CACHE_MINUTOS", "5"))
+# Consultas simultáneas a IngeMAX por proceso, y cuánto espera turno una consulta (s)
+IMX_MAX_SIMULTANEAS = int(os.environ.get("IMX_MAX_SIMULTANEAS", "2"))
+IMX_ESPERA_CUPO = float(os.environ.get("IMX_ESPERA_CUPO", "25"))
+# Correos del portal en segundo plano (en las pruebas automáticas, en línea)
+CORREO_ASINCRONO = os.environ.get("CORREO_ASINCRONO", "1") == "1" and "test" not in sys.argv
 
 AUTH_USER_MODEL = "usuarios.Usuario"
 

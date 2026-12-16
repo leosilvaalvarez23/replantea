@@ -1,6 +1,10 @@
 import os
 
+from contextlib import contextmanager
+
 import httpx
+
+from ingemax.limite import SinCupo, cupo_imx
 
 IMX_BASE = "https://comercial-vyp.gerpro.co/api/"
 
@@ -10,6 +14,16 @@ def _headers() -> dict:
     if not token:
         raise ValueError("IMX_TOKEN no configurado")
     return {"IMX-TOKEN": token}
+
+
+@contextmanager
+def _cliente():
+    """Cliente HTTP dentro del cupo de consultas simultáneas a IngeMAX."""
+    try:
+        with cupo_imx(), httpx.Client(timeout=20) as client:
+            yield client
+    except SinCupo as e:
+        raise httpx.PoolTimeout(str(e)) from e
 
 
 def _extract_negocios(data) -> list:
@@ -23,7 +37,7 @@ def _extract_negocios(data) -> list:
 
 def fetch_proyectos() -> list:
     """Lista de proyectos de IngeMAX."""
-    with httpx.Client(timeout=20) as client:
+    with _cliente() as client:
         r = client.get(f"{IMX_BASE}obtener-proyectos-ext/", headers=_headers())
     r.raise_for_status()
     data = r.json()
@@ -32,7 +46,7 @@ def fetch_proyectos() -> list:
 
 def fetch_negocios(proyecto_id: int) -> list:
     """Negocios de un proyecto de IngeMAX. Síncrono: Ninja lo ejecuta en un hilo."""
-    with httpx.Client(timeout=20) as client:
+    with _cliente() as client:
         r = client.get(
             f"{IMX_BASE}obtener-negocios-ext/?proyecto={proyecto_id}",
             headers=_headers(),
@@ -51,7 +65,7 @@ def fetch_negocio(proyecto_id: int, id_venta: int):
 
 def fetch_cartera_negocio(documento: str, id_venta: int) -> dict | None:
     """Cartera (estado-carteras/) de un negocio específico del documento, o None."""
-    with httpx.Client(timeout=20) as client:
+    with _cliente() as client:
         r = client.get(
             f"{IMX_BASE}estado-carteras/",
             params={"documento": documento},
@@ -71,7 +85,7 @@ def fetch_cartera_negocio(documento: str, id_venta: int) -> dict | None:
 
 def fetch_cliente(documento: str) -> dict | None:
     """Correo y nombre del cliente desde obtener-cliente-ext/."""
-    with httpx.Client(timeout=20) as client:
+    with _cliente() as client:
         r = client.get(
             f"{IMX_BASE}obtener-cliente-ext/",
             params={"documento": documento},

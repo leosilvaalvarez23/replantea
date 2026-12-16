@@ -54,10 +54,15 @@ def _enviar_codigo(correo: str, nombre: str, codigo: str, empresa):
         f"Válido por {settings.CODIGO_MINUTOS_VIGENCIA} minutos. "
         f"No lo compartas con nadie.\n\n{empresa.nombre}"
     )
-    try:
-        send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [correo], fail_silently=True)
-    except Exception as e:
-        log.error("Error al enviar código [%s]: %s", empresa.dominio, e)
+    from correo.envio import en_segundo_plano
+
+    def enviar():
+        try:
+            send_mail(asunto, cuerpo, settings.DEFAULT_FROM_EMAIL, [correo], fail_silently=True)
+        except Exception as e:
+            log.error("Error al enviar código [%s]: %s", empresa.dominio, e)
+
+    en_segundo_plano(enviar)       # el cliente no espera al servidor de correo
 
 
 # ── Vistas ────────────────────────────────────────────────────────────────────
