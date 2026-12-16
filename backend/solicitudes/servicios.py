@@ -13,6 +13,7 @@ El asesor edita el plan en borrador. El comprador solo firma o rechaza.
 import hashlib
 import hmac
 import json
+import logging
 import secrets
 from datetime import date, timedelta
 
@@ -29,6 +30,7 @@ from .models import Solicitud
 LINK_DIAS = 7
 OTP_MINUTOS = 10
 OTP_MAX_INTENTOS = 5
+logger = logging.getLogger(__name__)
 ESTADOS_ABIERTOS_PARA_DUPLICADO = ("verificada", "rechazada", "rechazada_comprador", "anulada")
 
 
@@ -439,16 +441,20 @@ def generar_codigo(s: Solicitud, propuesta_items: list) -> dict:
     s.otp_intentos = 0
     s.save(update_fields=["plan_propuesto", "otp_hash", "otp_vence", "otp_intentos"])
 
-    send_mail(
-        subject="Tu código para firmar la propuesta de plan de pagos",
-        message=(
-            f"Tu código de verificación es {codigo}.\n\n"
-            f"Vence en {OTP_MINUTOS} minutos. Si no lo pediste, ignora este mensaje."
-        ),
-        from_email=None,
-        recipient_list=[s.comprador_correo],
-        fail_silently=False,
-    )
+    try:
+        send_mail(
+            subject="Tu código para firmar la propuesta de plan de pagos",
+            message=(
+                f"Tu código de verificación es {codigo}.\n\n"
+                f"Vence en {OTP_MINUTOS} minutos. Si no lo pediste, ignora este mensaje."
+            ),
+            from_email=None,
+            recipient_list=[s.comprador_correo],
+            fail_silently=False,
+        )
+    except Exception:  # SMTP caído, timeout, credencial inválida, error de Brevo…
+        logger.exception("No se pudo enviar el código de firma de la solicitud %s", s.pk)
+        raise ErrorNegocio(503, "No pudimos enviar el código a tu correo. Intenta de nuevo en unos minutos.")
     return {"enviado_a": enmascarar_correo(s.comprador_correo), "codigo_prueba": codigo if settings.OTP_MOSTRAR else None}
 
 

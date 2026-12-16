@@ -338,6 +338,15 @@ class CompradorTest(BaseTest):
         self.assertIsNone(c["codigo_prueba"])
         self.assertEqual(len(mail.outbox), 1)
 
+    def test_si_el_correo_falla_responde_503_con_mensaje_claro(self):
+        sid, token = self.preparar()
+        p = self.client.get(f"/api/comprador/{token}").json()["propuesta"]
+        with mock.patch.object(sv, "send_mail", side_effect=TimeoutError("smtp")), \
+                self.assertLogs("solicitudes.servicios", level="ERROR"):
+            r = self.client.post(f"/api/comprador/{token}/codigo", {"propuesta": p}, content_type="application/json")
+        self.assertEqual(r.status_code, 503)
+        self.assertIn("No pudimos enviar el código", r.json()["detail"])
+
     def test_el_codigo_no_se_guarda_en_claro(self):
         sid, token = self.preparar()
         p = self.client.get(f"/api/comprador/{token}").json()["propuesta"]
