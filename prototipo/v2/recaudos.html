@@ -59,7 +59,21 @@ main{max-width:1320px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 .pregunta{margin-top:14px;border-radius:var(--radio-m);background:var(--ambar-fondo);color:#5E3C00;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .pregunta p{margin:0;flex:1;min-width:240px}
 /* Maestro / detalle */
-.maestro{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.maestro{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}
+.lateral{display:grid;gap:10px}
+.filtro{background:var(--papel);border-radius:var(--radio-m);padding:12px;display:grid;gap:10px}
+.filtro .seg{display:flex}.filtro .seg button{flex:1;padding:7px 6px}
+.filtro .seg button[aria-pressed=true]{background:var(--pizarra);color:#fff}
+.filtro label{font-size:12px;font-weight:600;color:#41545D;display:grid;gap:4px}
+.filtro .dia{display:flex;gap:6px;align-items:center}
+.filtro input[type=date]{flex:1;min-width:0;padding:6px 8px;border:1.5px solid var(--linea);border-radius:var(--radio-p);background:#F8FAFB}
+.filtro input[type=date]:focus{border-color:var(--pizarra);outline:none;background:#fff}
+.flecha{flex:none;width:32px;height:32px;border:1.5px solid var(--linea);border-radius:var(--radio-p);background:var(--papel);cursor:pointer;font-size:16px;line-height:1;color:var(--pizarra)}
+.flecha:hover:not(:disabled){border-color:var(--pizarra)}.flecha:disabled{opacity:.35;cursor:not-allowed}
+.filtro select{width:100%;padding:6px 6px;font-size:13px;border:1.5px solid var(--linea);border-radius:var(--radio-p);background:#F8FAFB}
+.titulo-lista{font-size:13px;color:#41545D;margin:2px 2px 0}
+.titulo-lista b{color:var(--tinta)}
+.sin-arch{background:var(--papel);border-radius:var(--radio-m);padding:16px 14px;color:#52646C;font-size:14px}
 .lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .lista button{width:100%;text-align:left;background:var(--papel);border:1.5px solid transparent;border-radius:var(--radio-m);padding:12px 14px;cursor:pointer;display:grid;gap:2px}
 .lista button:hover{border-color:var(--gris-suave)}
@@ -134,7 +148,7 @@ main{max-width:1320px;margin:0 auto;padding:28px 24px 64px;display:grid;gap:20px
 <script src="/app/api.js"></script>
 <script>
 /* ═══════════ ESTADO ═══════════ */
-const UI = { lista: [], sel: null, det: null, filtro: 'todos', ocupado: false, subiendo: null, validando: null, repetido: null, borrar: false, eliminados: false, bitacora: null };
+const UI = { lista: [], sel: null, det: null, filtro: 'todos', ocupado: false, subiendo: null, validando: null, modo: 'cargue', dia: null, fechaPagos: null, dias: [], repetido: null, borrar: false, eliminados: false, bitacora: null };
 const pesos = v => '$ ' + num(v);
 const fechaHora = s => new Date(s).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const bloquea = p => p.alertas.some(a => a.bloquea);
@@ -145,8 +159,21 @@ function mostrarError(e) {
 }
 
 /* ═══════════ LISTA ═══════════ */
+/* Fechas locales (Colombia) en formato AAAA-MM-DD */
+const isoLocal = f => { const d = new Date(f); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const hoyIso = () => isoLocal(Date.now());
+const diaLargo = iso => { const [a, m, d] = iso.split('-').map(Number); const t = new Date(a, m - 1, d).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const diaCorto = iso => { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', ...(a !== new Date().getFullYear() && { year: 'numeric' }) }); };
+
 async function cargar(sel) {
-  UI.lista = await API.get('/recaudos/archivos' + (UI.eliminados ? '?eliminados=true' : ''));
+  const q = new URLSearchParams();
+  if (UI.eliminados) q.set('eliminados', 'true');
+  else {
+    UI.dias = await API.get('/recaudos/dias');
+    if (UI.modo === 'cargue') { if (!UI.dia) UI.dia = (UI.dias[0] && UI.dias[0].dia) || hoyIso(); q.set('subido', UI.dia); }
+    else if (UI.fechaPagos) q.set('pagos_del', UI.fechaPagos);
+  }
+  UI.lista = (UI.eliminados || UI.modo === 'cargue' || UI.fechaPagos) ? await API.get('/recaudos/archivos?' + q) : [];
   UI.sel = sel || (UI.lista.find(a => a.id === UI.sel) ? UI.sel : (UI.lista[0] && UI.lista[0].id)) || null;
   render();
   if (UI.sel) await detalle(UI.sel);
@@ -177,14 +204,36 @@ function render() {
       <button class="btn peq" data-act="subir-igual" type="button">Subirlo de nuevo</button>
       <button class="btn sec peq" data-act="no-subir" type="button">Cancelar</button></div>` : ''}
   </section>`;
-  const lista = UI.lista.length ? `<div class="maestro">
-    <ul class="lista" aria-label="Archivos subidos">${UI.lista.map(a => { const e = estadoArchivo(a); return `<li><button type="button" data-sel="${a.id}" aria-current="${a.id === UI.sel}">
+  const verEli = `<button class="txt-btn" style="justify-self:start" data-act="ver-eliminados" type="button">${UI.eliminados ? '← Volver a los archivos' : 'Ver archivos eliminados'}</button>`;
+  const iDia = UI.dias.findIndex(x => x.dia === UI.dia);
+  // Días con cargues ordenados del más reciente al más antiguo: ‹ va a uno anterior, › a uno posterior
+  const anterior = UI.dias.find(x => x.dia < UI.dia), posterior = [...UI.dias].reverse().find(x => x.dia > UI.dia);
+  const filtro = UI.eliminados ? '' : `<div class="filtro" role="search" aria-label="Buscar archivos">
+      <div class="seg" role="group" aria-label="Buscar por"><button type="button" data-modo="cargue" aria-pressed="${UI.modo === 'cargue'}">Día de cargue</button><button type="button" data-modo="pagos" aria-pressed="${UI.modo === 'pagos'}">Fecha de pagos</button></div>
+      ${UI.modo === 'cargue' ? `<label>Día en que se subió
+        <span class="dia"><button class="flecha" type="button" data-ir="${anterior ? anterior.dia : ''}" ${anterior ? '' : 'disabled'} aria-label="Día anterior con cargues" title="Día anterior con cargues">‹</button>
+        <input type="date" id="f-dia" value="${UI.dia || ''}" max="${hoyIso()}">
+        <button class="flecha" type="button" data-ir="${posterior ? posterior.dia : ''}" ${posterior ? '' : 'disabled'} aria-label="Día siguiente con cargues" title="Día siguiente con cargues">›</button></span></label>
+        ${UI.dias.length ? `<label>Días con cargues
+        <select id="f-dias">${iDia < 0 ? `<option value="" selected>— Elige un día —</option>` : ''}${UI.dias.map(x => `<option value="${x.dia}" ${x.dia === UI.dia ? 'selected' : ''}>${diaCorto(x.dia)} · ${x.archivos} archivo${x.archivos === 1 ? '' : 's'}${x.por_decidir ? ` · ${x.por_decidir} por decidir` : ''}</option>`).join('')}</select></label>` : ''}`
+      : `<label>Fecha de los pagos
+        <span class="dia"><input type="date" id="f-pagos" value="${UI.fechaPagos || ''}"></span></label>
+        <span class="sub" style="font-size:12px">Muestra los archivos con pagos de ese día, sin importar cuándo se subieron.</span>`}
+    </div>`;
+  const titulo = UI.eliminados ? `<p class="titulo-lista"><b>Archivos eliminados</b></p>`
+    : UI.modo === 'cargue' ? `<p class="titulo-lista">Subidos el <b>${diaLargo(UI.dia)}</b>${UI.lista.length ? ` · ${UI.lista.length} archivo${UI.lista.length === 1 ? '' : 's'}` : ''}</p>`
+    : UI.fechaPagos ? `<p class="titulo-lista">Con pagos del <b>${diaLargo(UI.fechaPagos)}</b>${UI.lista.length ? ` · ${UI.lista.length} archivo${UI.lista.length === 1 ? '' : 's'}` : ''}</p>` : '';
+  const vacio = UI.eliminados ? 'No hay archivos eliminados.'
+    : UI.modo === 'pagos' ? (UI.fechaPagos ? 'Ningún archivo trae pagos de ese día.' : 'Elige la fecha de los pagos que buscas.')
+    : UI.dias.length ? 'Ese día no se subió ningún archivo. Usa las flechas o la lista de días con cargues.' : 'Todavía no se ha subido ningún archivo de fiducia.';
+  const lista = `<div class="maestro"><div class="lateral">${filtro}${titulo}
+    ${UI.lista.length ? `<ul class="lista" aria-label="Archivos">${UI.lista.map(a => { const e = estadoArchivo(a); return `<li><button type="button" data-sel="${a.id}" aria-current="${a.id === UI.sel}">
       <span class="fila"><b>${esc(a.fiducia_nombre)}</b><span>${fmtM(a.total_leido)}</span></span><span class="sub">Pagos del ${a.fecha_archivo ? dmy(a.fecha_archivo) : '—'}</span>
       <span class="sub">${a.pagos} pago${a.pagos === 1 ? '' : 's'} · ${esc(a.proyecto_fiducia || '')}</span>
-      <span class="sub">Subido ${fechaHora(a.subido_en)}</span><span style="margin-top:4px"><span class="chip"><span class="punto ${e.c}"></span>${e.t}</span></span></button></li>`; }).join('')}
-      <li><button class="txt-btn" style="width:auto;padding:6px 4px;background:none;border:0;display:inline" data-act="ver-eliminados" type="button">${UI.eliminados ? '← Volver a los archivos' : 'Ver archivos eliminados'}</button></li></ul>
-    <div id="detalle"></div></div>`
-    : `<div class="card vacio"><p>${UI.eliminados ? 'No hay archivos eliminados.' : 'Todavía no se ha subido ningún archivo de fiducia.'}</p><button class="txt-btn" data-act="ver-eliminados" type="button">${UI.eliminados ? '← Volver a los archivos' : 'Ver archivos eliminados'}</button></div>`;
+      <span class="sub">Subido ${fechaHora(a.subido_en)}</span><span style="margin-top:4px"><span class="chip"><span class="punto ${e.c}"></span>${e.t}</span></span></button></li>`; }).join('')}</ul>`
+      : `<p class="sin-arch">${vacio}</p>`}
+    ${verEli}</div>
+    <div id="detalle">${UI.sel ? '' : '<div class="card vacio"><p>Elige un archivo de la lista para revisarlo.</p></div>'}</div></div>`;
   $('#app').innerHTML = `<div class="cab"><div><h1>Recaudos de fiducia</h1><p>Sube el archivo de pagos, revisa cada pago con su negocio y genera el Excel para cargar en IngeMAX.</p></div></div>${subida}${lista}`;
 }
 
@@ -320,6 +369,7 @@ async function subir(archivo, confirmar) {
   try {
     const d = await API.subir('/recaudos/archivos', fd);
     terminarEspera('subiendo'); UI.filtro = d.por_decidir ? 'pend' : 'todos';
+    UI.eliminados = false; UI.modo = 'cargue'; UI.dia = isoLocal(d.subido_en);   // el archivo nuevo queda a la vista
     toast(`Archivo leído: ${d.pagos.length} pago${d.pagos.length === 1 ? '' : 's'}.`);
     await cargar(d.id);
   } catch (e) {
@@ -353,8 +403,17 @@ async function descargarExcel(proyecto) {
   } catch (e) { UI.ocupado = false; pintarDetalle(); mostrarError(e); }
 }
 
+let esperaFecha = null;
+/* Cambiar de día o de forma de búsqueda: se recarga la lista y se elige su primer archivo */
+function filtrarLista(cambios) {
+  Object.assign(UI, cambios, { sel: null, det: null, bitacora: null, borrar: false, filtro: 'todos' });
+  cargar().catch(mostrarError);
+}
+
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-sel],[data-act],[data-dec],[data-filtro],[data-sug],[data-guardar-concepto],[data-excel],[data-gen]'); if (!t) return;
+  const t = e.target.closest('[data-sel],[data-act],[data-dec],[data-filtro],[data-sug],[data-guardar-concepto],[data-excel],[data-gen],[data-modo],[data-ir]'); if (!t) return;
+  if (t.dataset.modo) { if (t.dataset.modo !== UI.modo) filtrarLista({ modo: t.dataset.modo }); return; }
+  if (t.dataset.ir) return filtrarLista({ dia: t.dataset.ir });
   if (t.dataset.excel) return descargarExcel(t.dataset.excel);
   if (t.dataset.gen) { try { await descargar(`/api/recaudos/generaciones/${t.dataset.gen}/excel`); toast('Versión descargada.'); if (UI.bitacora) { UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`); pintarDetalle(); } } catch (err) { mostrarError(err); } return; }
   if (t.dataset.sel) { UI.sel = Number(t.dataset.sel); UI.filtro = 'todos'; UI.borrar = false; UI.bitacora = null; render(); return detalle(UI.sel).catch(mostrarError); }
@@ -383,6 +442,16 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'archivo' && e.target.files[0]) return subir(e.target.files[0], false);
+  // Al escribir la fecha a mano, el navegador avisa con cada dígito del año: se espera a que quede completa.
+  if (e.target.id === 'f-dias') { if (e.target.value) filtrarLista({ dia: e.target.value }); return; }
+  if (e.target.id === 'f-dia' || e.target.id === 'f-pagos') {
+    const v = e.target.value, campo = e.target.id === 'f-dia' ? 'dia' : 'fechaPagos';
+    clearTimeout(esperaFecha);
+    if (v && v < '2020-01-01') return;
+    if (!v && campo === 'dia') return;
+    esperaFecha = setTimeout(() => filtrarLista({ [campo]: v || null }), 500);
+    return;
+  }
   if (e.target.dataset.neg) { const [pid, vid] = e.target.value.split(':').map(Number); if (vid) cambiar(e.target.dataset.neg, { proyecto_imx: pid, id_venta: vid }); }
   if (e.target.dataset.int) {
     const id = e.target.dataset.int, p = UI.det.pagos.find(x => x.id == id), v = Math.round(parseNum(e.target.value));

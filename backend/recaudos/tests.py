@@ -183,6 +183,28 @@ class RecaudosApiTest(TestCase):
         self.subir(excel_alianza([("19999999999", 1, "APORTES", 500_000, 12)]))
         self.assertEqual(imx_client.fetch_proyectos.call_count, 1)   # encargo no está, pero el índice es reciente
 
+    def test_filtros_por_dia_de_cargue_y_fecha_de_pagos(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        a1 = self.subir(excel_alianza([(ENC_A, 1, "APORTES", 1_000_000, 11)]))
+        a2 = self.subir(excel_alianza([(ENC_B, 1, "APORTES", 1_000_000, 13)], fecha="21/01/2026"), confirmar=True)
+        # a1 se subió "ayer" (hora de Colombia)
+        ayer = timezone.localtime() - timedelta(days=1)
+        ArchivoFiducia.objects.filter(pk=a1["id"]).update(subido_en=ayer)
+        hoy = timezone.localdate()
+        ids = lambda q: [a["id"] for a in self.client.get("/api/recaudos/archivos" + q).json()]
+        self.assertEqual(ids(f"?subido={hoy.isoformat()}"), [a2["id"]])
+        self.assertEqual(ids(f"?subido={ayer.date().isoformat()}"), [a1["id"]])
+        self.assertEqual(ids("?pagos_del=2026-01-21"), [a2["id"]])
+        self.assertEqual(ids("?pagos_del=2026-01-20"), [a2["id"], a1["id"]])   # a2 lo trae en el encabezado
+        self.assertEqual(ids("?pagos_del=2026-01-22"), [])
+        dias = self.client.get("/api/recaudos/dias").json()
+        self.assertEqual([(d["dia"], d["archivos"]) for d in dias],
+                         [(hoy.isoformat(), 1), (ayer.date().isoformat(), 1)])
+        self.assertEqual(dias[0]["por_decidir"], 0)
+        self.client.force_login(self.asesor)
+        self.assertEqual(self.client.get("/api/recaudos/dias").status_code, 401)
+
     def test_solo_gerencia(self):
         self.client.force_login(self.asesor)
         self.assertEqual(self.client.get("/api/recaudos/archivos").status_code, 401)

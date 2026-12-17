@@ -1,9 +1,12 @@
 """API de recaudos de fiducia (/api/recaudos). Por ahora solo gerencia y administración."""
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from typing import Optional
 
 import httpx
 from django.conf import settings
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from ninja import File, Form, Router, Schema
@@ -98,12 +101,30 @@ def _vivo(archivo_id: int) -> ArchivoFiducia:
 
 
 @router.get("/archivos")
-def listar(request, eliminados: bool = False):
+def listar(request, eliminados: bool = False, subido: Optional[date] = None, pagos_del: Optional[date] = None):
+    """Archivos subidos. `subido`: día de cargue (hora de Colombia); `pagos_del`: archivos
+    cuya fecha, o la de alguno de sus pagos, es ese día."""
     if settings.RECAUDOS_PRECALENTAR:
         _fondo.submit(sv.calentar_indice)           # el índice de IngeMAX queda listo antes de subir
     qs = ArchivoFiducia.objects.select_related("subido_por", "generado_por", "eliminado_por")
     qs = qs.exclude(eliminado_en=None) if eliminados else qs.filter(eliminado_en=None)
+    if subido:
+        qs = qs.filter(subido_en__date=subido)
+    if pagos_del:
+        qs = qs.filter(Q(fecha_archivo=pagos_del) | Q(pagos__fecha=pagos_del)).distinct()
     return [_resumen(a) for a in qs[:100]]
+
+
+@router.get("/dias")
+def dias(request):
+    """Días en que se subieron archivos (los más recientes primero), con cuántos y cuántos
+    pagos quedan por decidir: para moverse por día de cargue."""
+    filas = (ArchivoFiducia.objects.filter(eliminado_en=None)
+             .annotate(dia=TruncDate("subido_en")).values("dia")
+             .annotate(archivos=Count("id", distinct=True),
+                       por_decidir=Count("pagos", filter=Q(pagos__decision=PagoFiducia.PENDIENTE)))
+             .order_by("-dia")[:400])
+    return [{"dia": f["dia"].isoformat(), "archivos": f["archivos"], "por_decidir": f["por_decidir"]} for f in filas]
 
 
 @router.post("/archivos")
