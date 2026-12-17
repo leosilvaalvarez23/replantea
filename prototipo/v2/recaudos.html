@@ -332,8 +332,9 @@ async function subir(archivo, confirmar) {
 
 async function cambiar(id, datos) {
   if (UI.ocupado) return; UI.ocupado = true;
-  try { UI.det = await API.patch('/recaudos/pagos/' + id, datos); if (UI.bitacora) UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`); pintarDetalle(); actualizarLista(); }
-  catch (e) { mostrarError(e); pintarDetalle(); }
+  // Se libera "ocupado" ANTES de redibujar: si no, el botón del Excel queda pintado como deshabilitado.
+  try { UI.det = await API.patch('/recaudos/pagos/' + id, datos); if (UI.bitacora) UI.bitacora = await API.get(`/recaudos/archivos/${UI.sel}/bitacora`); UI.ocupado = false; pintarDetalle(); actualizarLista(); }
+  catch (e) { UI.ocupado = false; mostrarError(e); pintarDetalle(); }
   finally { UI.ocupado = false; }
 }
 
