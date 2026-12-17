@@ -1,7 +1,9 @@
 """API de recaudos de fiducia (/api/recaudos). Por ahora solo gerencia y administración."""
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 import httpx
+from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from ninja import File, Form, Router, Schema
@@ -14,6 +16,7 @@ from .lectores import ArchivoInvalido
 from .models import ArchivoFiducia, EventoRecaudo, GeneracionExcel, PagoFiducia
 
 router = Router(tags=["recaudos"], auth=solo_gerente)
+_fondo = ThreadPoolExecutor(max_workers=1, thread_name_prefix="recaudos")
 MAX_SUBIDA = 10 * 1024 * 1024
 
 
@@ -96,6 +99,8 @@ def _vivo(archivo_id: int) -> ArchivoFiducia:
 
 @router.get("/archivos")
 def listar(request, eliminados: bool = False):
+    if settings.RECAUDOS_PRECALENTAR:
+        _fondo.submit(sv.calentar_indice)           # el índice de IngeMAX queda listo antes de subir
     qs = ArchivoFiducia.objects.select_related("subido_por", "generado_por", "eliminado_por")
     qs = qs.exclude(eliminado_en=None) if eliminados else qs.filter(eliminado_en=None)
     return [_resumen(a) for a in qs[:100]]

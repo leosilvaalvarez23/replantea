@@ -129,6 +129,9 @@ IMX_MAX_SIMULTANEAS = int(os.environ.get("IMX_MAX_SIMULTANEAS", "2"))
 IMX_ESPERA_CUPO = float(os.environ.get("IMX_ESPERA_CUPO", "25"))
 # Correos del portal en segundo plano (en las pruebas automáticas, en línea)
 CORREO_ASINCRONO = os.environ.get("CORREO_ASINCRONO", "1") == "1" and "test" not in sys.argv
+# Recaudos: al abrir la pantalla se arma en segundo plano el índice de encargos
+# de IngeMAX (unos 15-30 s), para que subir el archivo no tenga que esperarlo.
+RECAUDOS_PRECALENTAR = os.environ.get("RECAUDOS_PRECALENTAR", "1") == "1" and "test" not in sys.argv
 
 AUTH_USER_MODEL = "usuarios.Usuario"
 

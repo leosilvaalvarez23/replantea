@@ -164,6 +164,25 @@ class RecaudosApiTest(TestCase):
     def patch(self, pid, **datos):
         return self.client.patch(f"/api/recaudos/pagos/{pid}", datos, content_type="application/json")
 
+    def test_imx_se_consulta_una_vez_por_proyecto(self):
+        """Con un encargo inexistente, el índice recién armado no se vuelve a armar, y los
+        negocios descargados para el índice se reutilizan al validar."""
+        import imx_client
+        self.subir(excel_alianza([(ENC_A, 1, "APORTES", 1_000_000, 11),
+                                  ("19999999999", 1, "APORTES", 500_000, 12)]))
+        self.assertEqual(imx_client.fetch_proyectos.call_count, 1)
+        self.assertEqual(sorted(c.args[0] for c in imx_client.fetch_negocios.call_args_list), [98, 99])
+
+    def test_indice_vigente_y_reciente_no_se_rearma(self):
+        import imx_client
+        from recaudos import servicios as sv
+        sv.calentar_indice()
+        self.assertEqual(imx_client.fetch_proyectos.call_count, 1)
+        sv.calentar_indice()                       # aún vigente: no consulta de nuevo
+        self.assertEqual(imx_client.fetch_proyectos.call_count, 1)
+        self.subir(excel_alianza([("19999999999", 1, "APORTES", 500_000, 12)]))
+        self.assertEqual(imx_client.fetch_proyectos.call_count, 1)   # encargo no está, pero el índice es reciente
+
     def test_solo_gerencia(self):
         self.client.force_login(self.asesor)
         self.assertEqual(self.client.get("/api/recaudos/archivos").status_code, 401)

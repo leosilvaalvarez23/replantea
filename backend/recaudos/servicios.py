@@ -12,14 +12,18 @@ from __future__ import annotations
 
 import hashlib
 import io
+import logging
 import re
+import time
 import unicodedata
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.core.cache import cache
-from django.db import transaction
+from django.db import connections, transaction
 from django.utils import timezone
 
 import imx_client as imx
@@ -29,9 +33,12 @@ from proyectos.models import ProyectoConfig
 from .lectores import Lectura, leer, normalizar_encargo
 from .models import ArchivoFiducia, ConceptoFiducia, EventoRecaudo, GeneracionExcel, PagoFiducia
 
+log = logging.getLogger(__name__)
 CONCEPTO_INTERESES = "Intereses"
-CLAVE_INDICE = "recaudos:indice_encargos"
+CLAVE_INDICE = "recaudos:indice_encargos:v2"
+CLAVE_CONSTRUYENDO = "recaudos:indice_construyendo"
 INDICE_SEGUNDOS = 60 * 60
+INDICE_RECIENTE = 10 * 60          # un índice más nuevo que esto no se vuelve a armar por un encargo que falte
 COLUMNAS = ["Número Encargo", "Cliente", "Nombre Cliente", "Valor", "Transacción", "Estado",
             "Nombre Estado", "Fecha", "Comprobante", "Concepto"]
 
@@ -80,42 +87,82 @@ def _pesos(v) -> Decimal:
 # IngeMAX: índice encargo -> negocio(s)
 # ---------------------------------------------------------------------------
 
-def _indice(forzar: bool = False) -> dict:
-    """{encargo normalizado: [[proyecto_id, id_venta], ...]} de todos los proyectos (en caché 1 h)."""
-    idx = None if forzar else cache.get(CLAVE_INDICE)
-    if idx is None:
-        idx = {}
-        for p in imx.fetch_proyectos():
-            pid = p.get("id")
-            for n in imx.fetch_negocios(pid):
-                e = normalizar_encargo(n.get("encargo_fiduciario"))
-                if e:
-                    idx.setdefault(e, []).append([pid, n.get("id_venta")])
-        cache.set(CLAVE_INDICE, idx, INDICE_SEGUNDOS)
-    return idx
+def _hilos_imx() -> int:
+    return max(1, int(getattr(settings, "IMX_MAX_SIMULTANEAS", 2)))
+
+
+def _construir_indice() -> tuple[dict, dict]:
+    """Consulta los negocios de todos los proyectos (en paralelo, dentro del cupo de IngeMAX).
+
+    Devuelve el índice {encargo: [[proyecto, id_venta], ...]} y los negocios
+    descargados por proyecto, para no volver a pedirlos en la misma validación.
+    """
+    proyectos = [p.get("id") for p in imx.fetch_proyectos()]
+    with ThreadPoolExecutor(max_workers=_hilos_imx(), thread_name_prefix="indice") as ex:
+        listas = list(ex.map(imx.fetch_negocios, proyectos))
+    idx, crudos = {}, {}
+    for pid, negs in zip(proyectos, listas):
+        crudos[pid] = {n.get("id_venta"): n for n in negs}
+        for n in negs:
+            e = normalizar_encargo(n.get("encargo_fiduciario"))
+            if e:
+                idx.setdefault(e, []).append([pid, n.get("id_venta")])
+    cache.set(CLAVE_INDICE, {"t": time.time(), "idx": idx}, INDICE_SEGUNDOS)
+    return idx, crudos
+
+
+def calentar_indice() -> None:
+    """Arma el índice antes de que lo necesiten (al abrir la pantalla), si falta o va a vencer."""
+    entrada = cache.get(CLAVE_INDICE)
+    if entrada and time.time() - entrada["t"] < INDICE_SEGUNDOS - INDICE_RECIENTE:
+        return
+    if not cache.add(CLAVE_CONSTRUYENDO, 1, 180):       # otro proceso ya lo está armando
+        return
+    try:
+        _construir_indice()
+    except Exception:
+        log.exception("No se pudo precalentar el índice de encargos")
+    finally:
+        cache.delete(CLAVE_CONSTRUYENDO)
+        connections.close_all()                       # conexiones de este hilo
 
 
 class _Negocios:
     """Negocios de IngeMAX necesarios para un archivo (un llamado por proyecto)."""
 
-    def __init__(self):
-        self._por_proyecto: dict = {}
+    def __init__(self, semilla: dict | None = None):
+        self._por_proyecto: dict = dict(semilla or {})
         self.nombres = {}
+
+    def precargar(self, pids) -> None:
+        faltan = [pid for pid in set(pids) if pid not in self._por_proyecto]
+        if not faltan:
+            return
+        with ThreadPoolExecutor(max_workers=_hilos_imx(), thread_name_prefix="negocios") as ex:
+            for pid, negs in zip(faltan, ex.map(imx.fetch_negocios, faltan)):
+                self._por_proyecto[pid] = {n.get("id_venta"): n for n in negs}
 
     def proyecto(self, pid):
         if pid not in self._por_proyecto:
-            self._por_proyecto[pid] = {n.get("id_venta"): n for n in imx.fetch_negocios(pid)}
+            self.precargar([pid])
         return self._por_proyecto[pid]
 
     def negocio(self, pid, id_venta):
         return self.proyecto(pid).get(id_venta)
 
 
-def _buscar(encargos: set, forzar: bool = False) -> dict:
-    idx = _indice(forzar)
-    if not forzar and any(e not in idx for e in encargos):
-        idx = _indice(forzar=True)        # quizá es un negocio nuevo: se refresca una vez
-    return {e: idx.get(e, []) for e in encargos}
+def _buscar(encargos: set, forzar: bool = False) -> tuple[dict, dict | None]:
+    """Negocios de cada encargo. Si falta alguno, refresca el índice (quizá es un negocio
+    nuevo), pero solo si el índice tiene más de unos minutos: nunca dos veces seguidas."""
+    entrada = None if forzar else cache.get(CLAVE_INDICE)
+    crudos = None
+    if entrada is None:
+        idx, crudos = _construir_indice()
+    else:
+        idx = entrada["idx"]
+        if any(e not in idx for e in encargos) and time.time() - entrada["t"] > INDICE_RECIENTE:
+            idx, crudos = _construir_indice()
+    return {e: idx.get(e, []) for e in encargos}, crudos
 
 
 # ---------------------------------------------------------------------------
@@ -197,8 +244,9 @@ def validar(a: ArchivoFiducia, forzar_indice: bool = False, usuario=None) -> Non
     pagos = list(a.pagos.all())
     antes = {p.id: p.decision for p in pagos}
     conceptos = {c.codigo: c.concepto for c in ConceptoFiducia.objects.filter(fiducia=a.fiducia)}
-    encontrados = _buscar({normalizar_encargo(p.encargo) for p in pagos}, forzar_indice)
-    negs = _Negocios()
+    encontrados, crudos = _buscar({normalizar_encargo(p.encargo) for p in pagos}, forzar_indice)
+    negs = _Negocios(crudos)
+    negs.precargar(pid for hits in encontrados.values() for pid, _ in hits)
     cfgs = {c.id_imx: c for c in ProyectoConfig.objects.exclude(id_imx=None)}
 
     # pagos iguales dentro del archivo
